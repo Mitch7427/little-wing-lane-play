@@ -60,10 +60,14 @@ dialog :focus-visible{outline-color:#663926}
 @media(max-width:420px){nav{font-size:14px} .garden{padding-inline:12px}}
 @media(max-width:359px){nav{font-size:13px;gap:0 10px} #invite svg{display:none}small{font-size:12px}}
 @media(max-height:740px){.top{padding-top:max(12px,env(safe-area-inset-top))}h1{font-size:clamp(37px,10.6vw,68px);margin-top:8px}img{width:min(125vw,86vh)}.garden{padding-bottom:max(12px,env(safe-area-inset-bottom))}.garden p{margin-bottom:12px}nav{margin-top:12px}}
+/* Clear the descender, stroke and drop shadow above the illustration on iOS. */
+.top{position:relative;z-index:3;overflow:visible}
+h1{line-height:1.18;padding:0 .06em .30em;overflow:visible;font-size:clamp(30px,10.6vw,94px)}
+@media(max-height:740px){h1{font-size:clamp(30px,10.6vw,68px)}}
 </style></head>
 <body>
 <main>
-<div class="top"><div class="eyebrow">Founding Flock &nbsp; / &nbsp; Beta 75</div><h1>Little Wing Lane</h1></div>
+<div class="top"><div class="eyebrow">Founding Flock &nbsp; / &nbsp; Beta</div><h1>Little Wing Lane</h1></div>
 <div class="art"><img src="Friends.png" alt="A cockatiel, a green-cheek conure and a lovebird on their sunny garden perch" width="1024" style="height:auto"></div>
 <div class="garden">
 <p>Adopt a chick, teach it tricks and watch your flock grow, one little hatchling at a time.</p>
