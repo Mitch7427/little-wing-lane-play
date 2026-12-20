@@ -6,7 +6,11 @@
 <meta name="description" content="Adopt a tiny bird, teach it tricks and meet the next generation. Play Little Wing Lane in your browser.">
 <meta property="og:title" content="Little Wing Lane · Play the beta">
 <meta property="og:description" content="Which little bird will you bring home?">
-<meta property="og:image" content="Friends.png">
+<meta property="og:image" content="https://mitch7427.github.io/little-wing-lane-play/Friends.png">
+<meta property="og:url" content="https://mitch7427.github.io/little-wing-lane-play/">
+<meta property="og:image:alt" content="Three little birds enjoying the sunshine in Little Wing Lane">
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="500">
+<meta name="apple-mobile-web-app-title" content="Little Wing Lane">
 <link rel="icon" href="Kricket-play.png"><link rel="apple-touch-icon" href="Kricket-play.png">
 <title>Little Wing Lane · Play the beta</title>
 <style>
@@ -36,6 +40,26 @@ dialog{max-width:min(90%,430px);background:#fff3d2;color:#462d23;border:4px soli
 dialog::backdrop{background:#162f2bd1}dialog button{padding:12px 24px;background:#315e44;color:white;border-radius:9px;text-decoration:none}
 h2{font:700 26px Georgia}
 @media(prefers-reduced-motion:reduce){.art:after{animation:none}}
+nav{gap:0 clamp(12px,4vw,26px);flex-wrap:wrap;margin:18px auto 4px}
+nav a,nav button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 0}
+nav a:hover,nav button:hover{color:#ffd87b}
+#invite{gap:6px}
+dialog{width:min(92vw,420px);max-width:none;max-height:90svh;padding:22px;box-shadow:0 6px #39271e;line-height:1.45}
+dialog h2{margin:0 0 10px;font-size:27px;line-height:1.1}
+dialog p{margin:0 auto 12px}
+dialog button{font-weight:750;min-height:44px;padding:10px 18px}
+dialog .quiet{color:#53382a;background:transparent;text-decoration:underline}
+dialog button:active{transform:translateY(2px)}
+#guide p{text-align:left;text-wrap:pretty}
+#code{display:block;width:min(205px,55vw);height:auto;margin:12px auto;border-radius:8px}
+#address{display:block;margin:10px auto;width:100%;font:600 14px/1.5 system-ui;overflow-wrap:anywhere;color:#25583e;user-select:all;-webkit-user-select:all}
+#notice{font-size:14px;color:#265139;min-height:1.5em;margin:6px 0 0}
+#actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+dialog :focus-visible{outline-color:#663926}
+@media(max-width:420px){nav{font-size:14px} .garden{padding-inline:12px}}
+@media(max-width:359px){nav{font-size:13px;gap:0 10px} #invite svg{display:none}small{font-size:12px}}
+@media(max-height:740px){.top{padding-top:max(12px,env(safe-area-inset-top))}h1{font-size:clamp(37px,10.6vw,68px);margin-top:8px}img{width:min(125vw,86vh)}.garden{padding-bottom:max(12px,env(safe-area-inset-bottom))}.garden p{margin-bottom:12px}nav{margin-top:12px}}
 </style></head>
 <body>
 <main>
@@ -44,16 +68,349 @@ h2{font:700 26px Georgia}
 <div class="garden">
 <p>Adopt a chick, teach it tricks and watch your flock grow, one little hatchling at a time.</p>
 <a class="play" id="play" href="play.html">Play now</a>
-<nav><a href="play.html?restore">Restore my flock</a><button onclick="document.querySelector('dialog').showModal()">About the beta</button></nav>
+<nav aria-label="Beta options">
+<a href="play.html?restore">Restore my flock</a>
+<button id="help" aria-haspopup="dialog">Tester guide</button>
+<button id="invite" aria-haspopup="dialog"><svg aria-hidden="true" width="15" height="17" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12V2M3 7l5-5 5 5M1 9v8h14V9"/></svg>Share beta</button>
+</nav>
 <small>No sign-in · Free to play · Saves in this browser</small>
 </div>
 </main>
-<dialog><h2>Welcome to the Founding Flock</h2>
-<p>Inspired by Kricket, a real green-cheek conure. Adopt your first bird to earn a little stained-glass sun for your window.</p>
-<p>Use the same browser each time. To move here from the original demo, choose Save to file in that demo, then Restore my flock here. Keep your password and file safe.</p>
-<p>This beta has no purchases with real money. Feedback stays on your device until you share it. The website host may log visits.</p>
+<dialog id="guide" aria-labelledby="testing">
+<h2 id="testing">Your first ten minutes</h2>
+<p>Meet Kricket, inspired by a real green-cheek conure. Adopt a chick, then try teaching it a trick or hanging your welcome gift in <b>Decorate → My items</b>.</p>
+<p><b>What made you smile? Where did you get stuck?</b> Tap <b>Feedback</b> in the game. Use <b>Copy report</b> or <b>Share</b> to send your note to the person who invited you. Nothing goes out automatically.</p>
+<p><b>Keep your flock.</b> Return in the same browser outside private mode. Before changing devices or leaving the old demo, choose <b>Save to file</b>. On this page, choose <b>Restore my flock</b> and use your file and password. Keep both private.</p>
+<p>There are no real-money purchases. The host may log visits.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="share" aria-labelledby="sharing">
+<h2 id="sharing">Invite a friend</h2>
+<p>Scan to play on a phone or send the link. The link won’t share your save.</p>
+<svg id="code" role="img" aria-label="QR code for the Little Wing Lane beta" viewBox="0 0 41 41" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="#183e33" d="M4 4h7v1h-7z
+M13 4h1v1h-1z
+M17 4h1v1h-1z
+M20 4h5v1h-5z
+M26 4h3v1h-3z
+M30 4h7v1h-7z
+M4 5h1v1h-1z
+M10 5h1v1h-1z
+M14 5h1v1h-1z
+M16 5h4v1h-4z
+M21 5h1v1h-1z
+M25 5h2v1h-2z
+M28 5h1v1h-1z
+M30 5h1v1h-1z
+M36 5h1v1h-1z
+M4 6h1v1h-1z
+M6 6h3v1h-3z
+M10 6h1v1h-1z
+M12 6h2v1h-2z
+M17 6h1v1h-1z
+M19 6h4v1h-4z
+M24 6h3v1h-3z
+M28 6h1v1h-1z
+M30 6h1v1h-1z
+M32 6h3v1h-3z
+M36 6h1v1h-1z
+M4 7h1v1h-1z
+M6 7h3v1h-3z
+M10 7h1v1h-1z
+M12 7h3v1h-3z
+M18 7h1v1h-1z
+M20 7h1v1h-1z
+M24 7h1v1h-1z
+M26 7h3v1h-3z
+M30 7h1v1h-1z
+M32 7h3v1h-3z
+M36 7h1v1h-1z
+M4 8h1v1h-1z
+M6 8h3v1h-3z
+M10 8h1v1h-1z
+M12 8h1v1h-1z
+M14 8h4v1h-4z
+M19 8h1v1h-1z
+M21 8h2v1h-2z
+M25 8h4v1h-4z
+M30 8h1v1h-1z
+M32 8h3v1h-3z
+M36 8h1v1h-1z
+M4 9h1v1h-1z
+M10 9h1v1h-1z
+M12 9h3v1h-3z
+M16 9h1v1h-1z
+M19 9h2v1h-2z
+M22 9h1v1h-1z
+M24 9h1v1h-1z
+M26 9h1v1h-1z
+M30 9h1v1h-1z
+M36 9h1v1h-1z
+M4 10h7v1h-7z
+M12 10h1v1h-1z
+M14 10h1v1h-1z
+M16 10h1v1h-1z
+M18 10h1v1h-1z
+M20 10h1v1h-1z
+M22 10h1v1h-1z
+M24 10h1v1h-1z
+M26 10h1v1h-1z
+M28 10h1v1h-1z
+M30 10h7v1h-7z
+M12 11h1v1h-1z
+M14 11h2v1h-2z
+M18 11h2v1h-2z
+M22 11h1v1h-1z
+M25 11h2v1h-2z
+M4 12h1v1h-1z
+M6 12h5v1h-5z
+M15 12h1v1h-1z
+M17 12h3v1h-3z
+M21 12h1v1h-1z
+M24 12h1v1h-1z
+M28 12h1v1h-1z
+M30 12h5v1h-5z
+M4 13h1v1h-1z
+M7 13h1v1h-1z
+M9 13h1v1h-1z
+M11 13h3v1h-3z
+M15 13h1v1h-1z
+M18 13h1v1h-1z
+M20 13h1v1h-1z
+M23 13h5v1h-5z
+M30 13h2v1h-2z
+M33 13h2v1h-2z
+M36 13h1v1h-1z
+M5 14h6v1h-6z
+M15 14h2v1h-2z
+M19 14h2v1h-2z
+M22 14h1v1h-1z
+M24 14h2v1h-2z
+M29 14h1v1h-1z
+M32 14h1v1h-1z
+M34 14h2v1h-2z
+M5 15h2v1h-2z
+M8 15h2v1h-2z
+M13 15h1v1h-1z
+M15 15h1v1h-1z
+M18 15h1v1h-1z
+M20 15h1v1h-1z
+M25 15h1v1h-1z
+M27 15h4v1h-4z
+M32 15h3v1h-3z
+M5 16h1v1h-1z
+M7 16h4v1h-4z
+M16 16h1v1h-1z
+M22 16h2v1h-2z
+M26 16h1v1h-1z
+M28 16h1v1h-1z
+M31 16h3v1h-3z
+M35 16h2v1h-2z
+M6 17h1v1h-1z
+M11 17h1v1h-1z
+M13 17h2v1h-2z
+M16 17h1v1h-1z
+M18 17h3v1h-3z
+M24 17h2v1h-2z
+M27 17h1v1h-1z
+M30 17h1v1h-1z
+M33 17h4v1h-4z
+M5 18h2v1h-2z
+M9 18h3v1h-3z
+M13 18h1v1h-1z
+M15 18h4v1h-4z
+M23 18h1v1h-1z
+M25 18h2v1h-2z
+M28 18h8v1h-8z
+M4 19h2v1h-2z
+M9 19h1v1h-1z
+M15 19h1v1h-1z
+M18 19h1v1h-1z
+M20 19h1v1h-1z
+M23 19h3v1h-3z
+M27 19h1v1h-1z
+M29 19h2v1h-2z
+M32 19h1v1h-1z
+M34 19h1v1h-1z
+M9 20h2v1h-2z
+M12 20h2v1h-2z
+M15 20h1v1h-1z
+M18 20h1v1h-1z
+M21 20h1v1h-1z
+M23 20h1v1h-1z
+M27 20h3v1h-3z
+M31 20h2v1h-2z
+M36 20h1v1h-1z
+M5 21h5v1h-5z
+M11 21h1v1h-1z
+M13 21h3v1h-3z
+M17 21h1v1h-1z
+M21 21h4v1h-4z
+M26 21h2v1h-2z
+M30 21h2v1h-2z
+M33 21h2v1h-2z
+M36 21h1v1h-1z
+M5 22h1v1h-1z
+M9 22h5v1h-5z
+M15 22h2v1h-2z
+M18 22h4v1h-4z
+M24 22h3v1h-3z
+M28 22h5v1h-5z
+M34 22h2v1h-2z
+M4 23h2v1h-2z
+M8 23h1v1h-1z
+M11 23h2v1h-2z
+M14 23h1v1h-1z
+M20 23h6v1h-6z
+M29 23h1v1h-1z
+M31 23h4v1h-4z
+M6 24h1v1h-1z
+M9 24h3v1h-3z
+M14 24h1v1h-1z
+M16 24h2v1h-2z
+M20 24h1v1h-1z
+M26 24h1v1h-1z
+M28 24h2v1h-2z
+M31 24h3v1h-3z
+M35 24h1v1h-1z
+M4 25h1v1h-1z
+M12 25h1v1h-1z
+M14 25h1v1h-1z
+M17 25h1v1h-1z
+M19 25h1v1h-1z
+M22 25h1v1h-1z
+M25 25h1v1h-1z
+M27 25h1v1h-1z
+M30 25h1v1h-1z
+M33 25h1v1h-1z
+M36 25h1v1h-1z
+M4 26h1v1h-1z
+M6 26h1v1h-1z
+M8 26h1v1h-1z
+M10 26h4v1h-4z
+M15 26h1v1h-1z
+M17 26h1v1h-1z
+M19 26h4v1h-4z
+M24 26h1v1h-1z
+M29 26h2v1h-2z
+M33 26h3v1h-3z
+M4 27h1v1h-1z
+M7 27h1v1h-1z
+M9 27h1v1h-1z
+M12 27h3v1h-3z
+M16 27h1v1h-1z
+M19 27h1v1h-1z
+M22 27h4v1h-4z
+M28 27h2v1h-2z
+M31 27h4v1h-4z
+M36 27h1v1h-1z
+M4 28h1v1h-1z
+M9 28h4v1h-4z
+M14 28h2v1h-2z
+M19 28h1v1h-1z
+M21 28h3v1h-3z
+M28 28h6v1h-6z
+M12 29h1v1h-1z
+M14 29h2v1h-2z
+M17 29h2v1h-2z
+M20 29h1v1h-1z
+M22 29h7v1h-7z
+M32 29h1v1h-1z
+M34 29h3v1h-3z
+M4 30h7v1h-7z
+M13 30h1v1h-1z
+M18 30h3v1h-3z
+M22 30h1v1h-1z
+M25 30h1v1h-1z
+M27 30h2v1h-2z
+M30 30h1v1h-1z
+M32 30h1v1h-1z
+M34 30h2v1h-2z
+M4 31h1v1h-1z
+M10 31h1v1h-1z
+M12 31h1v1h-1z
+M17 31h1v1h-1z
+M19 31h1v1h-1z
+M23 31h6v1h-6z
+M32 31h3v1h-3z
+M4 32h1v1h-1z
+M6 32h3v1h-3z
+M10 32h1v1h-1z
+M12 32h1v1h-1z
+M15 32h4v1h-4z
+M22 32h2v1h-2z
+M26 32h1v1h-1z
+M28 32h6v1h-6z
+M35 32h1v1h-1z
+M4 33h1v1h-1z
+M6 33h3v1h-3z
+M10 33h1v1h-1z
+M12 33h1v1h-1z
+M14 33h1v1h-1z
+M19 33h3v1h-3z
+M23 33h1v1h-1z
+M25 33h5v1h-5z
+M32 33h5v1h-5z
+M4 34h1v1h-1z
+M6 34h3v1h-3z
+M10 34h1v1h-1z
+M12 34h1v1h-1z
+M14 34h1v1h-1z
+M16 34h2v1h-2z
+M21 34h1v1h-1z
+M24 34h1v1h-1z
+M26 34h1v1h-1z
+M30 34h2v1h-2z
+M33 34h1v1h-1z
+M4 35h1v1h-1z
+M10 35h1v1h-1z
+M13 35h1v1h-1z
+M16 35h1v1h-1z
+M20 35h1v1h-1z
+M22 35h1v1h-1z
+M25 35h2v1h-2z
+M29 35h2v1h-2z
+M32 35h3v1h-3z
+M4 36h7v1h-7z
+M12 36h2v1h-2z
+M17 36h1v1h-1z
+M21 36h1v1h-1z
+M23 36h1v1h-1z
+M27 36h2v1h-2z
+M31 36h1v1h-1z
+M35 36h1v1h-1z"/></svg>
+<a id="address" href="https://mitch7427.github.io/little-wing-lane-play/">https://mitch7427.github.io/little-wing-lane-play/</a>
+<div id="actions"><button id="copy">Copy link</button><button id="send" hidden>Share…</button></div>
+<p id="notice" role="status"></p>
+<form method="dialog"><button class="quiet">Close</button></form></dialog>
 <script>
+const el=id=>document.getElementById(id)
+const url=el('address').href
+el('help').onclick=()=>el('guide').showModal()
+el('invite').onclick=()=>{
+ el('notice').textContent=''
+ el('share').showModal()
+}
+function selectLink(){
+ const range=document.createRange()
+ range.selectNodeContents(el('address'))
+ const selection=window.getSelection()
+ selection.removeAllRanges()
+ selection.addRange(range)
+ el('notice').textContent='Copy the highlighted link to send it.'
+}
+el('copy').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(url)
+  el('notice').textContent='Link copied. Paste it into a message.'
+ }catch{selectLink()}
+}
+if(navigator.share){
+ el('send').hidden=false
+ el('send').onclick=async()=>{
+  try{await navigator.share({title:'Little Wing Lane',text:'Join me in the Little Wing Lane beta!',url})}
+  catch(error){if(error.name!=='AbortError')el('notice').textContent='Use Copy link to share the beta.'}
+ }
+}
+
 try{if(JSON.parse(localStorage.getItem('wingBeta74'))?.name)document.getElementById('play').textContent='Continue playing'}catch{}
 if(location.hash.startsWith('#nest39.'))document.getElementById('play').hash=location.hash
 </script></body></html>
