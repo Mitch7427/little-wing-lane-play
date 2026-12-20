@@ -374,7 +374,7 @@ dialog h2{font-size:22px}
 #lessonBar{width:94%}
 .tiles16,.payments16{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px auto 6px}
 .tiles16 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:129px;line-height:1.15;padding:9px 5px;white-space:normal;overflow-wrap:anywhere}
-.tiles16 button:nth-child(4n+1),.tiles16 button:nth-child(4n+4){background:#edf2d4}
+
 .tiles16 button:active{background:#ffe18d}
 #pop .tiles16 canvas{width:62px;height:48px;object-fit:contain;image-rendering:pixelated}
 .tiles16 small,.payments16 small,#pick16 small{font:600 13px/1.2 system-ui;color:#655333;display:block}
@@ -1683,11 +1683,12 @@ main>header.rail27{
  border-radius:14px;
  box-shadow:0 3px #c78e51,inset 0 2px #fffcdf;
 }
-#pop #tiles16>button:nth-child(4n+1),
-#pop #tiles16>button:nth-child(4n+4){
- border-color:#7f965d;
- background:linear-gradient(#f4f9df,#e0edc8);
- box-shadow:0 3px #98a975,inset 0 2px #fcffe0;
+/* All action tiles share one enabled style. Only a full meter gets a check. */
+#pop #tiles16>button small.full75{
+ color:#265431;background:#e0efc5;border-radius:9px;padding:1px 7px;font-weight:750
+}
+#pop .care75 .go40{
+ background:#fff7dc;border-color:#af7539;box-shadow:0 3px #c78e51;color:#4b3022
 }
 #pop #tiles16>button b{font:750 clamp(15px,4.25vw,17px)/1.12 system-ui;color:#422a20}
 #pop #tiles16>button small{font:600 clamp(13px,3.45vw,14px)/1.21 system-ui;color:#684328}
@@ -3259,6 +3260,7 @@ function portrait(c,i,age=2,v=0,pose={}){
  if(kind==='throat')oval(x+2,y+7,4,2,v?bar:'#147a93')
  if(!fold){
  if(family==='song'){
+ if(pose.grip75)pose.grip75(x+15-Math.round(6*d),y+3+Math.round(9*d))
  if(kind==='java'||kind==='zebra')oval(x-3,y+3,4,4,kind==='java'?ivory:v?tip:'#ff892b')
  if(kind==='zebra')for(let j=0;j<3;j++)rect(x-3,y+8+j*2,8,1,edge)
  if(pose.chirping&&!d){
@@ -3269,6 +3271,7 @@ function portrait(c,i,age=2,v=0,pose={}){
  // Curved upper mandible and shorter lower mandible.
  let ax=x+radius-1-Math.round(5*d),ay=y+1+Math.round(d*5)
  let w=family==='macaw'||kind==='palm'?7:short?4:5,h=kind==='kea'?10:family==='macaw'?8:6
+ if(pose.grip75)pose.grip75(ax+w-2,ay+5)
  poly([ax-1,ay+1,ax+3,ay+3,ax+1,ay+6+(pose.chirping?2:0),ax-2,ay+5],tone(beak,.65),true)
  poly([ax-1,ay,ax+2,ay-1,ax+w,ay+2,ax+w,ay+5,ax+w-3,ay+h,ax+w-3,ay+4,ax-1,ay+3],beak,true)
  rect(ax+1,ay+1,2,1,tone(beak,1.65))
@@ -3285,6 +3288,7 @@ function portrait(c,i,age=2,v=0,pose={}){
  if(kind==='horn'||kind==='snow')line(x,y-2,u+4*n,y-5,bar,2)
  }
  if(pose.chirping&&!fold)oval(x,y+6,2,2,edge)
+ if(pose.grip75)pose.grip75(x+Math.round(5*d),y+7+Math.round(5*d))
  poly([x-2,y+3,x+2,y+3,x+Math.round(5*d),y+7+Math.round(5*d)],beak,true)
  }else{
  let ex=x+3,ey=y
@@ -11869,6 +11873,7 @@ const navigation27=(()=>{
    el.append(lane50.tile(art,label)?art:pic(icon,level),node('b','',label))
    if(hint){const sub=node('small','',hint);if(label==='Garden')sub.id='gardenBtn';el.append(sub)}
    grid.append(el)
+   return el
   }}
  }
  // Shop categories use the game's original records and prices. Dollar previews have no grant path.
@@ -12053,13 +12058,19 @@ const navigation27=(()=>{
   const {root,add}=hall(key)
   if(key==='Care'){
    if(here())root.insertBefore(node('small','careFor72','Caring for '+s.name),$('tiles16'))
-   const need=i=>here()?s.v[i]+'%':'Pick a bird'
-   add('Feed','Food '+need(0),'food',useBird(()=>snackMenu()),birdNow()?.snack??0)
-   add('Drink','Water '+need(1),'water',roomAction(()=>care(1)))
-   add('Nap','Energy '+need(4),7,roomAction(()=>care(4)))
-   add('Bath','Play '+need(3),'bath',roomAction(()=>bathe()))
-   add('Bond','Love '+need(2),'heart',useBird(bondMenu))
-   add('Vet clinic','Health '+need(5),'sample',useBird(clinic))
+   root.classList.add('care75')
+   function need(label,meter,index,icon,action,level=0){
+    const full=here()&&s.v[index]>=100
+    const hint=here()?meter+' '+(full?'100% ✓':s.v[index]+'%'):'Pick a bird'
+    const tile=add(label,hint,icon,action,level)
+    if(full)tile.querySelector('small').classList.add('full75')
+   }
+   need('Feed','Food',0,'food',useBird(()=>snackMenu()),birdNow()?.snack??0)
+   need('Drink','Water',1,'water',roomAction(()=>care(1)))
+   need('Nap','Energy',4,7,roomAction(()=>care(4)))
+   need('Bath','Play',3,'bath',roomAction(()=>bathe()))
+   need('Bond','Love',2,'heart',useBird(bondMenu))
+   need('Vet clinic','Health',5,'sample',useBird(clinic))
    if(here()){root.append(life40.link(birdNow()));const next=tales46.teaser(s.active);if(next)root.append(next)}
    const more=sub(root,'More ways to care')
    more.append(btn('Play together',useBird(()=>birdCard())),btn('Teach a word',roomAction(teach)))
@@ -19099,7 +19110,7 @@ const favorite45=(()=>{
    function tick(now){
     if(!canvas.isConnected||!pop.open)return
     const t=less?1:Math.min(1,Math.max(0,(now-start)/2880))
-    draw(less?.66:t)
+    draw(less?(k===5?1:.66):t)
     if(t<1)return requestAnimationFrame(tick)
     let msg=outcome
     if(k===7&&!guest)msg='Enjoyed a blueberry'
@@ -19226,12 +19237,37 @@ const favorite45=(()=>{
      }
     }
    }else if(k===5){
-    box(148,100,'#bf6a55')
-    let lift=34*A
-    r(126,75-lift,44,9,ink);r(128,77-lift,40,5,'#eb9251')
-    me(60+64*A-64*B,100-14*arch(.48,.92),{...hop,dip:.5*arch(.28,.6)},B>.2)
-    let x=t<.49?144:144-105*B
-    for(let i=0;i<14;i++)r(x+i*2,85-20*B-14*arch(.48,.92)+4*sin(i*.8+beat),3,4,i%2?'#d32955':'#ff7591')
+    // The lid hinges at the rear rim. The folded ribbon stays fixed in the lining.
+    const open=ramp(.04,.29),approach=ramp(.04,.39),reach=ramp(.36,.51)
+    const lift=ramp(.53,.68),run=ramp(.64,.96),carry=t>=.51
+    const height=R(w*48/56),grip=[0,0]
+    const track=(u,v)=>{grip[0]=R((u+.5)*w/56)-R(w/2);grip[1]=R((v+.5)*height/48)-height}
+    const pose={dip:.78*(reach-lift),grip75:track,step:approach<1||run>0&&run<1?hop.step:0}
+    animateCompanion(tmp,b,pose)
+    // Ease into the actual pickup pixel. After contact the beak drives the cloth.
+    const x=R(60+56*approach+(140-grip[0]-116)*reach*(1-lift)+66*run)
+    const y=R(100-5*arch(.05,.34)+(83-grip[1]-100)*reach*(1-lift)-19*arch(.61,.96))
+    const bx=x+grip[0],by=y+grip[1]
+    r(128,76,40,25,ink);r(130,78,36,12,'#8d463a');r(133,80,30,9,'#602839')
+    const cloth=(a,z,fall)=>{
+     for(let i=0;i<10;i++){
+      const u=i/9
+      const rx=a+R(16*u*(1-fall)+fall*(3*sin(7*u)-6*arch(.64,.96)*u))
+      const ry=z+R((1-fall)*2*sin(i*1.5)+fall*14*u)
+      r(rx-1,ry-1,3,3,'#d32955');r(rx-1,ry-1,2,1,'#ff97ab')
+     }
+    }
+    r(128,88,40,13,ink);r(130,90,36,9,'#be6644');r(133,91,30,6,'#f9c975')
+    r(145,89,6,8,ink);r(147,91,2,4,sun)
+    const lid=R(14*Math.cos(open*pi*.94)),top=76+Math.min(0,lid),lh=Math.abs(lid)+3
+    r(126,top,44,lh,ink);r(128,top+1,40,lh-2,'#d97944')
+    if(lh>7)r(130,top+3,36,lh-6,open<.5?'#ffb768':'#ae5138')
+    g.drawImage(tmp,x-R(w/2),y-height,w,height)
+    if(carry)cloth(bx,by,lift)
+    else if(top+lh<88){
+     g.save();g.beginPath();g.rect(133,top+lh,30,88-top-lh);g.clip()
+     cloth(140,83,0);g.restore()
+    }
    }else if(k===6){
     r(159,65,6,37,ink);r(160,67,3,31,'#f49b48');r(148,97,28,6,ink)
     me(48+71*B,99-10*arch(.05,.52),{...hop,dip:.75*arch(.74,1)})
@@ -24140,7 +24176,7 @@ const beta74=(()=>{
   report()
  }
  function report(){
-  $('draft74').value=['Little Wing Lane · Beta 74 · '+$('kind74').value,$('words74').value.trim(),start?'Play notes since opting in on this page · '+Math.round((Date.now()-start)/60000)+' min\n'+(Object.entries(visits).map(([k,v])=>k+' × '+v).join(' · ')||'No steps recorded yet')+'\nRecent steps · '+(recent.join(' → ')||'—'):''].filter(Boolean).join('\n')
+  $('draft74').value=['Little Wing Lane · Beta 75 · '+$('kind74').value,$('words74').value.trim(),start?'Play notes since opting in on this page · '+Math.round((Date.now()-start)/60000)+' min\n'+(Object.entries(visits).map(([k,v])=>k+' × '+v).join(' · ')||'No steps recorded yet')+'\nRecent steps · '+(recent.join(' → ')||'—'):''].filter(Boolean).join('\n')
   $('notice74').textContent=''
  }
  function open(){
