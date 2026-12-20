@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#80d4c3">
+<meta name="description" content="Adopt a tiny bird, teach it tricks and meet the next generation. Play Little Wing Lane in your browser.">
+<meta property="og:title" content="Little Wing Lane · Play the beta">
+<meta property="og:description" content="Which little bird will you bring home?">
+<meta property="og:image" content="https://mitch7427.github.io/little-wing-lane-play/Friends.png">
+<link rel="icon" href="Kricket-play.png"><link rel="apple-touch-icon" href="Kricket-play.png">
+<title>Little Wing Lane · Play the beta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#80d4c3;color:#fff8dc;text-align:center;font:600 16px/1.5 system-ui,sans-serif}
+main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#78cccf,#80d4c3 23%,#80d4c3 50%,#4f8454 50%)}
+.top{color:#19483e;padding: max(24px,env(safe-area-inset-top)) 0 0;background:linear-gradient(#78cccf,#80d4c3);flex:1;display:grid;align-content:end;justify-items:center}
+.eyebrow{font:850 12px/1.35 system-ui;letter-spacing:3px;text-transform:uppercase}
+h1{margin:13px auto 0;letter-spacing:-.06em;color:#fff3c0;font:bold clamp(41px,10.6vw,94px)/1 Georgia,serif;letter-spacing:-.05em;-webkit-text-stroke:.065em #38251e;paint-order:stroke fill;text-shadow:0 .075em #874533,0 .11em #39271e;position:relative;z-index:1}
+.art{background:#80d4c3;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;overflow:hidden;position:relative}
+img{display:block;width:min(129vw,920px,102vh);min-width:min(122vw,510px);image-rendering:pixelated}
+.art:before,.art:after{content:"";position:absolute;width:100%;height:100%;top:0;left:0;background:linear-gradient(#80d4c3 37.6%,#99deca 37.6% 42.4%,#afe4cc 42.4% 47.2%,#cfeccc 47.2% 52%,#e9efc7 52% 56.8%,#fff1bf 56.8% 61.6%,#a2c979 61.6% 69.6%,#5c382f 69.6% 70.4%,#e49657 70.4% 72%,#af603e 72% 74.4%,#5c382f 74.4% 76%,#4f8454 76%)}
+.art:after{left:calc(50% + 14px);top:14%;background:#fff5b1;animation:notes 4s steps(6) infinite;width:4px;height:4px;box-shadow:4px 0 #fff5b1,-4px 0 #fff5b1,0 -4px #fff5b1,0 4px #fff5b1,60px -16px white,-104px 30px #fff5b1}
+img{position:relative;z-index:1;grid-area:1/1}
+.art:after{z-index:2}
+@keyframes notes{0%,100%{transform:translateY(8px);opacity:0}40%{opacity:1}90%{transform:translateY(-18px)}}
+.garden{background:linear-gradient(#4f8454,#315e44);flex:1;padding:4px 20px max(25px,env(safe-area-inset-bottom))}
+p{max-width:29em;margin:0 auto 20px;text-wrap:balance}
+button,a{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:14px;font-weight:850;font-size:22px;min-height:62px;background:#ffcf65;color:#472e20;text-decoration:none;width:min(100%,316px);border:3px solid #422b21;border-radius:18px;box-shadow:inset 0 4px #fff2b0,0 5px #b46235,0 8px #38291c}
+.play:hover{background:#ffe593}.play:active{transform:translateY(4px)}
+.play:before{content:"";width:16px;height:20px;background:currentColor;clip-path:polygon(0 0,30% 0,30% 15%,60% 15%,60% 30%,85% 30%,85% 40%,100% 40%,100% 60%,85% 60%,85% 70%,60% 70%,60% 85%,30% 85%,30% 100%,0 100%)}
+nav{display:flex;gap:20px;justify-content:center;margin:20px auto 8px;font-size:15px}
+nav a,button{padding:12px 3px;border:0;background:none;text-underline-offset:5px;text-decoration:underline}
+small{font-size:13px;color:#f8edbc}
+dialog{max-width:min(90%,430px);background:#fff3d2;color:#462d23;border:4px solid;border-radius:18px;font-weight:500}
+dialog::backdrop{background:#162f2bd1}dialog button{padding:12px 24px;background:#315e44;color:white;border-radius:9px;text-decoration:none}
+h2{font:700 26px Georgia}
+@media(prefers-reduced-motion:reduce){.art:after{animation:none}}
+</style></head>
+<body>
+<main>
+<div class="top"><div class="eyebrow">Founding Flock &nbsp; / &nbsp; Beta 74</div><h1>Little Wing Lane</h1></div>
+<div class="art"><img src="Friends.png" alt="A cockatiel, a green-cheek conure and a lovebird on their sunny garden perch" width="1024" style="height:auto"></div>
+<div class="garden">
+<p>Adopt a chick, teach it tricks and watch your flock grow, one little hatchling at a time.</p>
+<a class="play" id="play" href="play.html">Play now</a>
+<nav><a href="play.html?restore">Restore my flock</a><button onclick="document.querySelector('dialog').showModal()">About the beta</button></nav>
+<small>No sign-in · Free to play · Saves in this browser</small>
+</div>
+</main>
+<dialog><h2>Welcome to the Founding Flock</h2>
+<p>Inspired by Kricket, a real green-cheek conure. Adopt your first bird to earn a little stained-glass sun for your window.</p>
+<p>Use the same browser each time. To move here from the original demo, choose Save to file in that demo, then Restore my flock here. Keep your password and file safe.</p>
+<p>This beta has no purchases with real money. Feedback stays on your device until you share it. GitHub Pages hosts the game and may log visits.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
+<script>
+try{if(JSON.parse(localStorage.getItem('wingBeta74'))?.name)document.getElementById('play').textContent='Continue playing'}catch{}
+if(location.hash.startsWith('#nest39.'))document.getElementById('play').hash=location.hash
+</script></body></html>
