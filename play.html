@@ -3711,6 +3711,7 @@ const save60=(()=>{
   if(raw===lastRaw)return
   localStorage.setItem(key14,raw)
   lastRaw=raw
+  if(!approvedRestore)try{transfer69.queue78()}catch{}
  }
  // A shop callback may call home() or save() several times. Commit its
  // final state once so a partially applied purchase never reaches storage.
@@ -3816,6 +3817,7 @@ const save60=(()=>{
    if(!test14)await protect()
    if(!pop.open||!$('reset71')||!fresh())return
    localStorage.removeItem(key14)
+   try{transfer69.forget78()}catch{}
    blocked=true
    location.reload()
   }catch{storageError()}finally{restoring=false}
@@ -3823,6 +3825,7 @@ const save60=(()=>{
  function replace(raw){
   if(!boot71.sound(JSON.parse(raw)))throw Error('Unreadable backup')
   write(raw,true)
+  try{transfer69.forget78()}catch{}
   // Neither the old background timers nor a closing photo can save over the
   // newly imported snapshot while the page is reloading.
   blocked=true
@@ -5211,7 +5214,7 @@ const sum11=a=>a.reduce((v,n)=>v+n,0)
 const stars11=n=>'★'.repeat(n)+'☆'.repeat(3-n)
 function arcade(){
  let total=games11.reduce((a,g,i)=>a+sum11(progress11(i)),0)
- view11(arcade,arguments,'<small>PLAYTIME · '+(s.wins||0)+' WINS</small><h2>Little Wing Arcade</h2><div class=row><button onclick="settingPlay()">'+(s.options.easy?'Gentle':'Challenge')+' · Switch</button><b>'+total+' / 240 ★</b></div><div id=arc11></div><small>Each mode saves its own levels. Win 3 hearts and up to 1 feather. Each new star adds 1 heart, plus 1 per improved Challenge win.</small>')
+ view11(arcade,arguments,'<small>PLAYTIME · '+(s.wins||0)+' WINS</small><h2>Little Wing Arcade</h2><div class=row><button onclick="settingPlay()">'+(s.options.easy?'Gentle':'Challenge')+' · Switch</button><b>'+total+' / 240 ★</b></div><div id=arc11></div><small>Win 3 hearts and up to 1 feather. Your first win on each level in each mode adds 3 hearts. Each new star adds 1 heart, plus 1 for improving in Challenge. Repeat within 3 minutes for 1 heart unless you earn a new star.</small>')
  games11.forEach(([name],i)=>{
  let card=document.createElement('button'),p=progress11(i)
  card.innerHTML='<canvas></canvas><b>'+name+'</b><small>'+p.filter(Boolean).length+'/10 levels · '+sum11(p)+' ★</small>'
@@ -22827,12 +22830,24 @@ const balance58=(()=>{
   if(!game)book.until[code(k)]=now+cooldown
   let bonus=0
   if(game){
+   const id='arcade/'+Number(result.game)+'/'+Number(result.stage)+'/'+Number(!!result.easy)
+   const first=!(result.best>0)
+   if(!first&&result.stars<=result.best&&book.until[id]>now){
+    book.replays++
+    s.hearts++
+    receiptText='+1 ♥ · Earn another star or try a new level for more'
+    return {paid:false,feathers:0}
+   }
+   book.until[id]=now+cooldown
+   if(first)bonus=3
+  }
+  if(game){
    const stars=Math.min(3,Math.max(0,result.stars-result.best))
-   bonus=stars+(stars&&!result.easy?1:0)
+   bonus+=stars+(stars&&!result.easy?1:0)
    if(stars)W.xp+=stars
   }
   s.hearts+=3+bonus
-  receiptText='+'+(3+bonus)+' ♥'+(bonus?' (includes star bonus)':'')
+  receiptText='+'+(3+bonus)+' ♥'+(game&&!(result.best>0)?' · First win!':bonus?' · New stars!':'')
   // Called just before adding this interaction to the lifetime care count.
   return {paid:true,feathers:Number(game||deluxe||(paid()+1)%5===0)}
  }
@@ -24145,7 +24160,9 @@ const transfer69=(()=>{
   permitted()
   if(!active()||!save60.fresh())return false
   const raw=JSON.stringify(validate(snapshot.game))
+  const previous78=localStorage.getItem(key14)
   await save60.protect()
+  if(localStorage.getItem(key14)!==previous78)return false
   if(!active()||!save60.fresh())return false
   if(session77)stop77()
   save60.replace(raw)
@@ -24154,6 +24171,42 @@ const transfer69=(()=>{
  // The player can choose one new file in a synced folder. Never request folder
  // access. Keep the passphrase and handle only for this tab's current session.
  let session77=null,cloudStatus77=''
+ // A non-secret fingerprint of the last encrypted file written here.
+ // Keep credentials and the file handle in memory for this tab only.
+ const marker78=key14+':last-file-78'
+ async function fingerprint78(file){
+  const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(file))
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+ }
+ function forget78(){try{localStorage.removeItem(marker78)}catch{}}
+ function has78(){try{return !!localStorage.getItem(marker78)}catch{return false}}
+ async function resume78(password,current){
+  if(session77)problem('Stop your current backup first.')
+  const [handle]=await window.showOpenFilePicker({multiple:false})
+  if(!current())return
+  const original=await handle.getFile()
+  if(!original.size||original.size>maxLength)problem(sourceMessage)
+  const file=await original.text(),hash=await fingerprint78(file)
+  if(!has78()||localStorage.getItem(marker78)!==hash)
+   problem('This file differs from the last one saved here. Use Restore file to compare the two flocks, or create a new backup.')
+  await unlock(file,password)
+  if(!current()||session77||!save60.fresh())return
+  if(await handle.requestPermission({mode:'readwrite'})!=='granted')problem('Allow editing to resume backups.')
+  if(!current()||session77||!save60.fresh()||localStorage.getItem(marker78)!==hash)return
+  const job=session77={handle,password,previous:null,last:file,writing:false}
+  job.timer=setInterval(()=>update77(job),60000)
+  paint77()
+  await update77(job)
+ }
+ function queue78(){
+  const job=session77
+  if(!job||job.pending)return
+  job.pending=setTimeout(()=>{job.pending=null;if(job===session77)update77(job)},5000)
+ }
+ if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('focus',()=>{if(session77)update77(session77)})
+  window.addEventListener('storage',ev=>{if(session77&&(ev.key===key14||ev.key===null))stop77('Paused. Another tab changed this flock. Reload before continuing.')})
+ }
  function paint77(){
   const label=document.getElementById('backupStatus77')
   if(label)label.textContent=cloudStatus77
@@ -24163,7 +24216,7 @@ const transfer69=(()=>{
   if(stop)stop.hidden=!session77
  }
  function stop77(message='Automatic backup is off. Your file stays where you saved it.'){
-  if(session77){clearInterval(session77.timer);session77.password='';session77=null}
+  if(session77){clearInterval(session77.timer);if(session77.pending)clearTimeout(session77.pending);session77.password='';session77=null}
   cloudStatus77=message;paint77()
  }
  async function update77(job){
@@ -24175,14 +24228,20 @@ const transfer69=(()=>{
    // Only back up committed state. In particular, skip previews and purchases.
    const raw=localStorage.getItem(key14)
    if(!raw||!JSON.parse(raw).name)throw Error('no save')
-   if(job.previous===raw)return
+   if(job.previous===raw){
+    const remote=await job.handle.getFile()
+    if(remote.size>maxLength||await remote.text()!==job.last)throw Error('conflict')
+    return
+   }
    const file=await seal(raw,job.password)
    if(session77!==job)return
    if(!save60.fresh())throw Error('stale')
    const current=await job.handle.getFile()
    if(current.size>maxLength||await current.text()!==job.last)throw Error('conflict')
    if(session77!==job)return
-   writer=await job.handle.createWritable()
+   writer=await job.handle.createWritable({mode:'exclusive'})
+   const locked=await job.handle.getFile()
+   if(locked.size>maxLength||await locked.text()!==job.last)throw Error('conflict')
    await writer.write(file)
    if(session77!==job||!save60.fresh())throw Error('stopped')
    await writer.close();writer=null
@@ -24190,6 +24249,11 @@ const transfer69=(()=>{
    if(await (await job.handle.getFile()).text()!==file)throw Error('verify')
    if(session77!==job)return
    job.previous=raw;job.last=file
+   try{
+    const hash=await fingerprint78(file)
+    if(session77===job&&localStorage.setItem)localStorage.setItem(marker78,hash)
+   }catch{forget78()}
+   if(session77!==job)return
    cloudStatus77='File updated at '+new Date().toLocaleTimeString()+'. Your storage provider handles syncing.'
    paint77()
   }catch(e){
@@ -24236,6 +24300,16 @@ const transfer69=(()=>{
    statusLine.id='backupStatus77';statusLine.setAttribute('role','status')
    const stop=button14('Stop auto backup',()=>stop77())
    stop.id='pause77';root.append(statusLine,stop);paint77()
+   if(session77){
+    root.append(button14('Update backup now',async()=>{
+     const job=session77
+     if(!job||job.writing)return
+     await update77(job)
+     if(job===session77&&job.previous===localStorage.getItem(key14))say('Your backup file matches this device. Let your cloud folder finish syncing before you switch devices.')
+    }),element('small','Stop automatic backup before creating a separate copy.'),button14('Make a separate copy',()=>{stop77();open('export')}))
+    stop.onclick=()=>{stop77();open('export')}
+    return
+   }
   }
   const form=element('form',''),file=element('input',''),paste=element('textarea','')
   root.append(element('p',intro),form)
@@ -24262,11 +24336,26 @@ const transfer69=(()=>{
   if(exporting&&typeof window.showSaveFilePicker==='function'){
    const choice=element('label','')
    auto=element('input','');auto.type='checkbox';auto.id='auto77'
-   choice.append(auto,document.createTextNode('Back up once a minute while this tab stays open'))
-   form.append(choice,element('small','Choose a new file in a private synced folder. Only changes are saved. Closing or reloading stops backup. On another device, use Restore my flock.'))
+   choice.append(auto,document.createTextNode('Automatically back up changes while this tab is open'))
+   form.append(choice,element('small','Choose a new file in a private synced folder. We check for changes after you play and once a minute. After reloading, use Resume backup to reconnect. On another device, use Restore my flock.'))
   }
   const submit=button14(exporting?'Prepare file':'Preview flock',null,true)
   if(auto)auto.onchange=()=>{submit.textContent=auto.checked?'Choose a backup file':'Prepare file'}
+  if(auto&&has78()&&typeof window.showOpenFilePicker==='function'){
+   const resume=button14('Resume backup',async()=>{
+    if(submit.disabled||!current())return
+    if(!pass.value)return say('Enter your existing backup password in the first box.')
+    submit.disabled=resume.disabled=true
+    say('Choose the last file you backed up on this device.')
+    try{await resume78(pass.value,current);if(current()&&session77)open('export');else say(cloudStatus77||'Couldn’t resume. Check the file.')}
+    catch(e){say(e.name==='AbortError'?'No file selected.':e.name==='Error'?e.message:'Couldn’t edit this file. Try creating a new backup.')}
+    finally{pass.value=again.value='';submit.disabled=resume.disabled=false}
+   })
+   resume.type='button'
+   form.prepend(element('small','To resume, enter your password once and select your last file. To start fresh, fill in both boxes.'))
+   pass.parentElement.firstChild.textContent='Backup password · 10+ characters'
+   form.append(resume)
+  }
   submit.type='submit';form.append(submit)
   form.onsubmit=async ev=>{
    ev.preventDefault()
@@ -24284,7 +24373,7 @@ const transfer69=(()=>{
       try{await start77(pass.value)}
       catch(e){throw Error(e.name==='AbortError'?'No file chosen.':e.message.startsWith('Choose a new')?e.message:'Couldn’t use this file. Try a new file or download a backup.')}
       finally{pass.value='';again.value='';submit.disabled=false}
-      say('');return
+      if(current()&&session77)open('export');else say(cloudStatus77);return
      }
      const data=await seal(JSON.stringify(s),pass.value)
      if(!current())return
@@ -24317,8 +24406,14 @@ const transfer69=(()=>{
      review.append(c,element('b',b.name+' · '+birds[b.i]),element('small',new Date(snapshot.at).toLocaleString()),
        element('span',game.flock.filter(v=>!v.away||v.away==='reserve'||v.retired).length+' birds · '+game.eggs.length+' eggs · '+game.photos.length+' photos'),
        element('small',game.hearts+' hearts · '+game.f+' feathers'))
+     const before=localStorage.getItem(key14)
+     if(s.name){
+      const summary=g=>g.flock.length+' birds · '+g.houses.filter(Boolean).length+' rooms · '+g.hearts+' ♥ · '+g.f+' 🪶'
+      review.append(element('b','On this device'),element('small',summary(s)),element('b','In this backup'),element('small',summary(game)))
+     }
      const ok=button14('Restore this flock',async()=>{
       if(ok.disabled||!current())return
+      if(!save60.fresh()||localStorage.getItem(key14)!==before)return say('Your game changed. Reopen Restore file to compare again.')
       ok.disabled=true;say('Restoring…')
       try{if(await replace(snapshot,current))location.reload();else if(current()){say('Couldn’t check storage. Try again.');ok.disabled=false}}
       catch{say('Restore failed. Check storage space. No changes saved.');ok.disabled=false}
@@ -24330,7 +24425,7 @@ const transfer69=(()=>{
    }catch(e){if(current()){say(e.message||'Couldn’t open this file.');submit.disabled=false}}
   }
  }
- return {mount,open,seal,unlock,replace,edition}
+ return {mount,open,seal,unlock,replace,edition,queue78,forget78}
 })()
 
 
