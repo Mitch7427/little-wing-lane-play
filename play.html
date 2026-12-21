@@ -4254,7 +4254,7 @@ function object(c,i){return object29(c,i)}
 const seasons=['Spring','Summer','Autumn','Winter'],weather=['Clear','Rain','Snow','Sunset']
 function climate(){let d=new Date(),a=s.season??Math.floor(((d.getMonth()+10)%12)/3),b=s.sky??(d.getHours()>=17?3:(d.getDate()+d.getHours())%4===0?(a===3?2:1):0);return [a,b]}
 function windowArt(c){window29(c,s.loc,s.style)}
-function background(){interior29($('scene'),s.loc,s.style)}
+function background(){interior29($('scene'),s.loc,s.style);window.lux99?.back()}
 
 
 </script><script>
@@ -4968,7 +4968,7 @@ function wander(){
  if(!s.name||busy||drag||arranging||selected!==null||pop.open||document.hidden||Date.now()-last<5500)return
  if(familyMoment())return
  if([3,15,13].includes(birdNow().nature)&&Math.random()<.25){habit(pet.firstChild,birdNow());return}
- if(s.v[1]<80&&Math.random()<.2){care(1,-2);return}
+ if(s.v[1]<35&&Math.random()<.2){care(1,-2);return}
  let pal=routines63.favorite(birdNow())
  if(pal!=null&&points(pal)>=2&&Math.random()<.18)return cuddle(pal,points(pal)>=5&&Math.random()<.45,true)
  let ids=[s.active,...companions()],j=ids[turn5++%ids.length],b=s.flock[j],active=j===s.active,el=active?pet:$('mate'+j)
@@ -4985,6 +4985,7 @@ function wander(){
  }else if(action==='roam'||action==='friend'){
  if(active&&b.nature===8&&s.items[s.latest14]?.out&&b.lastVisit15!==s.latest14){b.lastVisit15=s.latest14;return visitFurniture12(s.latest14)}
  let perches=goods.flatMap((_,k)=>stand(k)&&s.items[k]?.out?[landing(k)]:[])
+  for(const id of Object.keys(s.items))if(s.items[id].out&&baseId(id)>=840&&baseId(id)<900&&lux99.land(baseId(id)-840)[0]!=null)perches.push(landing(+id))
  ;[x,y]=s.items[b.perch]?.out&&Math.random()<.65?landing(b.perch):randomPick([...perches,[x-6,86],[x+9,94]])
  }
  let other=ids.filter(n=>n!==j).map(n=>n===s.active?pet:$('mate'+n))
@@ -5017,7 +5018,7 @@ function wander(){
  requestAnimationFrame(playFrame)
 }
  let need={eat:0,sleep:4,play:3}[action]
- if(need!=null){let v=active?s.v:b.v;v[need]=Math.min(100,v[need]+5);if(active){let meters=panel.querySelectorAll('meter');if(meters[need])meters[need].value=v[need];syncBird()}save()}
+ if(need!=null){let v=active?s.v:b.v;v[need]=Math.min(100,v[need]+(v[need]<35?2:0));if(active){let meters=panel.querySelectorAll('meter');if(meters[need])meters[need].value=v[need];syncBird()}save()}
  a.onfinish=()=>{fx.remove();obj?.classList.remove('ring');if((obj||action==='sleep'||action==='eat')&&c.isConnected){if(active){if(stamp===flight&&!busy)paintBird()}else{animateCompanion(c,b,{})}}}
  },810)
 }
@@ -5251,6 +5252,7 @@ function quote17(id){
 // Copies have the same purpose as the originals. Both sets of themed pieces
 // use the same twelve models, starting at different inventory IDs.
 function decorInfo26(id){
+ if(baseId(id)>=840&&baseId(id)<900)return lux99.hint(baseId(id)-840)
  if(baseId(id)===990)return 'A stained-glass sun for the Founding Flock. Display it on your wall.'
  const i=baseId(id),m=spec29(i)[0]
  if(m>=12)return studioModels29[m-12].info
@@ -5288,7 +5290,7 @@ function finishInfo26(k,j){
 const builtIn71=(from,id)=>suites29[from][2].some(([k])=>k===Number(id))
 const stored71=from=>Object.keys(s.houses[from].items).map(Number).filter(id=>
  !s.houses[from].items[id].out&&!builtIn71(from,id)&&goods[baseId(id)])
-const earned71=id=>baseId(id)===990||baseId(id)>=150&&baseId(id)<200
+const earned71=id=>baseId(id)>=840&&baseId(id)<900||baseId(id)===990||baseId(id)>=150&&baseId(id)<200
 function bring71(from,id){
  const to=s.loc,source=s.houses[from],target=house(),piece=source?.items[id]
  if(!piece||from===to||!stored71(from).includes(id))return
@@ -8255,6 +8257,7 @@ function visitFurniture12(i){
  if(baseId(i)===b.perch&&!b.foundPerch){b.foundPerch=true;remember14(b,'A favorite perch · '+goods[b.perch][0]);save();say(b.name+' found a favorite perch! ♥')}
  else say(goods[baseId(i)][0]+' · '+decorInfo26(i))
  follow14(i,x,y)
+ if(baseId(i)>=840&&baseId(i)<900)lux99.interact(baseId(i)-840,focus)
 }
 new ResizeObserver(()=>mountToys()).observe(room)
 function mountToys(){
@@ -9218,7 +9221,7 @@ const upgrades53=(()=>{
   const n=s.space53?.[i]
   return Number.isInteger(n)&&n>=0&&n<=roomFees.length?n:0
  }
- const capacity=(i=s.loc)=>5+rank(i)
+ const capacity=(i=s.loc)=>5+rank(i)+(s.houses[i]?.loft99?2:0)
  const title=i=>s.houses[i]?.name||zones[i]
  function young(b){
   return !!b&&live13(b)&&!b.guest28&&!!s.houses[b.room]&&Number.isFinite(b.xp)&&b.xp>=0&&b.xp<24
@@ -9717,6 +9720,7 @@ function eggMenu14(e){
  ['Halve time · '+(W.bag.boost?'Stored':price16(2,true)),halve],
  e.parents?.length&&['Replay cuddle',()=>cuddle13(e)],['Hatchery',hatchery]])
  const timer=$('countdown72'),[quick,boost]=$('buttons14').children
+ if(waiting())$('buttons14').append(button14('Chick options',()=>lux99.egg(e)))
  function update(){
   if(!timer.isConnected||!pop.open)return
   if(!s.eggs.includes(e))return hatchery()
@@ -10266,7 +10270,7 @@ function upgrades14(){
   rows.push([label+' · '+price16(cost,h),()=>spend14(label,cost,h,fn,upgrades14,null,valid,desc)])
  }
 
- if(here()&&age===2&&!b.youth)sale('Fountain of youth',9+3*t,false,()=>life40.extend(b),'Give '+b.name+' seven extra days as a mature adult, once.',()=>here()&&b===birdNow()&&stage()===2&&!b.youth)
+ if(here()&&age===2&&!b.youth)rows.push(['Fountain of youth · 150 feathers',()=>lux99.buy('Fountain of Youth',150,'Give '+b.name+' seven extra days as a mature adult, once.',()=>here()&&b===birdNow()&&stage()===2&&!b.youth,()=>life40.extend(b),upgrades14)])
  if((W.slots||0)<3)sale('Incubator +1',15+7*(W.slots||0),false,()=>W.slots=(W.slots||0)+1,'Permanent space for one more egg.',()=>slots<3&&(W.slots||0)===slots)
  if((W.nests||0)<2)sale('Resting nest +1',12+8*(W.nests||0),false,()=>W.nests=(W.nests||0)+1,'Each extra nest cuts future pair recovery by 30 seconds.',()=>nests<2&&(W.nests||0)===nests)
 
@@ -10351,7 +10355,7 @@ const bonusThemes14=['Cherry Blossom Garden','Winter Wonderland','Desert Oasis',
 for(let name of bonusThemes14)models.forEach((m,k)=>{goods.push([name+' '+m,16]);widths.push(widths[k+50])})
 const catalog14=[...([100,550,1200,2600,7000,15000].map((n,k)=>[n+' gold feathers',[.99,4.99,9.99,19.99,49.99,99.99][k],n+' feathers · consumable',()=>s.f+=n])),...packs14,
  null, // Reserve retired product 11 so existing test receipts keep their IDs.
- ['Kricket’s Flock',7.99,'No ads while active. 600 Gold Feathers, 6 Mutation Charms, 4 Growth Potions and 12 blue furnishings each term. Claim 20 feathers and 50 hearts daily. Two extra incubators and 25% less time for new eggs. Includes Club Moonrise, Moonlight paper, a tiara and a seasonal pin while available. Each test term lasts 30 days.',()=>{
+ ['Kricket’s Flock',7.99,'No ads while active. 600 Gold Feathers, 6 Mutation Charms, 4 Growth Potions and 12 blue furnishings each term. Claim 15 Gold Feathers and 50 hearts daily. Two extra incubators and 25% less time for new eggs. Includes Club Moonrise, Moonlight paper, a tiara and a seasonal pin while available. Each test term lasts 30 days.',()=>{
   s.f+=600;bag14('new',6);bag14('potion',4);boutique38.grantTerm();W.club=Math.max(W.club||0,Date.now())+30*day13
   if(!W.wear.includes(6))W.wear.push(6)
   for(let id=122;id<134;id++)storeGift13(id)
@@ -12816,7 +12820,7 @@ const navigation27=(()=>{
    case 9:return [collection('12 purple furnishings',110),group('2 toys',home(24,31)),group('Star pin & daisy',[accessory(5),accessory(2)])]
    case 10:return [feathers(2000),line('20 reserve spaces','house','Room for 20 more birds in the reserve.'),collection('12 rose furnishings',50),group('4 toys',home(...pieces(24,4))),group('Crown & bow',[accessory(3),accessory(1)])]
 
-   case 12:return [line('No ads','adfree','Claim optional rewards instantly while your membership is active. Daily limits apply.'),line('600 Gold Feathers','feather','At the start of each month.'),line('20 feathers + 50 hearts','heart','Claim once each day while active.'),line('2 extra incubators','nest','New eggs take 25% less time. Eggs keep their timers if membership ends.'),supply('new','6 Mutation Charms each month'),line('4 Growth Potions each month','growth','Grow a baby or juvenile into an adult.'),collection('12 blue furnishings each month',122),group('Storybook & outfits',[line('Club Moonrise','album','A matching cover and portrait frame.'),line('Moonlight paper','album','A new paper style for your storybooks.'),accessory(6),line('Collectible pin','coach','One per term while new pins remain.')])]
+   case 12:return [line('No ads','adfree','Claim optional rewards instantly while your membership is active. Daily limits apply.'),line('600 Gold Feathers','feather','At the start of each month.'),line('15 Gold Feathers + 50 hearts','heart','Claim once each day while active.'),line('2 extra incubators','nest','New eggs take 25% less time. Eggs keep their timers if membership ends.'),supply('new','6 Mutation Charms each month'),line('4 Growth Potions each month','growth','Grow a baby or juvenile into an adult.'),collection('12 blue furnishings each month',122),group('Storybook & outfits',[line('Club Moonrise','album','A matching cover and portrait frame.'),line('Moonlight paper','album','A new paper style for your storybooks.'),accessory(6),line('Collectible pin','coach','One per term while new pins remain.')])]
    default:return [collection('12 matching pieces',packBase(i))]
   }
  }
@@ -12872,10 +12876,10 @@ const navigation27=(()=>{
    else root.append(btn(i===12&&club14()?'Simulate renewal':'Simulate purchase',()=>checkout14(i),'go'))
    if(i===12&&club14()){
     const rows=[['Expire test membership',()=>{W.club=0;save();productView27(i)}]]
-    if(!day14().club)rows.unshift(['Claim 20 feathers + 50 hearts',()=>{
+    if(!day14().club)rows.unshift(['Claim 15 Gold Feathers + 50 hearts',()=>{
      let d=day14()
      if(!club14()||d.club)return
-     d.club=true;s.f+=20;s.hearts+=50;home();productView27(i)
+     d.club=true;s.f+=15;s.hearts+=50;home();productView27(i)
     }])
     links(root,rows)
    }
@@ -13048,6 +13052,9 @@ const navigation27=(()=>{
    department('Outfits','12 sets & gifts',14,()=>closet14())
    department('Bird themes','Covers & frames','album',()=>lane50.style())
    if(preview84)department('Premium shop','USD preview','bundle',()=>openShop27(2))
+   const jewel=department('Aurelia','Weekly treasures',840,()=>lux99.shop())
+   jewel.firstChild.replaceChildren(lux99.mini())
+   department('Feather services','Care & breeding','feather',()=>lux99.services())
 
 
 
@@ -13060,7 +13067,7 @@ const navigation27=(()=>{
   if(pop.open)return
   if(!s.name)return
   if(busy||arranging||selected!==null)return say('Finish playing before you shop.')
-  if(preview84)return openShop27(2)
+
   market14()
  }
  function mountStore(){
@@ -13477,10 +13484,11 @@ function adoptionCenter28(){
  '<p>Meet six unrelated adults. Tap one to see its genes.</p><div id="arrivals28"></div><p>New arrivals every 12 hours · Next at '+clock+'</p><details><summary>Color chances & breeding goals</summary><p>'+(batch.featured52?'One featured adult always has an uncommon Signature color. Each of the other five':'Each adult')+' has a 50% chance of a common color, 30% uncommon, 14% rare, 5% epic and 1% legendary. Mythic colors stay in the hatchery.</p><p>Set a color goal in the Genetics Lab. The next group includes one of your goal species. A matching rarity favors your color. A recessive goal also attracts carriers.</p><button onclick="lab14()">Choose a goal in the lab</button></details>')
  if(visiting)vanArt28($('van28'))
  lane95.atCenter98()
+  $('arrivals28').after(button14('Refresh arrivals · 20 feathers',()=>lux99.buy('Refresh arrivals',20,'Replace the six offers now. Your adopted birds stay with you.',()=>Math.floor(Date.now()/halfDay28)===slot&&W.arrivals28===batch,()=>{delete W.arrivals28;arrivalBatch28(slot).round99=(batch.round99||0)+1},()=>guidebook('now'))))
  const order=batch.order87||batch.list.map((_,i)=>i)
  order.forEach(j=>{
   const c=batch.list[j]
-  $('arrivals28').append(adultCard28(c,'center:'+slot+':'+j,()=>Math.floor(Date.now()/halfDay28)===slot&&W.arrivals28===batch&&batch.list[j]===c))
+  $('arrivals28').append(adultCard28(c,'center:'+slot+':'+j+(batch.round99?':'+batch.round99:''),()=>Math.floor(Date.now()/halfDay28)===slot&&W.arrivals28===batch&&batch.list[j]===c))
  })
 }
 
@@ -16913,6 +16921,7 @@ const custom29={
 function object29(c,i){
  if(baseId(i)===990)return beta74.sun(c)
  i=baseId(i)
+ if(i>=840&&i<900)return lux99.art(c,i-840)
  if(toy(i))return drawToy29(c,i)
  if(stand(i)||i===150)return perchArt29(c,i)
  if(i===49)return windowArt(c)
@@ -16930,6 +16939,7 @@ function object29(c,i){
 // Heights are the visible support surfaces, measured down from the sprite's top.
 // Null means the bird should land beside an object such as a floor lamp or a plant.
 function surface29(i,canvas){
+ if(i>=840&&i<900)return lux99.land(i-840)
  if(stand(i)||i===150)return perchPoints29[i]
  const k=custom29[i]?.[0]??spec29(i)[0]
  if(k>=12)return [studioModels29[k-12].landing,0]
@@ -17089,6 +17099,7 @@ function renderPlan29(canvas,i,h){
 function layer29(j,v){
  if(v.z!=null)return v.z
  const id=baseId(j),[k]=spec29(id)
+ if(id>=840&&id<900&&lux99.wall(id-840))return 0
  if(id===49||k===11||[8,9,48].includes(id)||k===7)return 0
  return id===43&&v.onShelf?2:1
 }
@@ -24908,10 +24919,10 @@ const transfer69=(()=>{
   requireSafe(Array.isArray(x.garden.seen)&&Array.isArray(x.garden.watered16))
   if(w.grove93!=null){
    const g=w.grove93
-   const validKit=o=>record(o)&&Object.values(o).every(id=>integer(id,283)&&g.closet.includes(id))
+   const validKit=o=>record(o)&&Object.values(o).every(id=>integer(id,288)&&g.closet.includes(id))
    requireSafe(record(g)&&Array.isArray(g.plots)&&g.plots.length>=3&&g.plots.length<=6&&g.plots.every(p=>p===null||record(p)&&integer(p.j,19)&&integer(p.at)))
    requireSafe(integer(g.seeds)&&record(g.visits)&&Object.values(g.visits).every(n=>integer(n)))
-   requireSafe(Array.isArray(g.closet)&&g.closet.length<=284&&g.closet.every(id=>integer(id,283)))
+   requireSafe(Array.isArray(g.closet)&&g.closet.length<=289&&g.closet.every(id=>integer(id,288)))
    requireSafe(record(g.looks)&&Object.values(g.looks).every(validKit)&&f.every(b=>b.look93==null||validKit(b.look93)))
    requireSafe(record(g.tries)&&Object.values(g.tries).every(n=>integer(n,20)))
    requireSafe(record(g.targets)&&Object.values(g.targets).every(v=>v===null||integer(v,56)&&v>=31))
@@ -27117,7 +27128,7 @@ function greeting(root,j,n,species,arrival=true){
  const g=lane93.guests[j],info=bio[j],part=Math.min(3,Math.max(0,n-1))
  const box=el(root,'div','','greet96')
  el(box,'b',info?info[1]:g[6]+' · '+species)
- const words=info&&part?info[part+2]:'“'+voices[j]+'”'
+ const words=n>4?lux99.line(j,n):info&&part?info[part+2]:'“'+voices[j]+'”'
  el(box,'p',words)
 
  if(!arrival&&info&&part){
@@ -27154,6 +27165,7 @@ function whenNext(r){
  const d=state()
  el(r,'div','Today’s trip is complete. Your flock can go again '+new Date(d.next).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+'.','wait95')
  btn(r,'Practice adventures',()=>adventures(true),'Try any path without rewards',true);keepsakeLink98(r)
+  if(d.extra99!==d.next&&Object.keys(d.paths).length<24)btn(r,'One extra trip · 15 feathers',()=>lux99.buy('Extra adventure',15,'One more rewarded trip today. Each ending gives its collectible once.',()=>waiting()&&d.extra99!==d.next,()=>{d.extra99=d.next;d.next=0},()=>adventures()),'Once per day · Use before midnight')
  btn(r,'Kricket’s Keeper’s Journal',archive)
  setTimeout(()=>{if(r.isConnected&&pop.open)adventures()},Math.max(100,Math.min(2147483647,d.next-Date.now()+100)))
 }
@@ -27161,7 +27173,7 @@ function adventures(practice=false){ practice=practice===true
  if(!here())return chooseShopBird90('Adventures','Who will explore?',adventures)
  const r=page(adventures,[practice],practice?'Practice adventures':'Bird adventures',birdNow().name+' · '+personalities[birdNow().nature][0])
  if(!practice&&waiting())return whenNext(r)
- el(r,'small',practice?'Try any path. No rewards or daily turn used.':'One daily adventure per flock. Each new ending earns a collectible.')
+ el(r,'small',practice?'Try any path. No rewards or daily turn used.':state().extra99>Date.now()?'Extra trip · Choose a missing ending.':'One daily adventure per flock. Each new ending earns a collectible.')
  tales.forEach(([title,place],i)=>{
   const n=tally98(i)
   const card=btn(r,title,()=>story(i,-1,-1,s.active,practice),place+(n?' · '+n+'/4 collected':''))
@@ -28019,11 +28031,11 @@ const lane93=(()=>{
  const data=()=>W.grove93??={meetings96:{},legacy95:false,plots:[null,null,null],visits:{},closet:[0,14,13],looks:{},targets:{},tries:{},seeds:0}
  const own=id=>data().closet.includes(id)
  const visitorId=j=>264+j
- const type=id=>id>=264?guests[id-264][4]:id%22
- const dye=id=>id>=264?guests[id-264][5]:Math.floor(id/22)
- const title=id=>id>=264?(met(id-264)?guests[id-264][0]:'A visitor')+'’s '+pieces[type(id)]:themes[dye(id)]+' · '+pieces[type(id)]
+ const type=id=>id>=284?[3,15,17,9,14][id-284]:id>=264?guests[id-264][4]:id%22
+ const dye=id=>id>=284?[3,0,7,9,1][id-284]:id>=264?guests[id-264][5]:Math.floor(id/22)
+ const title=id=>id>=284?lux99.gowns[id-284]:id>=264?(met(id-264)?guests[id-264][0]:'A visitor')+'’s '+pieces[type(id)]:themes[dye(id)]+' · '+pieces[type(id)]
  const outfit=ids=>Object.fromEntries(ids.map(id=>[slots[type(id)],id]))
- const slotIds=o=>Object.values(o||{}).filter(id=>Number.isInteger(id)&&id>=0&&id<284)
+ const slotIds=o=>Object.values(o||{}).filter(id=>Number.isInteger(id)&&id>=0&&id<289)
  const cleaned=o=>outfit(slotIds(o))
  const visits=j=>data().visits[j]||0
  function meetings(){
@@ -28095,6 +28107,7 @@ const lane93=(()=>{
    const k=type(id),slot=slots[k],style=dye(id),[m,a,b]=palette(style)
    const ink='#342232',map={'#':ink,l:'#fff2cd',m,a,b,d:tone(m,.65),p:'#4b975a'}
    if(merchant&&k===15)map.m='#912647'
+   if(id>=284){[map.m,map.a,map.b]=lux99.silk[id-284];map.d=tone(map.m,.58)}
    if(k===11){
     for(const u of family==='owl9'?[x-4,x+4]:[x+3]){
      for(let q=0;q<48;q++){
@@ -28122,6 +28135,7 @@ const lane93=(()=>{
    if(id>=264||slot==='body'){
     g.fillStyle='#fff2bd';g.fillRect(u+3,z+3,2,1);g.fillRect(u+4,z+2,1,3)
    }
+   if(id>=284){g.fillStyle=map.a;g.fillRect(u+2,z+mask.length-2,w-4,1);g.fillStyle=map.b;g.fillRect(u+(w>>1)-1,z+2,3,3);g.fillStyle='#fffbe6';g.fillRect(u+(w>>1)-1,z+2,1,1)}
   }
   if(merchant){
    g.fillStyle='#ffca41';g.fillRect(27,fy+4,5,1);g.fillRect(31,fy+5,1,3)
@@ -28138,12 +28152,13 @@ const lane93=(()=>{
  }
  function wardrobe(){
   if(!here())return closet14()
-  const b=birdNow(),d=data(),root=page(closet14,[],'Dress '+safe(b.name),'Outfits · '+d.closet.length+' / 284')
+  const b=birdNow(),d=data(),root=page(closet14,[],'Dress '+safe(b.name),'Outfits · '+d.closet.length+' / 289')
   const stage=box(root,'scene93','<canvas></canvas>')
   loop(stage.firstChild,t=>show(stage.firstChild,b,b.look93,{nod:Math.round(Math.sin(t/470)),blink:t%3300>3120,wear:b.wear}))
   const actions=box(root,'tile93')
   actions.append(button14('My pieces',()=>rack(-1)),button14('Saved looks',savedLooks),button14('Classic & medals',()=>closet14(b.wear||0)))
   root.append(button14('Remove outfit',()=>{b.look93={};b.wear=0;home();paintBird();wardrobe()}))
+  root.append(button14('Aurelia’s wardrobe',()=>lux99.boutique()))
   box(root,'tag93','Outfit book · tap a set to try it on')
   const grid=box(root,'tile93')
   themes.forEach((name,k)=>{
@@ -28362,6 +28377,7 @@ const lane93=(()=>{
   return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)
  }
  function choices97(day){
+  day+=day14().flowers99||0
   return [[1,8,5,13,4,19,10],[6,11,0,16,9,14,15,18],[7,12,2,17,3]].map(group=>group[day%group.length])
  }
  function plots(){
@@ -28395,6 +28411,7 @@ const lane93=(()=>{
     },true);water.id='water97';root.append(water)
    }else box(root,'tag93','Watered ✓ · 25% less growing time')
    box(root,'tag93','A guest will arrive when the flower blooms.')
+   root.append(button14('Bloom now · 15 feathers',()=>lux99.buy('Instant bloom',15,g[2]+' will bloom now.',()=>p===pot()&&!ripe(p),()=>p.at=Date.now()-1,garden)))
    function tick(){
     if(!root.isConnected||!pop.open)return
     if(p!==pot()||ripe(p))return plots()
@@ -28437,6 +28454,7 @@ const lane93=(()=>{
     setTimeout(dayCheck,Math.max(100,Math.min(+midnight-Date.now()+10,30000)))
    }
    dayCheck()
+   root.append(button14('Refresh flowers · 10 feathers',()=>lux99.buy('Refresh flowers',10,'Replace today’s three choices. No seed is planted.',()=>!pot()&&day97()===day,()=>{let v=day14();v.flowers99=(v.flowers99||0)+1},garden)))
    if(d.saved96?.length){
     const old=document.createElement('details');old.className='fold95'
     old.innerHTML='<summary>Saved flowers · '+d.saved96.length+'</summary><small>Your earlier flowers are paused. Resume one instead of planting today.</small>'
@@ -28667,8 +28685,10 @@ const lane93=(()=>{
   const root=page(receipt,[j,presents],guests[j][0],(n===1?'First visit':n===2?'A familiar face':n===3?'Village life':n===4?'A secret':'Visit '+n)+' · '+kind)
   const scene=box(root,'bed97','<canvas></canvas><canvas class="guest97"></canvas>')
   drawBed97(scene.firstChild,{j,at:0});loop(scene.lastChild,t=>guest(scene.lastChild,j,t))
+  if(!s.options.motion)scene.lastChild.animate([{translate:'0 0'},{translate:'0 -5px',rotate:'-5deg'},{translate:'0 0'}],{duration:530,easing:'ease-out'})
   lane95.greeting(root,j,n,kind)
   box(root,'shelf93','<b>A gift for you</b><small>'+safe(presents.join(' + '))+'</small>')
+  lux99.chat(root,j,n)
   if(visits(j)===20)root.append(button14('Breed this color',()=>journal(geneBird(j),37+j)))
   root.append(button14('Back to garden',garden),button14('Save a garden photo',()=>{
    if(s.photos.length>=24)return album('Your album is full.')
@@ -28703,7 +28723,7 @@ const lane93=(()=>{
   const special=plain&&target&&eligible(a,b,target)&&!found14(i,target)
   const inherit=[a,b].map(q=>variant(q.genes)).filter(v=>v>=31&&v<=56&&(mode!=='new'||!found14(i,v)))
   if(!special&&!inherit.length)return base
-  const v=special?target:null,p=special?(v>=37?1:chance(tries(i,v))):.35
+  const v=special?target:null,p=special?(v>=37?1:Math.max(chance(tries(i,v)),data().boost99?.[i]===v?.5:0)):.35
   const extra=special?[v]:inherit,ps=Array.from({length:57},(_,k)=>(base.ps[k]||0)*(1-p)+p*extra.filter(n=>n===k).length/extra.length)
   const draw=()=>{let genes=base.draw()
    if(Math.random()<p)genes[3]=extra[Math.floor(Math.random()*extra.length)]
@@ -28711,6 +28731,7 @@ const lane93=(()=>{
   }
   return {...base,ps,draw,goal93:v,rate93:p,attempt93(){
    if(v==null)return
+   if(data().boost99?.[i]===v)delete data().boost99[i]
    const key=i+'-'+v;data().tries[key]=Math.min(20,tries(i,v)+1)
   }}
  }
@@ -28729,7 +28750,7 @@ const lane93=(()=>{
   if(!s.unlocked.includes(i))i=s.unlocked[0]
   const goals=paths.map((_,j)=>31+j).concat(guests.flatMap((g,j)=>geneFits(j,i)&&(met(j)||found14(i,37+j))?[37+j]:[]))
   const target=data().targets[i],v=goals.includes(focus)?focus:goals.includes(target)&&!found14(i,target)?target:goals.find(n=>!found14(i,n))||31
-  const found=!!found14(i,v),gardenGene=v>=37,p=paths[v-31],n=tries(i,v),j=v-37,rate=gardenGene?100:Math.round(chance(n)*100)
+  const found=!!found14(i,v),gardenGene=v>=37,p=paths[v-31],n=tries(i,v),j=v-37,rate=gardenGene?100:Math.round(Math.max(chance(n),data().boost99?.[i]===v?.5:0)*100)
   const root=page(journal,[i,v],'Mystery colors',goals.filter(k=>found14(i,k)).length+' of '+goals.length+' found for this species')
   root.classList.add('clues96')
   const select=document.createElement('select');select.setAttribute('aria-label','Species')
@@ -28784,6 +28805,9 @@ const lane93=(()=>{
    box(detail,'status96',status)
    box(detail,'rule96',(gardenGene&&visits(j)<20?'Reach 20 points first. Then follow this color and use a plain nest for a guaranteed hatch.':(target===v?'Following. Use':'Follow this color, then use')+' a plain nest. '+rate+'% chance per matching egg.'+(gardenGene?'':' Guaranteed by egg 20 · '+n+' tried.')))
    const bar=box(root,'colorBar96')
+   if(chosen99()&&v<37&&pairFound&&rate<50)detail.append(button14('Boost to 50% · 75 feathers',()=>lux99.buy('Mystery boost',75,'Applies to the next eligible plain nest for this mystery. Other nests keep the boost.',()=>target===data().targets[i]&&!found14(i,v)&&!data().boost99?.[i],()=>{(data().boost99??={})[i]=v},()=>journal(i,v))))
+   function chosen99(){return target===v&&!data().boost99?.[i]}
+   if(data().boost99?.[i]===v)box(detail,'tag93','50% minimum · Next matching plain nest')
    const chosen=target===v
    bar.append(button14(chosen?'Stop following':'Follow this color',()=>{
     if(lane95.commit(()=>{data().targets[i]=chosen?null:v}))journal(i,v)
@@ -28904,7 +28928,7 @@ const lane93=(()=>{
   if(n===5)data().closet.push(visitorId(j))
 
  }
- return {met,credit,guest,profile,guests,data,wear,merchant,wardrobe,colors,plots,book,status,update,outcomes,link,journal,forecast,titleColor,revealSpecial,gestures}
+ return {outfit,fitting,met,credit,guest,profile,guests,data,wear,merchant,wardrobe,colors,plots,book,status,update,outcomes,link,journal,forecast,titleColor,revealSpecial,gestures}
 })()
 
 
@@ -29095,9 +29119,512 @@ function care(i,food=-1,useDeluxe=false,mash=false){
  requestAnimationFrame(tick)
 }
 function teach(){care(6)}
+window.lux99=(()=>{
+const sets99=['Olympian Palace','Royal Versailles','Moonlight Sanctuary','Paradise Conservatory','Gilded Peacock']
+const pieces=[
+'Corinthian column|Dove of Delphi|Ambrosia fountain|Athena’s owl|Laurel arch|Olive amphora|Aegean mosaic|Temple swing|Apollo’s lyre|Ionic pillar|Winged victory|Parthenon daybed',
+'The Duchess|Crystal chandelier|Rose salon swing|Gilded mirror|Courtship music box|Louis canopy|Pearl candelabra|Velvet throne|Royal balcony|Ribbon clock|The Sun King|Petit piano',
+'Crescent cradle|Starlit geode|Firefly jasmine|Mirror pool|Nightwatch owl|Star chart|Lunar harp|Moth lantern|Moonflower trellis|Comet mobile|Midnight gate|The Stargazer',
+'Koi lagoon|Orchid cascade|Rain pavilion|Emerald waterfall|Palm lookout|Butterfly garden|Glasshouse|The Scarlet Macaw|Lotus bath|Hanging vines|Bamboo bridge|Bird of paradise',
+'Peacock in bloom|Sapphire glass|Plume divan|Brass gramophone|Fan mirror|Emerald perch|The Golden Cockatiel|Jewel screen|Feather pendulum|Lotus lamp|Opal birdbath|Gala arch'
+].flatMap(q=>q.split('|'))
+const rows=[
+[5,9,36,9,null,null,null,49,null,10,6,35],
+[null,null,47,null,25,7,null,37,45,null,null,28],
+[45,null,null,43,12,null,null,null,null,null,7,null],
+[45,null,10,15,16,null,null,null,39,null,36,null],
+[20,null,36,null,null,18,null,null,null,null,33,7]].flat()
+const dx={1:7,3:0,10:0,28:0,39:-8,40:0,48:0}
+const land=i=>[rows[i]==null?null:rows[i]/64,(dx[i]||0)/64]
+const wall=i=>[3,6,12,13,15,20,22,29,33,35,43,45,49,52,54,56].includes(i)
+const baths=[2,27,44,58],music=[8,16,23,30,51],swings=[7,14,24],mirror=[15,52]
+const hint=i=>baths.includes(i)?'Tap for a splash in the water.':music.includes(i)?'Tap to start a little dance.':mirror.includes(i)?'Tap to see your bird in the mirror.':swings.includes(i)?'A rocking seat for your bird.':i===41?'Tap to follow the butterflies.':rows[i]!=null?'A landing spot for your bird.':wall(i)?'Wall art for your habitat.':'Animated room decoration.'
+const wide=[2,4,6,7,10,11,14,17,19,20,23,24,27,32,33,34,36,38,39,40,41,42,44,45,46,48,50,51,55,58,59]
+pieces.forEach((name,i)=>{goods[840+i]=[name,0];widths[840+i]=wide.includes(i)?27:19})
+const inks=['4a3541 fffce7 f3dca9 b09a92 b27639 f5bf53 458395 245661 9ca958','51233a fff7ce f8c69a b67059 c48227 ffda61 d75470 87284d 77bec4','291f4e fff7df dfd6ff 9285cf b98242 ffda77 8263ca 413881 85ebe3','243b39 fffdcc a2e4c2 4c9b91 995236 f8c160 4da155 196159 fa86a5','202439 fff7cd 8ae7d1 318e94 b87330 fcd76b 198188 153468 acdc4a'].map(s=>s.split(' ').map(x=>'#'+x))
+const stars=(x,y,n)=>[x+n%4,y+n%3]
+function kit(c,w,h){
+ if(c.width!==w)c.width=w;if(c.height!==h)c.height=h
+ const g=c.getContext('2d');g.clearRect(0,0,w,h);g.imageSmoothingEnabled=false
+ const R=Math.round,r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(R(x),R(y),R(w),R(h))}
+ function o(x,y,u,v,col){for(let i=-v;i<=v;i++){let a=R(u*Math.sqrt(1-i*i/v/v));r(x-a,y+i,2*a+1,1,col)}}
+ function l(x,y,X,Y,col,d=1){let n=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))));for(let i=0;i<=n;i++)r(x+(X-x)*i/n,y+(Y-y)*i/n,d,d,col)}
+ function star(x,y,col){r(x-2,y,5,1,col);r(x,y-2,1,5,col)}
+ return {g,r,o,l,star}
+}
+function lady(c,t=0){
+ const {g,r,o,l,star}=kit(c,56,52),ink='#262131',blue='#759ac7',pale='#c3ddef',deep='#425786',gold='#ffc75b',red='#84283c',cream='#fff2c6'
+ const blink=t%3800>3580,tilt=Math.round(Math.sin(t/760)),bow=t%9700>8800?2:0
+ o(27,48,20,2,'#53213333')
+ for(const x of [25,32]){r(x,39,2,8,ink);r(x-3,46,6,2,ink);r(x-2,46,4,1,'#d69579')}
+ r(24,44,4,2,gold)
+ g.save();g.translate(0,tilt)
+ l(7,39,22,32,ink,6);l(8,40,22,33,deep,4);l(11,39,23,34,blue,2)
+ o(27,33,15,11,ink);o(27,33,14,10,blue);o(34,30,8,9,deep)
+ o(23,32,12,9,ink);o(23,32,11,8,red);o(23,29,9,5,'#bb4050')
+ l(12,34,21,39,gold);l(21,39,32,37,gold);l(23,26,16,33,'#802745',2)
+ for(let i=0;i<3;i++)r(17+i*4,34+i%2,2,2,'#e98e57')
+ l(27,25,38,32,ink,2);o(36,31,4,4,ink);o(36,31,3,3,gold);o(36,31,2,2,'#108875');r(35,30,2,1,cream)
+ g.translate(bow,bow)
+ for(let i=0;i<7;i++){let x=15+i*4,y=[11,7,5,4,5,7,10][i];l(32,18,x,y,deep,2);l(32,17,x,y,pale);o(x,y,2,3,deep);r(x-1,y-2,3,3,blue);r(x-1,y-2,3,1,pale)}
+ o(34,20,10,9,ink);o(34,20,9,8,blue);l(28,15,34,12,pale,2);l(33,20,41,18,deep,3)
+ if(blink)r(35,20,5,1,ink);else{o(37,19,3,3,ink);o(37,19,2,2,'#ca4935');r(36,18,3,3,ink);r(36,17,2,2,'#fff')}
+ l(43,20,49,22,ink,2);r(43,22,6,2,ink);r(43,21,3,1,'#d6bd98');r(45,22,3,1,'#ad947d')
+ if(t%6100>5400)star(34,29,cream)
+ g.restore()
+}
+function mini(){const c=document.createElement('canvas');lady(c);return c}
+const cache=new Map()
+function portrait99(i,v){const k=i+':'+v;if(!cache.has(k)){let c=document.createElement('canvas');portrait(c,i,2,v);cache.set(k,c)}return cache.get(k)}
+function art(c,i,t=0){
+ c.dataset.lux=i
+ const {g,r,o,l,star}=kit(c,64,64),[D,H,M,S,B,G,A,Z,F]=inks[Math.floor(i/12)]
+ const sin=Math.sin,cos=Math.cos,P=Math.PI,u=t/900+i,R=Math.round,bob=R(sin(u)*2),sky='#8ed5eb',aqua='#4cb5c9',leaf='#34744b',lime='#a7cd55'
+ const dot=(x,y,col=G)=>{o(x,y,2,2,D);o(x,y,1,1,col);r(x-1,y-1,1,1,H)}
+ function bar(x,y,w,h,col=M){r(x,y,w,h,D);r(x+1,y+1,w-2,h-2,col);r(x+1,y+1,w-2,1,H);r(x+1,y+h-2,w-2,1,B)}
+ function foot(x,y,w=36){bar(x-w/2+3,y-4,w-6,6);bar(x-w/2,y,w,6);r(x-w/2+3,y+2,w-7,1,G)}
+ function column(x,y,w,h,style=0){bar(x-w/2,y,w,h);for(let k=x-w/2+3;k<x+w/2-1;k+=4){r(k,y+2,1,h-4,S);r(k+1,y+2,1,h-4,H)}
+ bar(x-w/2-3,y,w+6,5,G);bar(x-w/2-3,y+h-5,w+6,5);bar(x-w/2-5,y-4,w+10,5)
+ for(let d of [-1,1]){let q=x+d*w/2;o(q,y+3,4,4,D);o(q,y+3,3,3,style?M:G);o(q,y+3,2,2,B);r(q-1,y+2,2,2,H)}}
+ function vine(x,y,n,color=F){for(let k=0;k<n;k++){let q=x+R(2*sin(k/4+u/4));r(q,y+k,2,2,leaf);if(k%5===0){o(q+(k%2?2:-2),y+k,2,1,lime);if(k%3===0)flower(q,y+k,color)}}}
+ function flower(x,y,col=F){for(let k=0;k<5;k++)o(x+3*cos(k*1.26),y+3*sin(k*1.26),2,2,col);o(x,y,1,1,G);r(x-1,y-1,1,1,H)}
+ function pot(x,y,w=10){o(x,y,w,10,D);o(x,y,w-1,9,A);r(x-w+2,y-3,3,7,F);bar(x-w,y-10,w*2,5,G);bar(x-w+3,y+7,w*2-6,5);r(x-w+1,y,2*w-2,3,G);dot(x,y+1,Z)}
+ function arch(x,y,w,h){let a=x+w/2;for(let j=0;j<4;j++){let q=w/2-j;for(let k=0;k<=100;k++)r(a+q*cos(P*k/100),y+w/2-q*sin(P*k/100),2,2,[D,G,M,B][j])}
+ for(let d of [x,x+w-3]){bar(d,y+w/2,5,h-w/2);bar(d-2,y+h-3,9,5,G)}}
+ function pool(x,y,w){o(x,y+4,w,8,D);o(x,y+3,w-1,7,B);o(x,y,w,7,D);o(x,y,w-1,6,G);o(x,y,w-3,5,aqua);o(x,y-1,w-6,3,sky)
+ for(let k=0;k<5;k++)r(x+sin(k*2+u)*(w-8),y+2*cos(k*3+u),4,1,H)}
+ function plume(x,y,sz=5){o(x,y,sz,sz+2,D);o(x,y,sz-1,sz+1,A);o(x,y,sz-2,sz,G);o(x,y,sz-3,sz-2,Z);r(x-1,y-2,2,2,F)}
+ function flame(x,y){o(x,y,3,4,'#ffd34955');o(x,y,2,3,'#ff9f31');o(x+sin(u*5),y,1,2,H)}
+ function gem(x,y,h,col){for(let k=-h;k<=h;k++){let b=R((h-Math.abs(k))*.6);r(x-b,y+k,b*2+1,1,D);if(b>0){r(x-b+1,y+k,b,1,col);r(x+1,y+k,b-1,1,S);r(x-b+1,y+k,1,1,H)}}}
+ function statue(x,y,owl=false){
+ o(x,y+18,12,11,D);o(x,y+18,11,10,M);o(x-4,y+18,7,8,S);o(x-5,y+17,5,6,H)
+ o(x,y+8,9,8,D);o(x,y+8,8,7,M)
+ if(owl){for(let d of [-4,4]){o(x+d,y+8,4,4,S);dot(x+d,y+8,Z)};r(x-1,y+11,3,3,G)}
+ else{dot(x+4,y+7,Z);l(x+8,y+8,x+13,y+10,B,2);r(x+9,y+9,3,1,G)}
+ for(let d of [-4,4])r(x+d-1,y+28,4,4,B)
+ }
+ function frame(k,v){let oval=i===12||i===35||i===54||mirror.includes(i)
+ if(oval){for(let z=0;z<7;z++)o(32,32,24-z,28-z,[D,B,G,H,B,G,Z][z])}
+ else{for(let z=0;z<7;z++)r(7+z,5+z,50-2*z,55-2*z,[D,B,G,H,B,G,Z][z]);for(let x of [10,53])for(let y of [8,56])dot(x,y,A)}
+ for(let d of [-1,1])for(let j=0;j<6;j++)dot(32+d*(5+j*2),5+R(j*j/5),j%2?G:M)
+ gem(32,6,5,F);bar(21,56,22,5,G)
+ o(32,32,16,20,mirror.includes(i)?sky:A);o(32,30,14,16,mirror.includes(i)?'#bce4f2':S)
+ if(mirror.includes(i)){l(22,32,34,16,H,2);l(26,35,39,18,H);if(+c.dataset.reflect>performance.now())g.drawImage(portrait99(s.i,variant(s.genes)),15,12,35,36)}
+ else{g.drawImage(portrait99(k,v),11,10,42,42);for(let x of [21,42])flower(x,50,F)}
+ star(32+R(sin(u)*18),8+R(10*Math.abs(sin(u))),H)}
+ if(!wall(i))o(32,61,24,2,'#38253627')
+ switch(i){
+ case 0:case 9:{const y=i?14:9;column(32,y,i?20:24,53-y,i);foot(32,57,i?36:42);if(!i)for(let x=20;x<=44;x+=6)gem(x,17,4,G);else vine(39,23,28,'#fffad1');break}
+ case 1:foot(32,57);column(32,44,14,12);statue(39,9);l(35,25,12,15,D,5);l(35,24,12,15,H,3);for(let q=0;q<4;q++)l(32,28+q,13+q*2,19+q*3,M,3);break
+ case 3:case 28:foot(32,56);bar(19,40,26,15,Z);statue(32,rows[i],true);gem(32,47,5,G);if(i===28)for(let j=0;j<4;j++)star(8+15*j,8+R(4*sin(u+j)),H);break
+ case 10:foot(32,57);column(32,42,14,14);for(let d of [-1,1])for(let k=0;k<6;k++){l(32,23+k,31+d*(28-k*2),6+k*5,D,4);l(32,23+k,31+d*(28-k*2),6+k*5,k%2?M:H,3)}statue(32,6);break
+ case 2:case 27:case 44:case 58:{let y=rows[i];foot(32,57);column(32,y+7,10,56-y)
+ if(i===2){column(32,12,8,26);dot(32,8);pool(32,18,13)}
+ if(i===27){o(32,21,14,14,G);o(37,17,12,12,Z);star(25,23,H)}
+ if(i===44)for(let k=0;k<7;k++)o(10+7*k,35-k%2*3,5,8,k%2?F:H)
+ if(i===58)for(let k=-2;k<=2;k++)plume(32+k*8,12+k*k*3,6)
+ pool(32,y,27);for(let d of [-1,1])for(let k=0;k<=20;k++){r(32+d*(5+k*.78),y-2-(i===2?14*(1-k/20):0)-13*sin(k*P/20),2,2,(k+Math.floor(u*9))%6?sky:H)}break}
+ case 4:case 34:case 59:arch(7,i===4?6:7,48,52);if(i===4){for(let k of [9,55])column(k,31,8,29);for(let j=0;j<12;j++)o(32+20*cos(j*.27),29-19*sin(j*.27),3,2,leaf)}
+ if(i===34){bar(11,29,43,30,Z);for(let j=0;j<6;j++)bar(14+6*j,32,4,25,S);gem(32,39,9,G);for(let k=0;k<7;k++)star(18+5*k,23+R(sin(k+u)*3),H)}
+ if(i===59){for(let j=0;j<9;j++)plume(32+23*cos(j*P/8),34-21*sin(j*P/8),5);for(let x of [9,55])gem(x,45,8,A)}break
+ case 5:case 26:case 37:case 47:pot(32,49,i===5?14:11);for(let k=-2;k<=2;k++){let x=32+k*10+bob,y=11+Math.abs(k)*7;l(32,40,x,y,leaf,2);for(let j=0;j<3;j++)o(x-k*j*2,y+4*j,4,2,i===26?A:leaf)
+ if(i===5){o(x,y,5,2,lime);o(x+1,y+3,2,3,Z)}
+ if(i===26)flower(x,y,H);if(i===37)vine(x,y,17,F)
+ if(i===47){l(x,y+2,x+7,y-5,'#ed6930',3);l(x,y,x-3,y-7,'#ffaf23',3);l(x,y+3,x+7,y+1,'#5851aa',2)}}
+ if(i===26)for(let j=0;j<7;j++)star(32+27*sin(u+j*4),27+19*cos(u+j*7),G);break
+ case 6:bar(2,9,60,46,Z);for(let x=6;x<59;x+=4)for(let y=13;y<52;y+=4)r(x,y,3,3,[G,M,Z,A,H][Math.abs(Math.abs(x-32)+Math.abs(y-32))%5]);o(32,32,12,12,B);o(32,32,10,10,sky);star(32,32,H);break
+ case 7:case 14:{let q=rows[i];bar(6,4,52,5,G);for(let x of [14,49]){l(x,8,x+bob,q,B,2);for(let y=9;y<q;y+=5)r(x,y,2,2,H);if(i===14)vine(x,9,32,A);else gem(x,18,6,A)}
+ bar(9+bob,q,46,7,i===7?M:A);for(let x of [13,51])dot(x+bob,q+3);if(i===14)o(32+bob,q-2,15,3,Z);break}
+ case 8:case 30:foot(32,56);if(i===8){o(32,32,23,21,D);o(32,32,21,20,G);o(32,28,17,18,'#ffedb9');for(let x of [12,52])bar(x-3,8,6,23,G)}
+ else{l(12,52,44,7,D,5);l(12,52,44,7,G,3);bar(45,7,6,49,A);gem(48,7,6,H)}
+ for(let j=0;j<7;j++)l(20+j*4,i===8?18:45-j*5,20+j*4,49,j%2?B:H);bar(13,i===8?17:50,38,5,G);break
+ case 11:case 19:case 50:{let q=rows[i];if(i===19){o(32,26,20,20,D);o(32,26,18,18,Z);o(32,26,13,15,A);gem(32,9,8,G)}
+ else if(i===50)for(let j=-2;j<=2;j++)plume(32+j*10,16+3*Math.abs(j),7)
+ else{bar(10,25,44,15,M);for(let j=0;j<6;j++)gem(17+j*6,30,4,A)}
+ for(let x of [10,49]){bar(x,q,5,25,G);bar(x-4,q-9,12,17,B);dot(x+2,q-10,G)}
+ bar(9,q,46,13,Z);bar(12,q,40,7,A);for(let k=0;k<6;k++)r(16+k*6,q+8,2,2,G);break}
+ case 12:frame(22,0);break
+ case 15:case 52:if(i===52)for(let k=0;k<11;k++)plume(32+26*cos(k*.314),29-21*sin(k*.314),5);frame();break
+ case 22:frame(42,0);break
+ case 35:frame(0,31);break
+ case 43:frame(5,0);break
+ case 54:frame(1,5);break
+
+ case 13:case 18:bar(30,i===13?1:20,5,i===13?43:36,G);if(i===18)foot(32,56);else gem(32,48,9,F)
+ for(let k=-2;k<=2;k++){let x=32+12*k,y=10+Math.abs(k)*6;l(32,38,x,30,B,3);bar(x-2,y,5,32-y,H);flame(x,y-3);if(i===13)gem(x+bob,40-Math.abs(k)*2,7,sky);else dot(x,35,G)}break
+ case 16:bar(10,25,44,33,Z);bar(13,29,38,25,A);bar(7,21,50,8,G);bar(7,54,50,7,G);gem(32,41,10,F);o(32,20,15,3,D);o(32,18,13,2,G);o(32,13,7,5,H);o(32+5*sin(u*2),8,4,4,M);r(32+6*sin(u*2),7,1,1,D);break
+ case 17:case 38:for(let x of [8,52])bar(x,12,4,48,G)
+ if(i===17){bar(7,37,50,19,Z);bar(9,36,46,10,M);bar(4,7,56,8,A);for(let x of [7,46]){r(x,15,10,20,A);l(x+4,29,x-3,54,Z,6);bar(x,29,10,4,G)}for(let k=0;k<5;k++)o(12+k*10,15,5,5,A);gem(32,12,8,G)}
+ else{for(let y=0;y<13;y++)r(30-y*2,9+y,5+y*4,2,y%4?A:Z);vine(10,18,34);vine(54,18,26);bar(4,54,56,6,B);for(let j=0;j<10;j++)r(16+j*3,24+(j*23+t/100)%28,1,3,sky)}break
+ case 20:bar(9,4,46,50,Z);r(13,8,38,40,sky);o(40,16,6,6,H);for(let x of [16,46]){o(x,23,6,19,A);dot(x,31)}for(let x=8;x<57;x+=8)bar(x,43,4,15,G);bar(4,39,56,6,H);bar(4,56,56,5,G);break
+ case 21:case 56:bar(17,13,30,43,Z);if(i===21)foot(32,57);else{gem(32,54,8,A);for(let x of [12,52])plume(x,25,6)}
+ l(32,21,32+9*sin(u*2),48,G,2);dot(32+9*sin(u*2),48);o(32,20,16,16,D);o(32,20,14,14,G);o(32,20,12,12,i===21?H:A);for(let j=0;j<12;j++)r(32+10*sin(j*.524),20+10*cos(j*.524),2,2,D)
+ l(32,20,25,16,D,2);l(32,20,32+9*sin(u/7),20-9*cos(u/7),B);dot(32,20);break
+ case 23:for(let x of [11,49])bar(x,40,5,21,B);bar(8,17,48,26,D);bar(11,20,42,9,Z);l(9,16,53,3,B,3);l(49,6,49,18,G,2);for(let j=0;j<14;j++){r(11+3*j,30,2,8,j===Math.floor(t/210)%14?G:H);if(j%3)r(12+3*j,30,2,5,D)}break
+ case 24:o(32,31,28,28,D);o(32,31,26,26,G);o(36,25,23,22,Z);bar(15,45,34,7,M);l(32,5,32,24,B);gem(32,26+bob,8,H);for(let j=0;j<6;j++)star(10+j*8,41+sin(u+j)*2,H);break
+ case 25:for(let j=-2;j<=2;j++){let a=23-Math.abs(j)*5;gem(32+j*11,55-a,a,j%2?M:F)}foot(32,57,48);break
+ case 29:case 49:{bar(8,4,48,56,B);r(11,7,42,49,Z);if(i===29){for(let j=0;j<20;j++){let x=32+R(19*cos(j*.314)),y=32+R(19*sin(j*.314));r(x,y,1,1,G);if(j%4===0)l(x,y,32+18*cos((j+8)*.314),32+18*sin((j+8)*.314),M)}o(32,32,6,6,G)}
+ else{for(let j=0;j<9;j++){let x=32+18*cos(j*P/8),y=35-22*sin(j*P/8);l(32,54,x,y,G,2);plume(x,y,5)}gem(32,45,10,F)}break}
+ case 31:case 57:if(i===31){o(32,11,9,9,B);o(32,11,7,7,Z);bar(20,19,24,30,A);bar(17,17,30,5,G);bar(17,48,30,5,G);gem(32,56,6,H);for(let d of [-1,1]){o(32+d*7,30,6,6,M);o(32+d*5,39,5,5,F)}}
+ else{foot(32,56);bar(29,23,6,32,G);for(let k=-2;k<=2;k++)o(32+k*9,20+Math.abs(k)*5,6,13,k%2?A:F)}
+ gem(32,32,10,H);flame(32,31);break
+ case 32:case 45:if(i===32){for(let j=0;j<6;j++){l(10,10+j*8,53,22+j*6,B);l(53,10+j*8,10,22+j*6,B)}bar(8,5,4,55,M);bar(52,5,4,55,M)}
+ bar(6,5,52,5,i===32?M:B);for(let k=0;k<5;k++)vine(10+k*11,9,i===32?47:28+17*Math.sin(k*4),i===32?H:F);break
+ case 33:l(32,0,32,10,G);bar(4,9,56,4,G);for(let k=0;k<5;k++){let x=10+k*11+bob,y=30+R(14*sin(k*2));l(x-bob,12,x,y,G);gem(x,y+6,6,k%2?M:F);star(x,y+15,H)}break
+ case 36:pool(32,45,30);for(let k=0;k<2;k++){let x=32+17*sin(u+k*P),y=44+cos(u+k*P)*2;o(x,y,6,2,k?H:'#ff6943');r(x+2,y,2,2,k?'#ff7130':H);r(x-7,y-2,2,5,B);r(x+4,y,1,1,D)}for(let x of [13,48]){o(x,34,10,4,leaf);flower(x,31)}break
+ case 39:for(let k=0;k<5;k++)bar(10+k*8,15+k*5,14,42-k*5,S);bar(8,15,34,5,Z);for(let k=0;k<18;k++)r(15+k,20,1,32,(k%3?sky:aqua));for(let k=0;k<21;k++)r(15+k%17,20+(k*7+t/48)%30,1,4,H);pool(32,53,29);vine(43,21,22);break
+ case 40:case 41:if(i===40){for(let y=17;y<57;y+=5)bar(27+2*sin(y*.14),y,11,7,B);for(let k=-2;k<=2;k++){l(31,17,31+k*11,6+k*k*5,leaf,5);l(30,16,30+k*11,6+k*k*5,lime,2)}bar(21,16,22,5,B)}
+ else{bar(5,48,54,12,Z);for(let k=0;k<6;k++){l(11+k*8,48,12+k*8,34+k%3*5,leaf,2);flower(12+k*8,34+k%3*5,k%2?F:G)}
+ for(let k=0;k<4;k++){let x=32+22*sin(u+k*3),y=19+10*sin(2*u+k);for(let d of [-1,1])o(x+d*3,y,2+R(sin(u*9)),3,k%2?G:F);r(x,y-1,1,4,D)}}break
+ case 42:bar(6,23,52,35,sky);for(let j=0;j<21;j++)r(31-j,3+j,2+j*2,1,sky);for(let x=8;x<60;x+=12){l(x,24,32,3,Z,2);bar(x,23,4,36,G)}bar(3,22,58,5,M);bar(3,55,58,6,Z);for(let x of [15,26,40,51])vine(x,27,22);break
+ case 46:pool(32,53,28);for(let x=3;x<61;x+=5){let y=36+R((x-32)**2/80);bar(x,y,6,7,B);if(x%10===3)bar(x,y-13,4,14,G);r(x,y-14,6,3,leaf)}break
+ case 48:for(let j=0;j<13;j++){let x=32+25*cos(j*P/12),y=39-28*sin(j*P/12);l(x,y,32,50,Z,5);plume(x,y,5)}
+ o(32,44,10,12,Z);o(32,37,5,12,A);o(32,26,6,6,Z);r(33,24,2,2,H);r(38,26,4,2,G);foot(32,57);break
+ case 51:bar(7,42,48,17,Z);bar(5,55,52,5,G);dot(31,49);o(28,40,18,3,D);o(28,40,5,2,A);l(48,43,47,20,G,4);l(47,22,28,19,B,6);o(25,19,17,15,B);o(23,18,16,14,G);o(21,18,13,12,D);o(25,19,8,8,B);o(27,19,4,4,Z);break
+ case 53:foot(32,55);column(32,26,10,30);bar(8,18,48,7,G);for(let x of [11,53])plume(x,14,6);gem(32,38,8,A);break
+ case 55:for(let j=0;j<3;j++){let x=4+j*19,y=j===1?4:12;bar(x,y,18,60-y,Z);plume(x+9,y+11,6);gem(x+9,40,10,j?A:M)}break
+ }
+ if(music.includes(i))for(let j=0;j<2;j++){let x=6+j*49,y=8+R(4*sin(u*2+j));o(x,y,2,1,Z);r(x+1,y-6,1,6,Z);r(x+1,y-6,3,2,Z)}
+ if((t/1200+i)%4<1)star(19+R(11*sin(i)),21+R(10*cos(i)),H)
+}
+
+
+const aureliaStory=[
+'I hatched under a glass roof. My mother used to lift me up to watch the morning light turn the white marble blue, then rose, then gold.',
+'Under the longest garden bench I found an empty gilt frame. One corner was dented. Mother sat for a portrait that very afternoon, though I had to draw her from memory. She kept getting up to help.',
+'I took that picture to sea with me. On the Greek islands I drew columns until my toes cramped. A mason showed me why a shallow groove can hold an entire sunset.',
+'For years I carried sketches between workshops. A painter wanted a carved border. A carver needed a picture of a wren. By the time I reached the Lane, my case was full of their work.',
+'I brought a splendid marble dove to the village. Before I could unveil it, a chick landed on its head. After that, I asked every sculptor to leave room for two little feet.',
+'The Quiet Winter came. My wagon stood at the gate for three mornings. On the fourth, I wrapped the portraits in my cape and took them somewhere dry.',
+'For a long time I kept a blank space in every exhibition. I told visitors the missing piece was on its way. I meant the village.',
+'Then a letter arrived with a pressed white orchid. A keeper was tending the Lane again. That evening I unpacked every crate, looking for the marble dove.',
+'I came back with a whole collection and exactly one picture I’ll never sell. Here, see the tiny dent? I keep Mother’s portrait just inside my cape. She’d have loved what you’ve done with the place.'
+]
+const welcome99=['Lady Aurelia, traveling collector. Mind the case, darling. There’s a whole palace in there.','I saved you the sunny side of the stall.','A familiar face! Give me one moment to fold my cape.','Come closer. The tiniest details took the longest.','Oh, good. I need a second opinion on a shade of blue.','There you are. I just put the polishing cloth away.','I hoped you’d come before the light changed.']
+const notes99=[
+'My crest makes a terrible dust brush. I know because I tried.',
+'There’s a white orchid stitched inside this cape. My mother did the last petal.',
+'Have a look at the little feet on that frame. Even a portrait needs a perch.',
+'A jeweler offered me a diamond for my brooch. Imagine trading away my favorite green!',
+'Yesterday I sketched a sparrow. Today I found his tiny signature in the paint.',
+'My spectacles are in my case. Unless I’m wearing them. Am I wearing them?',
+'Once I sailed three days for a particular blue. It was the color of the water all along.',
+'I always ask for a stool in a sculptor’s workshop. The floor is a dreadful place to judge a statue.',
+'Gold leaf tickles. For an entire afternoon I sneezed little stars.',
+'Do sit with me a moment. It’s a rare treat to put the case down.',
+'Every Monday I open a different crate. Sometimes I forget what I packed.',
+'I’ve seen grander palaces, darling. I’ve never found a kinder porch.',
+'I count the clasps on my case twice before I leave. I’ve learned that lesson.',
+'The most expensive thing I ever brought home was a very ordinary stone. It sank my little boat.',
+'I’d hang a small painting low. The littlest chicks deserve a good view.',
+'I wonder what our portraits would say about us if we stepped out for lunch.',
+'An empty plinth is a perfectly good invitation to a pigeon.',
+'Run a feather along the carving. You can feel where the artist changed her mind.',
+'See that scratch on my case? I call it my map of the mountains.',
+'The finest gallery in the world is the one where somebody lives.',
+'No need to buy a thing. It’s a pleasure just to show you.',
+'Do come again. I keep the good stories under the counter.',
+'Until our next meeting, keep your feathers tidy and your imagination extravagant.'
+]
+function aureliaTalk(day,n){
+ if(!n)return welcome99[(day-1)%welcome99.length]
+ const lines=[...notes99]
+ lines.splice(1,0,['A spring petal makes an excellent color sample.','Summer light turns all my brass to honey.','Nothing matches a copper frame like an autumn leaf.','I tuck the smallest frames inside my cape when it snows.'][season99()])
+ if(lane93.met(7))lines.splice(3,0,'Duchess and I agree on absolutely everything, except everything in this stall.')
+ if(lane93.met(0))lines.splice(5,0,'Professor Plum fixed a music box for me. It now plays a little faster every Tuesday.')
+ if(lane93.met(3))lines.splice(7,0,'Oliver catches the exact moment before a bird laughs. That’s why I frame his pictures.')
+ if(lane93.met(2))lines.splice(9,0,'Captain Mango once shipped me a crate labeled priceless. Six perfectly ordinary shells. I kept them all.')
+ if(isBuilt(6))lines.splice(11,0,'The Market roof is whole again. Tonight the portraits can sleep outside their cases.')
+ return lines[(n-1)%lines.length]
+}
+const season99=()=>Math.floor(((new Date().getMonth()+10)%12)/3)
+const isBuilt=i=>s.village37?.restored96?.includes(i)??(i<(s.village37?.made||0))
+const places99=[4,1,9,8,3,6,2,7,5,9,3,4,8,7,1,9,0,6,5,0]
+const pals99=[6,14,7,4,13,17,0,2,18,15,4,0,3,7,1,2,19,5,8,16]
+// Each row has six greetings, five memories, four seasons, two repairs, a friend, four gifts and four farewells.
+const voices99=[
+'Ah! My favorite question asker.|Today’s lesson has feathers.|No quiz today. Probably.|You’ve caught me between experiments.|I found the pencil! Oh. Wrong pencil.|Did you hear the school bell too?|I used to write my lessons upside down so the chicks could read along.|The quietest pupil taught me to wait a little longer.|My spectacles once turned up in the chalk box.|I keep every crooked first letter my students write.|I can tell you a secret. I practice my lectures on a fern.|New shoots are excellent rulers.|Warm chalk snaps so neatly.|We count falling leaves in arithmetic.|Frost writes better diagrams than I do.|The Academy bell is perfectly in tune.|At last the school roof keeps our notes dry.|Luna still sends me questions I cannot answer.|Examine this closely.|Filed under things you deserve.|My best specimen goes to you.|A little extra credit.|Class dismissed!|Remember to ask why.|I have a fern to consult.|Keep that pencil safe.',
+'There’s a feather on your sleeve!|Come see how neat my knots are.|Good morning, nest inspector!|You’re just in time for fluffing.|I left a sunny spot for you.|I hope you like soft things.|My first nest leaned so far left that everyone slept in a pile.|I learned to weave by watching grass bend.|A tiny chick once handed me a twig bigger than he was.|I tuck the smoothest blades inside the rim.|Every empty nest looks full of possibilities now.|Fresh grass bends without breaking.|A summer nest needs a little shade.|I save the softest seed down in autumn.|Snow makes the Nursery sound so cozy.|The Nursery windows are snug again!|I can weave under a real roof now.|Mabel can put a whole nest to sleep before I finish one knot.|Made with both feet!|A little comfort for you.|I picked the softest one.|A nestful of thanks.|Time to tuck in the corners.|See you when the grass grows!|Save me a little sunshine.|Off to count my twigs.',
+'Land ahoy! Oh, it’s you!|All aboard the good ship Marigold!|Fine day for a daring landing.|Report from the horizon!|My compass points straight to you.|Permission to tell a tall tale?|I got seasick exactly once. On the pier.|I charted a beach by the shapes of its shadows.|The crab was tiny. Its opinion of me was enormous.|Sometimes I sail out just far enough to see the Lane light up.|I keep a sunflower seed in my compass case for home.|Spring winds mean quick crossings.|Hot sand! Quick, lift one foot!|The red leaves make excellent little boats.|Ice on the ropes today, captain.|Those Docks can take a proper landing again!|I christened the new pier with a splash.|Duchess packs my seeds in alphabetical order.|Your share of the treasure!|Salvaged at great peril!|A captain keeps his promises.|Found it beyond the last buoy.|Fair winds!|I’ve a tide to catch.|Guard the harbor for me.|Next stop, the horizon!',
+'You came back! Hold that smile.|Is the light too bright?|I think I’ve got the focus right.|Don’t move. Actually, move naturally.|I brought the little lens.|You’re easy to photograph.|My first picture was entirely my own beak.|I used to hide behind the tripod at parties.|Rain makes two copies of every street.|I learned to wait for the tiny head tilt before a laugh.|I’m saving one frame for the night the hill glows again.|Puddles make lovely spring portraits.|Midday shadows look like little hats.|Amber leaves warm every picture.|Snow fooled my light meter again.|The Studio skylight is clear!|I’ve hung my first print in the restored Studio.|Poppy taught me to look up between pictures.|I hope this came out right.|This one is yours to keep.|I chose it in the best light.|I thought of you straight away.|One last picture?|Thanks for holding still.|I’d better cover my lens.|See you in the next frame.',
+'Two chirps for you!|Oh! You made me jump.|Can you hum a little lower?|I saved you the chorus.|Wait, that’s my cue!|Hello in three, two, one!|I sang my first solo behind the curtain.|Once the whole crowd sneezed on the same beat.|The little rest between notes is my favorite part.|I can hear a friend coming by the rhythm of their steps.|Sometimes I sing to the lanterns after everyone leaves.|I’ve put the spring rain in a song.|Long days mean one more chorus.|Crunchy leaves keep wonderful time.|My breath makes a cloud on every high note.|The Carnival lights blink in time again!|Everyone can see my cues on the new stage.|Saffron knows when to let a chorus go quiet.|A little encore for you!|I hid this behind the songbook.|Catch it on the beat!|You earned the final note.|Sing me home!|La la, see you soon.|I’ll listen for your steps.|The lanterns are calling.',
+'I’ve got my measuring scoop.|Well, pull up a seed sack.|Today’s news? Excellent millet.|You caught me sorting the good stuff.|I’ve a minute before the rush.|Let’s see what’s in my apron.|I learned weights by balancing seeds against buttons.|I always leave a little space at the end of the counter for company.|A spilled sack once grew a whole row of sunflowers.|I remember regulars by the way they mix their seeds.|The first scoop of every new harvest still makes me nervous.|Spring means checking every seed twice.|I moved the scales into the summer shade.|Harvest day is my kind of festival.|Dry winter storage is an art.|Those Market boards don’t squeak anymore.|My scales sit level in the repaired stall.|Pepper insists a crooked sign attracts more customers.|A generous measure.|A little something from the good shelf.|No need to weigh this one.|Packed it for you myself.|Mind the loose kernels.|I’ll keep a scoop handy.|Back to the scales.|See you at the stall.',
+'The flowers heard you first.|I’ve been watching a bud open.|Isn’t the air sweet today?|Come listen to the quiet.|I left the path lit for you.|Look at the sky between the stems.|I used to label seedlings with little stars.|My first telescope was a hollow reed.|A vine curled around my notebook and kept it for a week.|The oldest flower in my notes bloomed for just one hour.|Sometimes I think roots can hear a lullaby.|Spring smells like turned earth.|Summer nights are almost too short.|Autumn clears the sky for stargazing.|Winter stars are the sharpest.|The Garden glass holds the warmth again.|Moonlight reaches every seed tray now.|Professor Plum once stayed up all night waiting for my first bloom.|It caught a little moonlight.|For your quiet moments.|I saved this at dusk.|A bit of my garden goes with you.|Follow the pale stars.|Sleep under gentle skies.|I’ll watch the buds.|Until the next bloom.',
+'Darling, what an entrance!|Excellent posture today.|I was hoping for good company.|Do sit where I can admire you.|A little applause, if you please.|I declare this a lovely afternoon.|My first judging ribbon was pinned on backward.|I once awarded highest marks for a magnificent recovery from a stumble.|I used to rehearse applause alone in the hall.|The finest performance I remember came from a scruffy little budgie.|I keep his faded ribbon in my best hatbox.|Spring calls for a fresh sash.|In this heat even a judge may droop.|I adore the copper colors of autumn.|Winter velvet makes such a lovely rustle.|The Cup Hall has its voice back!|I tested the new stage with a very grand bow.|Captain Mango claims a loop is a formal greeting at sea.|Top marks for you.|Presented with great ceremony.|An elegant little token.|I chose it without consulting the judges.|Take a bow, darling.|Until the next performance.|I shall expect an encore.|Do leave with a flourish.',
+'Easy steps by the pond.|I heard your reflection arrive.|There’s a dry stone for you.|Come sit a while.|The reeds are whispering again.|Shall we follow the ripples?|My first tour went in a perfect circle.|I know every shallow crossing by its pebbles.|A duckling once followed me home on foot.|When I’m worried I count rings on the water.|I saved a flat stone for someone who liked the quiet as much as I do.|Tiny frogs are singing again.|The shade reaches all the way to the shallows.|Every leaf makes a little wake.|Ice has drawn a map of the pond.|The Pond path is smooth again.|I can lead visitors all the way round now.|Nori knows which lily will open first.|From my favorite bend.|I carried it across the shallows.|A small thank you.|It reminded me of a still morning.|Take the dry path.|Watch for ripples.|The reeds will remember you.|See you by the water.',
+'Clear skies ahead!|I checked the trail twice.|What can you see from here?|I spotted you from the ridge.|Another day, another shortcut.|Ready for a little scouting?|I mapped my first trail by following a beetle.|Sometimes the long way has the best berries.|I learned which branches shake before the wind arrives.|The first time I flew above fog I thought I’d lost the world.|I still draw a tiny house at the edge of every map.|Spring streams have changed my route.|The warm air lifts me for miles.|A red hillside is hard to miss.|Snow covers all but the tallest markers.|I can see the new Docks from the ridge.|The landing rail is sturdy again.|Scout spots the flags before I can read them.|Straight from the trail!|A find worth carrying.|I kept it dry all the way.|For your next adventure.|See you over the ridge!|Time to check the wind.|I’ll mark the safe turns.|Eyes on the horizon.',
+
+'Hold this ribbon for me?|You’re just the color I needed!|A little higher on the left?|I brought all the bunting.|What shall we brighten today?|I love a blank wall.|My first banner said welcome twice.|I once tied the lanterns together and lifted the whole row at once.|I taught myself bows with very long grass.|The smallest lantern is always mine to hang.|I keep a scrap of every festival flag.|Spring is a pink ribbon year.|Sunshine makes my paper flags glow.|I’m trying leaf garlands this autumn.|Frost adds free glitter to everything.|The Carnival poles are straight again.|Every new lantern has its own little hook!|Poppy sings while I hang the last string.|All tied up for you!|I added a bow.|A little party in a parcel.|Guess what’s under the ribbon?|Don’t trip on the streamers!|I hear a flag flapping.|Save me a bright scrap.|Off to untangle the bunting.',
+'Ready, steady, perch!|Look at that balance!|I’ve warmed up both feet.|One stretch before we start?|There’s my training partner!|Tiny steps count too.|My first spin ended facing the wall.|I learned to coach by watching the slowest learner.|Once I cheered so loudly I startled myself.|A good rest is part of every lesson.|On difficult days I practice one easy thing first.|New shoots remind me to stretch.|Take a shade break between flights.|Dry leaves make a noisy landing mat.|Warm toes before winter drills!|The Academy has room to turn again.|We’ve got a new practice rail at school.|Professor Plum makes the best diagrams for tricky spins.|For showing up!|You stuck the landing.|A prize for persistence.|Look what practice earned.|Cool down gently!|One last stretch.|See you at practice.|Rest those wings.',
+'Turn toward the light a little.|I brought the amber filter.|What a beautiful shadow!|The sky is doing my job today.|Wait for that cloud to pass.|Oh, that catchlight!|My first reflector was the back of a spoon.|I once spent a whole day trying to copy dawn.|A tiny gap in the curtains makes a perfect spotlight.|I learned shadows by tracing them on stones.|I keep a lamp glowing for shy subjects.|Spring light has a green edge.|Summer calls for a softer curtain.|Autumn sunlight needs no filter.|Blue snow makes a lovely backdrop.|That Studio skylight is a dream.|The new Studio shutters close without a sound.|Oliver always notices the one shadow I missed.|A bright little extra.|I wrapped it before sunset.|For a luminous friend.|See how it catches the light?|Keep your sunny side out.|Time to dim the lamps.|Until the light turns gold.|I’ll close the curtains.',
+'Can you feel the beat?|Tap twice if you’re ready.|I’ve been tuning all morning.|Shall we start softly?|I know a tune for you.|Lovely rhythm in those footsteps.|I learned tempo from a dripping tap.|I once played through a whole song with one missing key.|A nervous singer needs a steady friend nearby.|My favorite chord sounds like arriving home.|I leave a bar open in case the audience sings along.|Spring rain plays the high notes.|I match the summer crickets at dusk.|Leaves make a splendid drum brush.|Snow makes a beautiful long rest.|The Cup Hall piano is back in tune.|Hear that echo from the repaired stage?|Duchess can hold a bow for exactly eight beats.|Take the melody with you.|A little grace note.|I tucked it by the keys.|This one comes with applause.|And a one, two, goodbye!|I’m off to rehearse.|Keep the rhythm.|Listen for the last chord.',
+'Softly now, little feet.|The nest just settled.|I saved you a quiet minute.|Can you hear that sleepy hum?|Come sit beside the cradle.|I’m halfway through a lullaby.|My oldest song has only three notes.|I learned to sing slowly from a sleepy chick.|One night the whole nest hummed back.|I never finish the last verse until every eye is closed.|I still sing my own bedtime song when I travel.|New chicks know the spring tune already.|The long evenings need an extra verse.|The wind sings low in autumn.|A tucked beak stays warm all winter.|The Nursery keeps out the draft again.|The repaired loft makes my softest note carry.|Daisy knows just where a restless chick likes a pillow.|Open this quietly.|A sleepy little surprise.|I kept it warm.|From the quiet corner.|Sweet dreams, dear.|I’ll tiptoe out.|Time for the next verse.|Rest your little head.',
+'There! By the far buoy!|You’re right on schedule.|Nothing escapes this lookout.|I counted three sails today.|Want the latest harbor news?|I’ve got the high perch.|I used to mistake clouds for ships.|A gull once sat on my signal flag all morning.|I learned every boat by the sound of its ropes.|My first watch was only five minutes long.|I still wave to the last boat even when nobody can see.|Spring mist makes everything mysterious.|Summer glare needs a good squint.|The flags fly straight in autumn.|Winter mornings start with a frosty rail.|The Docks have a lookout post again!|The new flagpole stands out for miles.|Captain Mango waves both wings when he comes in.|Special delivery spotted!|I saw this from way up high.|Marked for you.|Arrived on the morning tide.|I’m back on watch.|Send a signal next time!|There goes the bell.|Safe crossing.',
+'Try the perch before you sit.|I found a fine straight branch.|Hear that solid knock?|How’s the view from there?|My tools are finally in order.|One moment while I check the grain.|I made my first perch much too narrow.|I keep the smooth offcuts for little steps.|A tiny wobble once taught me to measure both ends.|Sometimes I spend longer choosing a branch than shaping it.|I built a little rail just to hear friends land on it.|Spring wood smells clean.|Shade keeps the workbench cool.|Fallen branches tell me where to look.|I keep my winter tools indoors.|Home has a sound beam at last.|I tested every rail in the repaired cottage.|Mochi tests my perches with very long naps.|Checked it twice for you.|No rough edges here.|A sturdy little present.|Made to last.|Mind your footing.|Back to the workbench.|I’ll listen for a good branch.|Take the comfortable seat.',
+'Quick! Which sign caught your eye?|You look like a discerning customer.|I moved everything two inches left.|I promise the prices are legible.|Welcome to my best angle.|Look who found the good aisle!|My first stall was a crate with a leaf on top.|I once sold the display stand by mistake.|A clever price tag can double as a bookmark.|I keep a tiny gap for shoppers with long tails.|The first person to compliment my signs could barely read.|Spring means green awnings.|Summer crowds need a shady aisle.|Autumn baskets practically arrange themselves.|Snow makes every sign stand out.|The Market awning fits perfectly again.|I’ve claimed the new corner by the stall.|Basil prefers tidy rows. I call that a challenge.|No price tag on this one!|A very exclusive sample.|I saved it from the display.|You have excellent taste.|Come through the good aisle next time.|I’m off to straighten a sign.|Don’t tell anyone about my secret shelf.|See you at the counter.',
+'You found my little lily patch.|The water is just right.|I’m glad you came quietly.|A new bud opened today.|Look under that leaf.|I’ve been thinning the reeds.|I planted my first lotus in the wrong pond.|A little snail leaves silver lines on my markers.|I learned patience from a bud that took all summer.|The reeds hide a tiny passage just wide enough for me.|I name every lily after a sound.|Spring wakes the roots first.|Summer gives the lotus long afternoons.|I gather floating leaves before dusk.|Winter is busy below the water.|The Pond beds hold their shape again.|Fresh water reaches the lilies now.|Clover leaves the flattest stones for me.|I grew fond of this.|From the lily patch.|I saved it under a leaf.|A quiet thank you.|Walk gently by the bank.|I’ll be in the reeds.|Until the next petal.|Watch for little bubbles.',
+'Is this cushion taken?|Oh, lovely. A sitting visit.|I brought my softest sample.|You found the sunny corner.|I was just testing the rug.|One little stretch and I’m ready.|My first room had nothing but a window and a pillow.|I arrange chairs so nobody sits alone.|I once fell asleep comparing two shades of cream.|I measure comfort in minutes before a nap.|The secret is to leave room for one more friend.|Spring calls for open curtains.|A cool tile is perfect in summer.|I’ve put the warm rugs out early.|Winter is the season of extra pillows.|The cottage windows close snugly again.|I’ve found a new favorite corner at Home.|Pecan built a perch so comfortable I missed lunch.|Soft landing included.|I picked it after my nap.|Something to make you feel at home.|Saved you the nicest one.|Time to test another cushion.|Find a sunny spot for me.|See you after a little rest.|I’ll leave the curtains open.'
+].map(s=>s.split('|'))
+function line(j,n){return '“'+voices99[j][(n-5)%6]+'”'}
+function chat(root,j,n){
+ const set=voices99[j],pool=[set[18+(n-1)%4],set[11+season99()]]
+ if(n>=2)pool.push(set[6+(n-2)%5])
+ if(isBuilt(places99[j]))pool.push(set[15+n%2])
+ if(lane93.met(pals99[j]))pool.push(set[17])
+ pool.push(set[22+(n-1)%4])
+ const slot=node(root,'div','','chat99'),words=node(slot,'p');let k=0
+ const next=button(slot,'Chat with '+lane93.guests[j][0],()=>{
+ words.textContent='“'+pool[k++]+'”';next.textContent=k===pool.length?'Back to garden':k===pool.length-1?'Say goodbye':'Keep chatting'
+ if(k===pool.length)next.remove()
+ const c=root.querySelector('.guest97')
+ if(c&&!still())c.animate([{translate:'0 0'},{translate:'0 -4px',rotate:k%2?'6deg':'-6deg'},{translate:'0 0'}],{duration:410})
+ })
+}
+
+
+const data=()=>W.aurelia99??={owned:[],days:0}
+const silk=[['#ae3653','#ffc151','#209480'],['#257261','#f2ce78','#c32745'],['#a075b2','#fef4d5','#f27c9e'],['#394897','#ffe475','#6de9e8'],['#276b91','#fdd776','#f8a878']]
+const gowns=['Regent ruby crown','Ivy velvet waistcoat','Orchid pearls','Celestial tiara','Harbor silk knit']
+const dateKey=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)
+const epoch=Date.UTC(2026,11,21)/86400000
+function stock(day=dateKey()){
+ const week=Math.floor((day-epoch)/7),k=((week%5)+5)%5
+ const full=Array.from({length:12},(_,i)=>12*k+i)
+ const extras=Array.from({length:4},(_,n)=>12*((k+n+1)%5)+((week+3*n)%12+12)%12)
+ return {week,k,full,extras,all:full.concat(extras),change:new Date((epoch+7*(week+1))*86400000).toLocaleDateString([],{month:'short',day:'numeric',timeZone:'UTC'})}
+}
+const still=()=>s.options?.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+function node(root,tag,txt='',cl=''){const e=document.createElement(tag);e.className=cl;e.textContent=txt;root.append(e);return e}
+function page(fn,args,title,kicker='Gold Feather services'){
+ view11(fn,args,'<section class="val95 lux99"></section>')
+ const r=pop.querySelector('.lux99');node(r,'small',kicker,'cap95');node(r,'h2',title)
+ node(r,'small',s.f.toLocaleString()+' Gold Feathers  ·  '+house().name,'fund99')
+ pop.scrollTop=0;return r
+}
+function button(r,text,go,note='',main=false){
+ const b=button14(text,()=>{if(b.isConnected&&pop.open)go()},main);if(note)node(b,'small',note);r.append(b);return b
+}
+function buy(name,price,description,valid,apply,back,preview){
+ const open=()=>{
+ if(!valid())return notice14('This offer has changed. Nothing was spent.')
+ const r=page(open,[],name,'Review purchase')
+ if(preview)preview(r)
+ node(r,'p',description);node(r,'b',price+' Gold Feathers')
+ const b=button(r,s.f<price?'Need '+(price-s.f)+' more':'Confirm · '+price+' feathers',()=>{
+ if(!valid()||!Number.isSafeInteger(s.f)||s.f<price)return notice14('Nothing spent. Check the offer again.')
+ b.disabled=true
+ if(!lane95.commit(()=>{s.f-=price;apply();log14(name+' · '+price+' Gold Feathers');syncBird()})){b.disabled=false;return}
+ stack11.pop();refreshBar();back()
+ },'',true)
+ b.disabled=s.f<price
+ button(r,'Cancel',goBack11)
+ };open()
+}
+const price=i=>[60,70,75,55,60,40,35,55,45,50,70,60][i%12]
+function shelf(r,ids,st){
+ const grid=node(r,'div','','grid99')
+ for(let i of ids){
+ const b=button(grid,pieces[i],()=>preview(i,st.week),price(i)+' feathers'+(data().owned.includes(i)?' · Owned':''))
+ const artbox=node(b,'span','','well99');b.prepend(artbox);art(node(artbox,'canvas'),i)
+ }
+}
+function hero(r,i){const c=node(r,'canvas','','hero99');art(c,i);return c}
+function stored(i){storeGift13(840+i);if(!data().owned.includes(i))data().owned.push(i)}
+function bought(name){const r=page(bought,[name],'In your storage','Purchase complete');node(r,'p',name+' is ready to place in '+house().name+'.');if(name.includes('portrait')||[12,22,35,43,54].includes(pieces.indexOf(name)))node(r,'p','“Every bird deserves to be remembered as a masterpiece.”');if([1,3,10,28,48].includes(pieces.indexOf(name)))node(r,'p','“A magnificent choice! I suspect your birds will appreciate its head most of all.”');button(r,'Decorate now',()=>catalog(9),'Find it under My items',true);button(r,'Back to Aurelia',shop)}
+function preview(i,week){
+ if(stock().week!==week)return shop()
+ buy(pieces[i],price(i),hint(i)+' '+(data().owned.includes(i)?'You own this design. Buy another copy?':'Delivered to My items in this room.'),()=>stock().week===week&&stock().all.includes(i),()=>stored(i),()=>bought(pieces[i]),r=>hero(r,i))
+}
+function shop(){
+ const st=stock(),d=data(),k=st.k
+ if(!d.day||d.day<dateKey())lane95.commit(()=>{d.day=dateKey();d.days++;d.greeting=0})
+ const r=page(shop,[],'Lady Aurelia','The traveling collector')
+ const intro=node(r,'div','','intro99'),ladyC=node(intro,'canvas');ladyC.dataset.lady=1;lady(ladyC)
+ const bubble=node(intro,'div');node(bubble,'span',aureliaTalk(d.days,d.greeting||0))
+ button(bubble,'Chat',()=>{d.greeting=(d.greeting||0)+1;save();bubble.firstChild.textContent=aureliaTalk(d.days,d.greeting)})
+ button(r,'Outfits, scenes & dances',boutique);const info=node(r,'details','','fold95');node(info,'summary','Aurelia’s travel journal · '+Math.min(d.days,9)+'/9')
+ aureliaStory.slice(0,d.days).forEach(q=>node(info,'p',q))
+ if(d.days<aureliaStory.length)node(info,'small','Visit tomorrow for another memory.')
+ node(r,'h3',sets99[k]);node(r,'small','12 pieces · New collection Monday, '+st.change)
+ const missing=st.full.filter(i=>!d.owned.includes(i)),sum=missing.reduce((n,i)=>n+price(i),0)
+ const fee=Math.round(sum*[.71,.78,.73,.76,.8][k])
+ if(missing.length)button(r,missing.length===12?'Buy set · '+fee+' feathers':'Finish set · '+fee+' feathers',()=>buy(sets99[k],fee,missing.length+' designs for '+house().name+'. You save '+(sum-fee)+' feathers. Already collected pieces are excluded.',()=>stock().week===st.week&&missing.every(i=>!d.owned.includes(i)),()=>missing.forEach(stored),()=>bought(sets99[k]),root=>{const grid=node(root,'div','','bundle99');missing.forEach(i=>art(node(grid,'canvas'),i))}),missing.length+' pieces · Save '+(sum-fee),'yes')
+ else node(r,'b','Collection complete')
+ shelf(r,st.full,st)
+ node(r,'h3','From her travels');node(r,'small','Four other finds · Also change Monday');shelf(r,st.extras,st)
+ button(r,'Little Wing Market',market14)
+ function rollover(){if(!pop.open||!r.isConnected)return;if(st.week!==stock().week)return shop();setTimeout(rollover,15000)}setTimeout(rollover,15000)
+}
+function egg(e){
+ const ready=()=>s.eggs.includes(e)&&!e.registered14&&e.time>Date.now()
+ if(!ready())return hatchery()
+ const r=page(egg,[e],'Chick options')
+ node(r,'small',birds[e.i]+' · First chick in this egg')
+ if(!e.sex99)for(let sex of ['Female','Male'])button(r,sex+' chick · 35',()=>buy('Choose '+sex.toLowerCase(),35,'Guarantee the first chick’s sex. Once per egg.',()=>ready()&&!e.sex99,()=>{e.sex99=true;e.sex=sex},()=>egg(e)))
+ else node(r,'p','Chosen sex · '+e.sex)
+ if(e.i!==162&&!e.rare99&&!e.guest93&&!e.merchant)button(r,'Rare mutation · 100',()=>buy('Rare mutation',100,'Keep rare or higher colors. Otherwise the first chick gets a random rare or higher standard color. This does not unlock secret colors.',()=>ready()&&!e.rare99,()=>{e.rare99=true;if(rarity14(e)<2)e.genes[3]=randomPick(ranks52.flatMap((a,k)=>a===2&&k>=4?[k]:[]));e.shell=Math.max(e.shell,rarity14(e))},()=>egg(e)),'Standard colors only')
+ else if(e.rare99)node(r,'p','Rare or higher guaranteed')
+ button(r,'Hatchery',hatchery)
+}
+function report(b){
+ const r=page(()=>report(b),[],'Genetic analysis',b.name)
+ const g=b.genes
+ node(r,'h3',birds[b.i]+' · '+color12(b))
+ for(let k of [0,1]){let big=k?'B':'A',little=big.toLowerCase(),pct=[...String(g[k])].filter(a=>a===little).length*50
+ node(r,'p',g[k]+' · '+pct+'% chance of passing '+little+' to each chick. '+(pct===50?'Carries one recessive copy.':pct===100?'Both copies are recessive.':'Both copies are dominant.'))}
+ node(r,'small','Each parent contributes one copy. Color patterns are inherited separately.')
+ const candidates=s.flock.flatMap((a,j)=>a!==b&&a.i===b.i&&a.sex!==b.sex&&(b.sex==='Male'?match13(s.flock.indexOf(b),j):match13(j,s.flock.indexOf(b)))?[a]:[])
+ if(!candidates.length)node(r,'p','No eligible partner yet. Look for an unrelated adult '+(b.sex==='Male'?'female':'male')+'.')
+ candidates.forEach(a=>{const ps=outcomes14(b,a).ps;const next=ps.reduce((n,q,v)=>n+(found14(b.i,v)?0:q),0)
+ const box=node(r,'details','','fold95');node(box,'summary',a.name+' · '+pct14(next)+' new color');ps.forEach((v,k)=>{if(v)node(box,'small',lane93.titleColor(b.i,k)+' · '+pct14(v))})})
+ button(r,'Mystery color clues',()=>lane93.journal(b.i))
+}
+function nature(b){
+ const r=page(nature,[b],'Change personality',b.name)
+ node(r,'small','Currently '+personalities[b.nature][0])
+ personalities.forEach(([name,desc],j)=>{if(j!==b.nature)button(r,name+' · 40',()=>buy(name,40,'Change '+b.name+'’s personality. '+desc+'.',()=>here()&&b===birdNow()&&j!==b.nature,()=>{b.nature=j},services),desc)})
+}
+function services(){
+ const r=page(services,[],'Feather services','Little Wing Market')
+ const b=birdNow(),h=house(),loc=s.loc
+ const group=t=>node(r,'h3',t)
+ group('Around the valley')
+ button(r,'Adventures',()=>lane95.adventures(),'One extra trip a day · 15')
+ button(r,'Secret Garden',garden,'Refresh choices · 10   /   Bloom now · 15')
+ button(r,'Adoption center',()=>guidebook('now'),'Refresh arrivals · 20')
+ group('Eggs & genetics')
+ const pending=s.eggs.filter(e=>e.time>Date.now()&&!e.registered14)
+ if(!pending.length)button(r,'Hatchery',hatchery,'While incubating · Choose sex 35 or rare color 100')
+ pending.forEach(e=>button(r,'Egg '+(s.eggs.indexOf(e)+1)+' · '+birds[e.i],()=>egg(e),'Choose sex 35 · Rare guarantee 100'))
+ if(here()){
+ button(r,'Mystery boost · 75',()=>lane93.journal(b.i),'Follow a mystery with matching parents to boost the next plain nest.')
+ button(r,b.report99?'Read genetic analysis':'Advanced genetic analysis · 25',()=>b.report99?report(b):buy('Genetic analysis',25,'Unlock '+b.name+'’s inheritance report and live partner odds permanently.',()=>here()&&birdNow()===b&&!b.report99,()=>b.report99=true,()=>report(b)))
+ group(b.name)
+ button(r,'Personality · 40',()=>nature(b),personalities[b.nature][0])
+ if(ageOf(b)===2&&!b.youth)button(r,'Fountain of Youth · 150',()=>buy('Fountain of Youth',150,'Add seven mature adult days for '+b.name+'. Once per lifetime.',()=>b===birdNow()&&!b.youth&&ageOf(b)===2,()=>life40.extend(b),services))
+ }else button(r,'Choose a bird',residents,'Analysis, personality and breeding')
+ group(h.name)
+ if(!h.loft99)button(r,'Habitat expansion · 250',()=>buy('Expand '+h.name,250,'Permanently add two bird spaces here, from '+cap14(loc)+' to '+(cap14(loc)+2)+'.',()=>s.loc===loc&&house()===h&&!h.loft99,()=>h.loft99=true,services),'Two more bird spaces')
+ else node(r,'small','Habitat expanded · '+cap14(loc)+' spaces')
+ button(r,'Outfits, scenery & dances',boutique);button(r,'Aurelia’s collection',shop)
+}
+const scenes=['Orchid dusk','Aurora lake','Sunlit Aegean']
+function view(c,i,t){
+ const {g,r,o,l,star}=kit(c,160,100),night=i===1
+ const palette=[['#875480','#f49a9d','#ffe39a','#ae6180','#673961'],['#1c1947','#515499','#9be5d2','#434b86','#292f61'],['#5fabe0','#a8e4f8','#ffebcd','#579fcb','#1c6e9f']][i]
+ for(let y=0;y<60;y+=3) {let j=y/30|0;r(0,y,160,3,toneMix(palette[j],palette[j+1],(y%30)/30))}
+ if(night)for(let x=0;x<160;x+=2)r(x,14+7*Math.sin(x/22+t/1300),2,18+10*Math.cos(x/17+t/1500),'#70ffcf46')
+ o(111,29,12,12,'#fff4ca');if(night)o(115,25,10,10,palette[0])
+ if(!night)for(let k=0;k<7;k++){let x=(t/360+k*43)%200-20;o(x,9+k*5,12,2,'#ffffff94');o(x+3,6+k*5,6,3,'#ffffff94')}
+ else for(let k=0;k<27;k++)star(k*31%160,k*71%46,k%3?'#d8ffff':'#b6c8ff88')
+ for(let x=0;x<160;x++){let h=55-8*Math.sin(x*.1)-5*Math.cos(x*.16);r(x,h,1,25,palette[3]);if(i===2&&x%9===0){r(x,h-7,8,9,'#fff1db');o(x+4,h-8,4,2,palette[4]);r(x+2,h-4,2,4,palette[4])}}
+ r(0,59,160,42,palette[4]);r(0,60,160,20,palette[3])
+ for(let k=0;k<42;k++)r((k*37+4*Math.sin(t/870+k))%160,60+k%19,k%6+2,1,'#fff8de9e')
+ for(let x of [0,158]){l(x,84,x,2,palette[4],5);for(let k=0;k<15;k++){let a=x+(x?-1:1)*(k*5%34);o(a,k*7%17,8,5,palette[4]);o(a,k*7%17+5,2,2,i===0?'#ffadd1':palette[2])}}
+ for(let y=81;y<101;y+=5){r(0,y,160,1,palette[3]);for(let x=0;x<160;x+=23)r(x+y%11,y,1,5,palette[3])}
+}
+function toneMix(a,b,v){return 'rgb('+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-v)+parseInt(b.slice(k,k+2),16)*v)).join(',')+')'}
+function back(){const id=house()?.view99,c=$('scene');if(scenes[id]&&c){const tmp=document.createElement('canvas');view(tmp,id,0);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,c.width,c.height)}}
+function applyView(id){house().view99=id;save();renderItems();boutique()}
+const dances=['Hop duet','Wing waltz','Family reel']
+function dance(r,i){
+ const a=birdNow(),b=s.flock.find(q=>q!==a&&live13(q)&&(q.parents?.includes(s.active)||a.parents?.includes(s.flock.indexOf(q))))||s.flock.find(q=>q!==a&&live13(q))||a
+ const c=node(r,'canvas','','duet99');const draw=t=>{const {g,r,o,star}=kit(c,144,64);r(0,0,144,64,['#ffe0ab','#cfcefc','#c2ecd2'][i]);r(0,51,144,13,'#b37358')
+ const q=t/350
+ for(let k of (a===b?[0]:[0,1])){let b1=k?b:a,phase=q+k*Math.PI,x=72+(a===b?7*Math.sin(q):(k?1:-1)*(i===2?35*Math.cos(q/2):28+6*Math.sin(phase))),y=52-(i===0?14*Math.max(0,Math.sin(phase)):i===1?4*Math.sin(phase):8*Math.abs(Math.sin(q)))
+ o(x,53,16,2,'#643c4955');g.save();g.translate(x,y);g.rotate(Math.sin(phase)*(i===1?.36:.13));g.scale(k?-1:1,1);const tmp=document.createElement('canvas');portrait(tmp,b1.i,ageOf(b1),variant(b1.genes),{flap:(1+Math.sin(phase))/2,wear:b1.wear,outfit:b1.look93});g.drawImage(tmp,-29,-54,57,57);g.restore();star(18+k*108,14+Math.sin(q)*4,'#fff')}
+ };draw(0);c.redraw99=draw;node(r,'small',a===b?'Solo rehearsal · Invite a second bird for a duet.':a.name+' & '+b.name)
+}
+function boutique(){
+ const r=page(boutique,[],'Aurelia’s boutique','Permanent extras'),d=data(),h=house()
+ node(r,'h3','Tailored outfits')
+ const grid=node(r,'div','','grid99')
+ if(here())gowns.forEach((name,i)=>{const id=284+i,fee=[90,75,55,85,60][i],owned=lane93.data().closet.includes(id)
+ const b=button(grid,name,()=>owned?lane93.fitting(id):buy(name,fee,'Wear this piece on any bird from Outfits › My pieces.',()=>!lane93.data().closet.includes(id),()=>lane93.data().closet.push(id),()=>lane93.fitting(id)),owned?'Try on':fee+' feathers')
+ const well=node(b,'span','','well99');b.prepend(well);portrait(node(well,'canvas'),s.i,ageOf(birdNow()),variant(s.genes),{outfit:lane93.outfit([id])})
+ })
+ else button(r,'Choose a bird for outfits',residents)
+ node(r,'h3','Animated scenery')
+ if(h.view99!=null)button(r,'Restore original scenery',()=>applyView(null))
+ scenes.forEach((name,i)=>{const fee=[290,420,360][i],own=d.views?.includes(i)
+ const b=button(r,name,()=>own?applyView(i):buy(name,fee,'Unlock for all rooms and apply to '+h.name+'. Switch back here anytime.',()=>house()===h&&!d.views?.includes(i),()=>{(d.views??=[]).push(i);h.view99=i},()=>{renderItems();boutique()}),own?h.view99===i?'In use':'Apply':fee+' feathers')
+ const c=node(b,'canvas','','view99');b.prepend(c);c.redraw99=t=>view(c,i,t);c.redraw99(0)
+ })
+ if(here()){node(r,'h3','Family dances');dances.forEach((name,i)=>{const fee=100+i*50,own=d.dances?.includes(i)
+ button(r,name,()=>{if(!own)return buy(name,fee,'Replay this dance anytime with your bird and a family member or flockmate.',()=>!d.dances?.includes(i),()=>{(d.dances??=[]).push(i)},boutique,r=>dance(r,i))
+ const show=()=>{const r=page(show,[],name,'Family dance');dance(r,i);button(r,'Back to boutique',boutique)};show()},own?'Dance together':'Preview · '+fee+' feathers')})}
+}
+
+function interact(i,c){
+ if(!c||still())return
+ const b=birdNow(),id=s.active
+ setTimeout(()=>{
+ if(!c.isConnected||pop.open||busy||!here()||s.active!==id)return
+ const animate=(target,frames,d=550)=>target?.animate(frames,{duration:d,iterations:3,easing:'ease-in-out'})
+ if(baths.includes(i)){
+ animate(pet.firstChild,[{translate:'0 0'},{translate:'0 6px',rotate:'7deg'},{translate:'0 0'}])
+ for(let j=0;j<9;j++){let drop=node(pet,'span','','splash99');drop.style.left=(25+j*6)+'%';let a=animate(drop,[{opacity:0},{opacity:1,translate:(j-4)*6+'px -'+(7+j%3*8)+'px'},{opacity:0}],500+j*12);a.onfinish=()=>drop.remove()}
+ }else if(music.includes(i)){flockAudio31.call('happy',b,false);animate(pet.firstChild,[{rotate:'-9deg'},{rotate:'10deg',translate:'0 -10px'},{rotate:'-9deg'}])}
+ else if(swings.includes(i))for(const el of [pet.firstChild,c])animate(el,[{translate:'0 0'},{translate:'5px -1px'},{translate:'0 0'},{translate:'-5px -1px'},{translate:'0 0'}],850)
+ else if(mirror.includes(i)||i===41){if(mirror.includes(i))c.dataset.reflect=performance.now()+3200;animate(pet.firstChild,[{rotate:'0deg'},{rotate:'-12deg'},{rotate:'0deg'}])}
+ },680)
+}
+const tmpScene=document.createElement('canvas')
+let moving=false
+setInterval(()=>{
+ if(document.hidden||!s.name)return
+ const stop=still()
+ if(stop&&!moving)return
+ moving=!stop
+ const t=stop?0:performance.now()
+ if(pop.open){
+ for(const c of pop.querySelectorAll('canvas')){if(!c.offsetWidth)continue
+ const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)continue
+ if(c.dataset.lady)lady(c,t);else if(c.dataset.lux!=null)art(c,+c.dataset.lux,t);else c.redraw99?.(t)}
+ }else{
+ for(const c of $('dec').querySelectorAll('canvas[data-lux]'))art(c,+c.dataset.lux,t)
+ const i=house()?.view99;if(scenes[i]){view(tmpScene,i,t);const c=$('scene'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(tmpScene,0,0,c.width,c.height)}
+ }
+},175)
+function drain(now=Date.now()){
+ if(!s.name||!s.flock?.length||save60.damaged)return false
+ let changed=false
+ const intervals=[3,3,6,5,4,36].map(m=>60000*m/1.5)
+ for(let b of s.flock){
+ if(!b)continue
+ const active=b===birdNow(),v=active?s.v:b.v
+ if(!live13(b)||b.wait13||!v){delete b.needs99;continue}
+ if(!Array.isArray(b.needs99)||b.needs99.length!==6){b.needs99=intervals.map(()=>now);changed=true}
+ for(let j=0;j<6;j++){
+ const then=Math.min(now,b.needs99[j]||now),steps=Math.floor((now-then)/intervals[j])
+ if(!steps)continue
+ b.needs99[j]=then+steps*intervals[j]
+ const floor=j===5?60:15,loss=Math.min(j===5?10:45,steps)
+ if(v[j]>floor)v[j]=Math.max(floor,v[j]-loss)
+ if(active&&W.auto>now)v[j]=Math.max(90,v[j])
+ changed=true
+ }
+ if(active)b.v=v
+ }
+ return changed
+}
+function tickCare(){
+ if(document.hidden||busy||arranging||save60.damaged||!s.name||!save60.fresh())return
+ if(drain()){save();if(pop.open&&pop.querySelector('.care75')){
+ const idx=[0,1,4,3,2,5]
+ pop.querySelectorAll('.care75 #tiles16 button small').forEach((x,i)=>{if(i<6&&here()){const n=s.v[idx[i]];x.textContent=x.textContent.split(' ')[0]+' '+n+'%'+(n===100?' ✓':'');x.classList.toggle('full75',n===100)}})
+ }}
+}
+setInterval(tickCare,30000)
+document.addEventListener('visibilitychange',tickCare)
+return {art,land,hint,wall,mini,interact,back,line,chat,buy,stock,shop,boutique,services,egg,gowns,silk,drain,tickCare,report}
+
+
+})()
 setupHomes();
 if(!s.demoReady){s.demoReady=true;if(!s.name){s.f=4;s.hearts=24}}
 refreshHomes29();beta74.welcome();applyOptions();if(s.name){draw();home();say(!here()?'This room is ready. Who should live here?':mail().pick!=null?'Your new bird is in the field guide. Another letter arrives tomorrow.':'Try '+stamps28()+' rewarded activities for a Feather Post invitation.')}else pick(1)
+if(s.name)lux99.tickCare()
 let idleCycle=0
 setInterval(()=>{
  if(!here()||!s.name||busy||drag||arranging||selected!==null||document.hidden||pop.open||Date.now()-last<1050)return
@@ -29213,4 +29740,38 @@ if(!save60.damaged&&new URLSearchParams(location.search).has('restore')){
 
 #pop .shelf27 .close27 h2[tabindex="-1"]:focus{outline:none}
 #pop .shelf27 .offers27 + .market50{margin-top:14px}
+</style><style>#pop .lux99 h2{margin:3px 0 6px;font-size:clamp(21px,6.4vw,28px)}
+#pop .lux99 h3{margin:15px 0 4px;font:700 20px Georgia;color:#56303c}
+#pop .lux99 .fund99{color:#70512c;font-size:13px;margin:0 auto 9px}
+#pop .lux99 .intro99{display:flex;align-items:center;padding:9px;border-radius:16px;border:2px solid #693949;background:linear-gradient(125deg,#f7d8ac,#fff5cf 47%,#fff4d2);text-align:left;font:600 15px/1.3 Georgia;gap:6px}
+#pop .intro99 canvas{width:32%;max-width:130px}
+#pop .lux99 .intro99 button{min-height:34px;width:auto;display:block;padding:5px 16px;margin:7px 0 2px;background:#663b55;color:#fff4cd;font:700 14px system-ui}
+#pop .lux99 canvas,#pop .well84 canvas{image-rendering:pixelated}
+#pop .lux99 .grid99{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#pop .lux99 .grid99 button{padding:0 0 8px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.12;text-align:center;font:700 clamp(14px,4vw,19px) Georgia;margin:0}
+#pop .lux99 .grid99 small{font-size:12px;color:#563d2a;margin:auto 0 0}
+#pop .well99{width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 67%,#fff0c9,#ecc692 66%,#d79978);border-bottom:1px solid #b78757}
+#pop .grid99 button:nth-child(4n+2) .well99,#pop .grid99 button:nth-child(4n+3) .well99{background:radial-gradient(ellipse at 50% 67%,#e0fae5,#91c1b5)}
+#pop .well99 canvas{height:100px;max-width:100%;object-fit:contain;margin:4px}
+#pop .lux99 .hero99{display:block;margin:auto;width:min(190px,75%);background:radial-gradient(ellipse,#fff4cb,#ecd2a5);border-radius:20px}
+#pop .bundle99{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;background:#edd0a6;border-radius:15px}
+#pop .bundle99 canvas{width:100%}
+#pop .lux99 .duet99,#pop .lux99 .view99{width:100%;max-width:310px;margin:0 auto 8px;border-radius:9px;display:block}
+#pop .lux99 .view99{max-height:115px;object-fit:cover}
+#pop .lux99 p,#pop .chat99 p{font:500 16px/1.4 Georgia}
+#pop .chat99{margin:7px 0}
+#pop .chat99 summary{font-weight:800;cursor:pointer}
+.splash99{display:block;position:absolute;bottom:4%;width:5px;height:6px;background:#78dcef;border:1px solid white;border-radius:50%;pointer-events:none}
+
+#pop .lux99 .grid99 .well99 canvas{width:100px!important;height:100px!important;max-height:none!important;max-width:100%!important}
+#pop .lux99 .intro99 canvas{width:30%!important;flex:0 0 30%;height:auto!important;min-width:0}
+#pop .intro99>div{min-width:0;flex:1}
+#pop .lux99 .intro99 span{font:600 16px/1.28 Georgia}
+#pop .lux99 .hero99{width:min(190px,75%)!important;height:auto!important}
+#pop .lux99 .grid99 button{display:flex!important}
+#pop .lux99 button.go{background:#346448!important;color:white!important}
+#pop .lux99 button.go small{color:#fff7dc!important}
+#pop .lux99 .bundle99 canvas{height:auto!important;max-width:100%}
+#pop .lux99 button:disabled{opacity:.75}
+#pop .val95 .lux99 .intro99 button{width:auto}
 </style></html>
