@@ -988,6 +988,18 @@ dialog h2{font-size:22px}
 #pop .sample86 #extra86{display:flex;gap:7px;justify-content:center}
 #pop .sample86 #extra86 button{font-size:14px;min-height:44px}
 @media(max-width:355px){#pop .own86 .tabs29:not(.finishes86):has(button+button){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+#pop .roomTip87{font:650 14px/1.4 system-ui;color:#573422;margin:6px auto 10px}
+#pop .roomTools87{margin:4px auto 12px;display:flex;gap:8px}
+#pop .roomTools87 button,#pop .roomLink87{min-height:44px;font-size:15px;padding:5px 10px;line-height:1.25}
+#pop .roomTools87 button{flex:1}
+#pop .roomLink87{margin:2px auto 12px;width:100%;background:#ffe197;color:#482710}
+#pop #map{margin:0 0 12px;gap:10px 8px;padding:8px 7px 11px}
+#pop #map>button{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;gap:4px}
+#pop #map>button canvas{margin:0 0 2px}
+#pop #map>button small{line-height:1.22;margin-bottom:2px}
+#pop #map .mapAction87{margin-top:auto;display:block;font:750 13px/1.3 system-ui;border-radius:10px;padding:3px 12px;background:#e0eecc;color:#314f31}
+#pop #map .mapAction87.open87{background:#ffd465;color:#472919}
+#pop #map .mapAction87.goal87{background:#eadff1;color:#513268}
 
 </style><style>
 /* adoption28.css */
@@ -1005,6 +1017,12 @@ dialog h2{font-size:22px}
 #pop #unlock28 canvas{width:72px}
 #miraOffer28{max-width:245px;margin:12px auto}
 #requests28 button{margin:2px 4px 10px;font-size:14px}
+
+#pop .arrival28 canvas{border-radius:11px}
+#pop .arrival28.male87 canvas{background:linear-gradient(#89c9ff,#dff2ff);box-shadow:inset 0 0 0 1px #69abe2}
+#pop .arrival28.female87 canvas{background:linear-gradient(#ffa7cd,#ffe5f1);box-shadow:inset 0 0 0 1px #ed8ab4}
+#pop .arrival28.male87 small{color:#1e568a;font-weight:700}
+#pop .arrival28.female87 small{color:#95375e;font-weight:700}
 
 </style><style>
 /* field28.css */
@@ -4942,7 +4960,7 @@ function applyOptions(){
  document.body.classList.toggle('still',!!s.options.motion);document.body.classList.toggle('large',!!s.options.large);document.body.classList.toggle('contrast',!!s.options.contrast)
 }
 function preferences(){
- view11(preferences,arguments,'<h2>Settings</h2><h3 class=divider85>Sound &amp; music</h3><section id=sound30 aria-label="Game audio"></section><h3 class=divider85>Display &amp; play</h3><div class="stack settings85">'+Object.entries({motion:'Reduce motion',contrast:'High contrast',large:'Large text',easy:'Gentle mini-games'}).map(([key,label])=>'<button aria-pressed="'+!!s.options[key]+'" onclick="setting(\''+key+'\')">'+label+' · '+(s.options[key]?'On':'Off')+'</button>').join('')+'</div><h3 class=divider85>Help &amp; reminders</h3><p class=tools85><button onclick="intro()">Title screen</button> <button onclick="tour(0)">How to play</button> <button onclick="alerts14()">Reminders</button></p><details class=details27 id=testing71><summary>Store testing</summary><small>Simulated purchases and rewards only. No payment information or real charges.</small><button onclick="toggle14()">'+(test14?'Exit test copy':'Enter test copy')+'</button></details><details class="details27"><summary>Save &amp; transfer</summary><div id=transfer69></div><small>We keep your last two daily snapshots on this device. You can also save a copy here. Restoring backs up your current game first.</small><button onclick="backup()">Make backup</button><div id=backups></div></details><details class=more12><summary>Reset options</summary><button onclick="resetGame()">Start over</button></details>')
+ view11(preferences,arguments,'<h2>Settings</h2><h3 class=divider85>Sound &amp; music</h3><section id=sound30 aria-label="Game audio"></section><h3 class=divider85>Display &amp; play</h3><div class="stack settings85">'+Object.entries({motion:'Reduce motion',contrast:'High contrast',large:'Large text',easy:'Gentle mini-games'}).map(([key,label])=>'<button aria-pressed="'+!!s.options[key]+'" onclick="setting(\''+key+'\')">'+label+' · '+(s.options[key]?'On':'Off')+'</button>').join('')+'</div><h3 class=divider85>Help &amp; reminders</h3><button id=optTips87 aria-pressed="'+!s.options.hideTips87+'" onclick="setting(&quot;hideTips87&quot;)">First-visit tips · '+(s.options.hideTips87?'Off':'On')+'</button><p class=tools85><button onclick="intro()">Title screen</button> <button onclick="tour(0)">How to play</button> <button onclick="alerts14()">Reminders</button></p><details class=details27 id=testing71><summary>Store testing</summary><small>Simulated purchases and rewards only. No payment information or real charges.</small><button onclick="toggle14()">'+(test14?'Exit test copy':'Enter test copy')+'</button></details><details class="details27"><summary>Save &amp; transfer</summary><div id=transfer69></div><small>We keep your last two daily snapshots on this device. You can also save a copy here. Restoring backs up your current game first.</small><button onclick="backup()">Make backup</button><div id=backups></div></details><details class=more12><summary>Reset options</summary><button onclick="resetGame()">Start over</button></details>')
  if(boot71.native)$('testing71')?.remove()
  sound30.controls();beta40.controls()
  transfer69.mount($('transfer69'))
@@ -7136,8 +7154,10 @@ const named=i=>safe(s.houses[i]?.name||zones[i])
 const linkId=(a,b)=>[a,b].sort((x,y)=>x-y).join(':')
 const linked=i=>visible76(i)&&!!s.houses[i]&&s.links.includes(linkId(i,s.loc))
 function property(){
- view11(property,arguments,'<h2>Sanctuary map</h2><small>'+account14()+'</small><div id=map></div><div id=note></div><div class=row><button onclick="residents()">Assign birds</button><button onclick="rooms()">Weather</button></div><details class=more12><summary>Manage '+named(s.loc)+'</summary><input maxlength=22 id=rename aria-label="Room name" value="'+named(s.loc)+'"><button onclick="renameRoom()">Rename</button><p><button onclick="expandRoom()" '+(house().size>=2?'disabled':'')+'>'+((house().size||0)>=2?'Floor at maximum':'Floor space +20% · '+price16(25))+'</button></p><small>Add a door below to travel directly from the room.</small><div class=row id=doorsList></div></details>')
- $('map').before(upgrades53.roomButton(s.loc))
+ const canBuy=zones.some((_,i)=>eligible76(i)&&!s.houses[i])
+ const tip=canBuy?'Tap Unlock to choose hearts or feathers.':'Tap a room to visit. Choose Assign birds to move your flock.'
+ view11(property,arguments,'<h2>Sanctuary map</h2><small>'+account14()+'</small><p class=roomTip87>'+tip+'</p><div class="row roomTools87"><button onclick="residents()">Assign birds</button><button onclick="rooms()">Weather</button></div><div id=map></div><div id=note></div><details class=more12><summary>Manage '+named(s.loc)+'</summary><input maxlength=22 id=rename aria-label="Room name" value="'+named(s.loc)+'"><button onclick="renameRoom()">Rename</button><p><button onclick="expandRoom()" '+(house().size>=2?'disabled':'')+'>'+((house().size||0)>=2?'Floor at maximum':'Floor space +20% · '+price16(25))+'</button></p><small>Add a door below to travel directly from the room.</small><div class=row id=doorsList></div></details>')
+ $('note').before(upgrades53.roomButton(s.loc))
  if(s.roomNote76){
   const n=s.roomNote76
   const info=document.createElement('p')
@@ -7147,7 +7167,10 @@ function property(){
  }
  zones.forEach((z,i)=>{
  if(!visible76(i))return
- let owned=s.houses[i],b=document.createElement('button');b.innerHTML='<canvas></canvas>'+named(i)+'<small>'+(owned?(locals(i).length+' / '+cap14(i)+' birds'):(eligible76(i)?'Unlock':'Complete 3 pages')+' · '+price16(roomFee76(i)))+'</small>'
+ const owned=s.houses[i],b=document.createElement('button')
+ const action=owned?(i===s.loc?'Here':'Visit'):eligible76(i)?'Unlock':'Collection goal'
+ const info=owned?locals(i).length+' / '+cap14(i)+' birds':(eligible76(i)?'':'Finish 3 species pages · ')+price16(roomFee76(i))
+ b.innerHTML='<canvas aria-hidden=true></canvas>'+named(i)+'<small>'+info+'</small><span class="mapAction87 '+(owned?'owned87':eligible76(i)?'open87':'goal87')+'">'+action+'</span>'
  b.className=i===s.loc?'on':'';b.dataset.room76=i;b.onclick=()=>visit(i);$('map').append(b)
  renderPlan29(b.firstChild,i,owned||blueprint29(i))
  if(owned&&i!==s.loc){let btn=document.createElement('button');btn.textContent=(linked(i)?'Remove · ':'Link · ')+owned.name;btn.onclick=()=>{let id=linkId(i,s.loc);s.links=linked(i)?s.links.filter(k=>k!==id):[...s.links,id];save();scenery();property()};$('doorsList').append(btn)}
@@ -7557,7 +7580,7 @@ function tapMate(j){
 }
 function residents(){
  syncBird()
- view11(residents,arguments,'<small>ROOMS & FLOCK</small><h2>Assign birds</h2><select id=tabs9 aria-label="Visit room"></select><div id=spaceHere53></div><div id=list></div>')
+ view11(residents,arguments,'<small>ROOMS & FLOCK</small><h2>Assign birds</h2><p class=roomTip87>Change the room beside a bird’s name to move them.</p><button class=roomLink87 onclick="property()">Visit or unlock rooms</button><select id=tabs9 aria-label="Visit room"></select><div id=spaceHere53></div><div id=list></div>')
  s.houses.forEach((h,i)=>{if(!h)return
  let t=new Option(h.name,i,false,i===s.loc)
  t.textContent=h.name+' · '+locals(i).length+' / '+cap14(i);$('tabs9').append(t)})
@@ -7737,6 +7760,7 @@ function view11(fn,args,html){
  stack11.push({fn,params,key})
  modal(html,true)
  if(typeof menus85!=='undefined')menus85.render(fn,params)
+ if(typeof tips87!=='undefined')tips87.render(fn,params)
 }
 function goBack11(){
  if(stack11.length<2){pop.close();return}
@@ -7758,6 +7782,7 @@ function goBack11(){
  }finally{returning11=false}
 }
 function modal(html,routed=false){
+ if(typeof tips87!=='undefined')tips87.hide()
  bond43.stop()
  $('again25')?.remove()
  if(!routed){if(!pop.open)stack11=[];stack11.push({key:'notice',fn:()=>modal(html,true),params:[]})}
@@ -7772,6 +7797,7 @@ pop.addEventListener('cancel',e=>{if(stack11.length>1){e.preventDefault();goBack
 // Activities that leave the dialog keep a short route back to the originating list.
 pop.addEventListener('close',()=>{
  if(pop.open)return
+ if(typeof tips87!=='undefined')tips87.hide()
  const prior=stack11.slice().reverse().find(x=>x.fn===tasks14||x.fn===todayMenu)
  if(!prior||(!busy&&!arranging))return
  function offer(){
@@ -7848,26 +7874,26 @@ function firstNest72(){
  }
  card.append(note)
  if(adults.length){
-  note.textContent='Invite an unrelated adult of the same species. The visitor goes home after one nest.'
+  note.textContent='Invite an unrelated adult of the same species for one nest.'
   invite.firstChild.querySelector('small').textContent=matchFee28(j)
   // No manual pair is on screen. Avoid offering a redundant Clear pair button.
   invite.replaceChildren(invite.firstChild)
   card.append(invite)
  }else if(b){
-  note.textContent='Raise '+b.name+' to adulthood first. Then invite an unrelated mate of the same species without adopting a second bird.'
+  note.textContent='Raise '+b.name+' to adulthood, then invite a mate. One bird is enough!'
   card.append(life40.link(b))
  }else if(reserve==null){
-  note.textContent='Start with a baby or adult in one of your rooms.'
+  note.textContent='Bring a baby or adult into a room.'
   card.append(button14('Visit adoption center',()=>guidebook(),true))
  }
  if(reserve!=null){
   const name=s.flock[reserve].name
-  if(!b)note.textContent='An adult in your Reserve can return to a room to breed.'
+  if(!b)note.textContent='Bring an adult home from your Reserve.'
   card.append(button14('Find '+name+' in Reserve',()=>reserve13(reserve)))
  }
 }
 function hatchery(){
- view11(hatchery,arguments,'<small>FLOCK · '+s.eggs.length+' OF '+slots14()+' INCUBATORS</small><h2>Hatchery</h2><div id=pair13></div><div id=incubators></div><p id=note></p><details class=more12><summary>Egg guide</summary><p><small>Timers keep running while you’re away. Tap a ready egg to meet your chick.</small></p><div class=grades11>'+shellTypes.map(([name,min,base])=>'<span><i style="background:'+base+'"></i>'+name+' · '+min+' min</span>').join('')+'</div></details>')
+ view11(hatchery,arguments,'<small>FLOCK · '+s.eggs.length+' OF '+slots14()+' INCUBATORS</small><h2>Hatchery</h2><div id=pair13></div><div id=incubators></div><p id=note></p><details class=more12><summary>Egg guide</summary><p><small>Eggs grow while you’re away. Tap one when it’s ready.</small></p><div class=grades11>'+shellTypes.map(([name,min,base])=>'<span><i style="background:'+base+'"></i>'+name+' · '+min+' min</span>').join('')+'</div></details>')
  slots13();firstNest72()
  const panel=$('incubators'),note=$('note')
  // When a clutch is incubating, keep it above the pairing and lab controls.
@@ -8256,7 +8282,7 @@ function full13(i=s.loc){
  }
  if(stack11.at(-1)?.fn===review12)stack11.pop()
  const limit=cap14(i)
- view11(full13,[i],'<h2>This room is full</h2><p>'+named(i)+' · '+locals(i).length+' / '+limit+' birds</p><div id="spaceFull53"></div><p>You can also switch rooms or move a bird to the Reserve for free.</p><div class="row"><button onclick="residents()">Assign birds</button><button onclick="reserve13()">Reserve</button></div>')
+ view11(full13,[i],'<h2>This room is full</h2><p>'+named(i)+' · '+locals(i).length+' / '+limit+' birds</p><div id="spaceFull53"></div><button class=roomLink87 onclick="property()">Visit or unlock rooms</button><p>Switch rooms or move a bird to the Reserve for free.</p><div class="row"><button onclick="residents()">Assign birds</button><button onclick="reserve13()">Reserve</button></div>')
  $('spaceFull53').append(upgrades53.roomButton(i))
 }
 function clear13(){stack11=[];s.invited=null;$('company').dataset.group=''}
@@ -8283,7 +8309,7 @@ function park13(j){
 function bring13(j){
  let b=s.flock[j]
  if(!b||b.away==='home')return hub13()
- view11(bring13,arguments,'<h2>Room for '+safe(b.name)+'</h2><div class=rows13 id=choices53></div><div class=rows13 id=fullChoices53></div>')
+ view11(bring13,arguments,'<h2>Room for '+safe(b.name)+'</h2><div class=rows13 id=choices53></div><button class=roomLink87 onclick="property()">Visit or unlock rooms</button><div class=rows13 id=fullChoices53></div>')
  s.houses.forEach((h,i)=>{
   if(!h)return
   const n=locals(i).length,limit=cap14(i),label=h.name+' · '+n+' / '+limit
@@ -8331,7 +8357,7 @@ function chooseChicks71(e,c,plan=[]){
  const buttonRoom=id=>id==='reserve'?'Reserve':s.houses[id].name
  if(space<n){
   view11(chooseChicks71,[e,c],'<h2>Make room for '+(n===2?'your twins':'your chick')+'</h2><p>'+space+' of '+n+' spaces available. Your '+(n===2?'twins are':'chick is')+' safe in the Hatchery. Find a new home for a bird or add space, then tap the egg again.</p><div id="space71" class="rows13"></div>')
-  $('space71').append(button14('Forever homes',()=>hub13()),button14('Room options',()=>residents()),button14('Reserve +5 · '+price16(5,true),()=>expand13()),button14('Hatchery',()=>hatchery()))
+  $('space71').append(button14('Forever homes',()=>hub13()),button14('Visit or unlock rooms',()=>property()),button14('Assign birds',()=>residents()),button14('Reserve +5 · '+price16(5,true),()=>expand13()),button14('Hatchery',()=>hatchery()))
   return
  }
  for(const id of plan)slots.set(id,slots.get(id)-1)
@@ -8544,13 +8570,13 @@ function album13(){
 }
 function rewards13(){
  let all=roster.map(count13),complete=roster.filter(completePage52).length,goals=[all.filter(n=>n>=4).length,complete,complete],needs=[1,1,3]
- view11(rewards13,arguments,'<h2>Collection rewards</h2><div class=rows13>'+['Moonflower perch · 4 colors of one species','Secret species · 1 complete page','Moonflower glade access · Complete a page for each of 3 species to buy this room'].map((x,k)=>'<button '+(goals[k]<needs[k]||s.prizes.includes(k)?'disabled':'')+' id=award13'+k+'>'+x+'<small>'+(s.prizes.includes(k)?'Collected ✓':goals[k]>=needs[k]?'Claim now':goals[k]+' / '+needs[k])+'</small></button>').join('')+'</div><p>Finish any one color page for a species. Signature and Treasure have 10 colors each. Classic includes the natural bird and its 10 original colors.</p>')
+ view11(rewards13,arguments,'<h2>Collection rewards</h2><div class=rows13>'+['Moonflower perch · 4 colors of one species','Secret species · 1 complete page','Moonflower glade · Finish 3 species pages, then claim access to buy this room'].map((x,k)=>'<button '+(goals[k]<needs[k]||s.prizes.includes(k)?'disabled':'')+' id=award13'+k+'>'+x+'<small>'+(s.prizes.includes(k)?'Collected ✓':goals[k]>=needs[k]?'Claim now':goals[k]+' / '+needs[k])+'</small></button>').join('')+'</div><p>Finish any one color page for a species. Signature and Treasure have 10 colors each. Classic includes the natural bird and its 10 original colors.</p>')
  needs.forEach((n,k)=>$('award13'+k).onclick=()=>{
  if(goals[k]<n||s.prizes.includes(k))return
  if(!k)storeGift13(150)
  if(k===1&&!s.unlocked.includes(163))s.unlocked.push(163)
  s.prizes.push(k);home();rewards13()
- modal('<h2>'+['Moonflower perch','Gouldian finch','Moonflower glade'][k]+'</h2><p>'+['Stored in this room. Find it in Decorate.','Open the field guide to adopt your new species.','Now available on the sanctuary map for '+price16(roomFee76(8))+'.'][k]+'</p>')
+ modal('<h2>'+['Moonflower perch','Gouldian finch','Moonflower glade'][k]+'</h2><p>'+['Stored in this room. Find it in Decorate.','Open the field guide to adopt your new species.','Tap Unlock on the map to buy this room for '+price16(roomFee76(8))+'.'][k]+'</p>'+(k===2?'<button class="go" onclick="property()">Sanctuary map</button>':''))
  })
 }
 function cuddle13(e,second=null){
@@ -9640,7 +9666,7 @@ function perform14(c,i){
 function training14(){
  if(!here())return residents()
  let b=birdNow()
- page14(training14,arguments,'Train '+b.name,'<div class="intro84">'+face13(s.active)+'<span><b>Favorite trick · '+skills14[skill14(b)]+'</b>Fast learners get double progress. Earn a card after one lesson and a ribbon at 9/9.</span></div><p id="theater21"></p>',skills14.map((k,i)=>[k+' · '+((b.tricks[k]||0)>=9?'★':(b.tricks[k]||0)+'/9'+(practice15(b,i)>1?' ♥':'')),()=>lesson14(i)]))
+ page14(training14,arguments,'Train '+b.name,'<div class="intro84">'+face13(s.active)+'<span><b>Favorite trick · '+skills14[skill14(b)]+'</b>Master a trick at 9/9.</span></div><p id="theater21"></p>',skills14.map((k,i)=>[k+' · '+((b.tricks[k]||0)>=9?'★':(b.tricks[k]||0)+'/9'+(practice15(b,i)>1?' ♥':'')),()=>lesson14(i)]))
  let cards=skills14.filter(k=>b.tricks[k]>0)
 
  if(cards.length)$('theater21').append(button14('★ Put on a show · '+cards.length+' cards',()=>showCards21(),true))
@@ -9672,9 +9698,9 @@ function matches26(ids){
 }
 function lab14(i=s.i){
  if(!roster.includes(i))i=roster.find(k=>s.unlocked.includes(k))??roster[0]
- const intro='<h2>Genetics lab</h2><p class="lead26">Pick a chick color. Find the parents most likely to hatch it.</p>'
+ const intro='<h2>Genetics lab</h2><p class="lead26">Pick a color to find the best pair.</p>'
  if(level()<2&&!amount('hatches')){
-  view11(lab14,[i],'<div id="lab26">'+intro+'<div class="bench26"><canvas id="example26"></canvas><div><b>Unlock at keeper level 2</b><small>Earn '+(15-xp14())+' more XP or hatch your first egg.</small><progress value="'+xp14()+'" max="15"></progress></div></div><p>Care for birds to earn XP. Once the lab opens, you can check pairs for free before you breed them.</p><div id="open26"></div></div>')
+  view11(lab14,[i],'<div id="lab26">'+intro+'<div class="bench26"><canvas id="example26"></canvas><div><b>Unlock at keeper level 2</b><small>Earn '+(15-xp14())+' more XP or hatch your first egg.</small><progress value="'+xp14()+'" max="15"></progress></div></div><p>Earn XP through care. Compare pairs for free.</p><div id="open26"></div></div>')
   portrait($('example26'),i,0,0)
   $('open26').append(button14('Care for a bird',()=>here()?section16('Care'):residents(),true),button14('Hatchery',hatchery))
   return
@@ -9690,7 +9716,7 @@ function lab14(i=s.i){
  const matches=pairs.filter(p=>p.ps[goal]>0).sort((a,b)=>b.ps[goal]-a.ps[goal]||Math.max(a.rest,now)-Math.max(b.rest,now))
  const options=roster.filter(k=>s.unlocked.includes(k)||k===i).map(k=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+safe(birds[k])+'</option>').join('')
  const colors=options52(i,goal)
- const facts=['At least one parent must pass on A and at least one must pass on B.','Both parents must pass on a lowercase a. At least one must also pass on B.','Both parents must pass on a lowercase b. At least one must also pass on A.','Each parent must pass on both lowercase letters, a and b.']
+ const facts=['The chick needs at least one “A” and one “B”.','Both parents pass on “a”. At least one also passes on “B”.','Both parents pass on “b”. At least one also passes on “A”.','Both parents pass on “a” and “b”.']
  const hint=facts[goal]||patternHint28(goal)
  const eligible=ids.filter(canVisit28)
  const rank29=rankPairs29(eligible,goal,pairs)
@@ -9698,7 +9724,7 @@ function lab14(i=s.i){
   '<div class="select29"><label>Species<select id="species26">'+options+'</select></label><label>Chick color<select id="target14">'+colors+'</select></label></div>'+colorLook29(i,goal)+
   '<div id="album26"><span>'+(known?(unknown.length?'✓ Discovered':'✓ All colors found'):'Undiscovered')+'</span><button id="book26">Colors · '+count14(i)+'/'+coats.length+'</button></div>'+
   '<div id="matches14" aria-live="polite"></div>'+
-  '<details class="more12"><summary>How to hatch '+safe(name)+'</summary><p>'+hint+'</p><p>Each parent passes one letter from each of two pairs. For example, Aa can pass A or a. The chick needs two lowercase copies to show a recessive trait. A special pattern can cover the base color.</p><small>These are game rules.'+(ids.length?' Tap a bird for its family tree.':'')+'</small><div id="birds26"></div></details>'+
+  '<details class="more12"><summary>How to hatch '+safe(name)+'</summary><p>'+hint+'</p><p>Each parent passes one letter per pair. Aa gives A or a. Two lowercase copies show a recessive color unless a pattern hides it.</p><small>These are game rules.'+(ids.length?' Tap a bird for its family tree.':'')+'</small><div id="birds26"></div></details>'+
   '<details class="more12" id="research26"><summary>'+(W.research[i]?'All color chances':W.researchPoints?'Compare all colors · '+W.researchPoints+(W.researchPoints===1?' sample':' samples'):'Compare all colors · optional')+'</summary><div id="report26"></div></details></div>'
  view11(lab14,[i],text)
  paintLook29(i,goal)
@@ -9730,7 +9756,7 @@ function lab14(i=s.i){
  if(matches.length){
   const p=matches[0],score=safe(pct14(p.ps[goal]))
   if(!rank29.best?.p){
-   list.innerHTML='<div class="parents26">'+card(p.m)+'<span>♥</span>'+card(p.f)+'</div><p><strong>'+score+'</strong> chance per chick</p><small>'+(full?'Your incubators are full. Hatch an egg to make room.':p.rest>now?'This pair is resting. Check their timer in the Hatchery.':'Standard nest · You’ll confirm before breeding.')+'</small>'
+   list.innerHTML='<div class="parents26">'+card(p.m)+'<span>♥</span>'+card(p.f)+'</div><p><strong>'+score+'</strong> chance per chick</p><small>'+(full?'Incubators full. Hatch an egg first.':p.rest>now?'Resting · See the Hatchery timer.':'Review the pair before nesting.')+'</small>'
    const choose=button14('See pair in Hatchery',()=>openPair(p),true)
    choose.id='pair26';list.append(choose)
   }
@@ -9742,7 +9768,7 @@ function lab14(i=s.i){
   }
  }else if(pairs.length){
   const next=possible[0]
-  list.innerHTML='<h3>This color needs different parents</h3><p>None of your pairs can hatch '+safe(name)+' yet. '+hint+'</p>'
+  list.innerHTML='<h3>Try different parents for '+safe(name)+'</h3><p>'+hint+'</p>'
   if(next!=null)list.append(button14('Try '+label14(i,next)+' · '+pct14(atBest[next]),()=>plan(next),true))
   if(!ids.some(j=>canVisit28(j)))list.append(button14('Look for another parent',()=>adoption(i)))
  }else{
@@ -9754,7 +9780,7 @@ function lab14(i=s.i){
   const junior=s.flock[needsGrowth]
   let reason=adult.length>1&&adult.some(j=>s.flock[j].sex===sex)?'The adults in your rooms share family.':adult.length?s.flock[adult[0]].name+' needs an unrelated adult '+sex.toLowerCase()+'.':junior?junior.name+' · '+life40.pace(junior):'No adult of this species is ready in your rooms.'
   const adopt=()=>{adoption(i);$('gender').value=sex}
-  list.innerHTML='<h3>Find a partner</h3>'+(bird?'<div class="single26">'+face13(focus)+'<b>'+safe(bird.name)+'<small>'+ages[ageOf(bird)]+' · '+safe(bird.sex)+'</small></b></div>':'')+'<p>'+safe(reason)+'</p><small>Pick an unrelated mate of the same species. A visitor works too.</small>'
+  list.innerHTML='<h3>Find a partner</h3>'+(bird?'<div class="single26">'+face13(focus)+'<b>'+safe(bird.name)+'<small>'+ages[ageOf(bird)]+' · '+safe(bird.sex)+'</small></b></div>':'')+'<p>'+safe(reason)+'</p><small>Choose an unrelated mate of the same species. Visitors count too.</small>'
   if(!s.unlocked.includes(i))list.append(button14('Unlock with Feather Post',featherPost,true))
   else{
    if(reserve!=null)list.append(button14('Check the reserve',reserve13,true))
@@ -9781,8 +9807,8 @@ function labReport26(i,pairs,goal){
  const box=$('report26')
  if(W.research[i]){
   const favored=label14(i,4+i%7)
-  box.innerHTML='<p>Report unlocked for '+safe(birds[i])+'. '+safe(favored)+' gets 40% more weight in this species’ pattern draw. This is built into the species. Research only reveals the odds.</p>'
-  if(!pairs.length){box.insertAdjacentHTML('beforeend','<small>Come back with two compatible adults to see their chances.</small>');return}
+  box.innerHTML='<p>'+safe(birds[i])+' · '+safe(favored)+' has 40% more weight in the pattern draw. Research leaves odds unchanged.</p>'
+  if(!pairs.length){box.insertAdjacentHTML('beforeend','<small>Bring a compatible adult pair to see their odds.</small>');return}
   const ordered=[...pairs].sort((a,b)=>b.ps[goal]-a.ps[goal])
   const sel=document.createElement('select'),result=document.createElement('div')
   sel.setAttribute('aria-label','Compare parents')
@@ -9792,9 +9818,9 @@ function labReport26(i,pairs,goal){
   return
  }
  const tickets=W.bag.analysis||0,samples=W.researchPoints||0
- const explain='See every possible chick color and its chance for each '+birds[i]+' pair. Keep this report forever. It does not change the odds.'
- box.innerHTML='<p>'+safe(explain)+'</p><small>One expedition sample or one Lab analysis item covers the whole report. You have '+samples+' samples and '+tickets+' Lab analysis items.</small>'
- if(!pairs.length){box.insertAdjacentHTML('beforeend','<p>Find a pair first. Your items stay saved.</p>');return}
+ const explain='Unlock a permanent color report for all '+birds[i]+' pairs. Odds stay the same.'
+ box.innerHTML='<p>'+safe(explain)+'</p><small>Use one sample or analysis for the full report.<br>Samples · '+samples+' &nbsp; Analyses · '+tickets+'</small>'
+ if(!pairs.length){box.insertAdjacentHTML('beforeend','<p>Find a pair first. Your items are safe.</p>');return}
  const complete=()=>{
   W.research[i]=true;plus14('research14',2);save()
  }
@@ -11017,7 +11043,7 @@ function show14(chosenClass=1){
  })
  root.append(prizes,button14('Practice '+fastest.name,()=>lesson14(fastest.i),true))
  }else{
- root.innerHTML='<p>Choose your best class. Tap each requested trick when the star crosses green. You can wait for the next pass.</p><label>Class <select id="class22"></select></label><small id="bonus22"></small><label class="lead57">Opening trick <select id="lead57"></select></label><small>Wider green zone for this trick all show.</small><details class="more12"><summary>How to win</summary><p>Each show has one lantern. Use it to slow one round and see the list, or save it to rewind a stumble before the next round. Choose a class that suits your bird for up to 5 bonus points.</p><p>Correct tricks earn up to 60 points. Good timing adds up to 35. Beat the rival’s score to win the ribbon and open the next division.</p><p>Bronze asks for one trick at a time. Silver asks for pairs. In Gold and Championship, memorize up to four tricks before the list disappears.</p></details><div class="grid14" id="levels22"></div><small id="tip22"></small>'
+ root.innerHTML='<p>Tap the requested trick when the star crosses green.</p><label>Class <select id="class22"></select></label><small id="bonus22"></small><label class="lead57">Opening trick <select id="lead57"></select></label><small>Wider green zone for this trick all show.</small><details class="more12"><summary>How to win</summary><p>Each show has one lantern. Use it to slow one round and see the list, or save it to rewind a stumble before the next round. Choose a class that suits your bird for up to 5 bonus points.</p><p>Correct tricks earn up to 60 points. Good timing adds up to 35. Beat the rival’s score to win the ribbon and open the next division.</p><p>Bronze asks for one trick at a time. Silver asks for pairs. In Gold and Championship, memorize up to four tricks before the list disappears.</p></details><div class="grid14" id="levels22"></div><small id="tip22"></small>'
  const lead=$('lead57')
  for(const k of known)lead.add(new Option(k,k,false,k===b.opener57))
  lead.onchange=()=>{if(known.includes(lead.value)){b.opener57=lead.value;save()}}
@@ -12686,7 +12712,7 @@ const navigation27=(()=>{
   morning81.history(root)
   const left58=5-balance58.paid()%5
   root.append(node('small','notice27',left?left58+' more rewarded '+(left58===1?'activity':'activities')+' to a bonus feather.':'You can still earn hearts. Activity feathers resume after the reset.'))
-  sub(root,'How rewards work','Your first 8 care activities earn hearts. After that, switch activities or wait 3 minutes to earn hearts for the same care. You can always care for your bird. Earn a feather every fifth rewarded activity, on an arcade win or with a deluxe snack. The limit is 20 every 3 hours.')
+  sub(root,'How rewards work','After 8 care rewards, switch activities or wait 3 minutes to earn again. Arcade wins and deluxe snacks also earn feathers. Limit of 20 every 3 hours.')
   root.append(balance58.card())
  }
  function bag27(){
@@ -12752,11 +12778,13 @@ const navigation27=(()=>{
    add('Garden',growth()===3?'Visitor ready':yard.seed<0?'Plant a flower':gardenState16().can?'Water now':'Growing',0,garden)
    add('Goals',giftHint72(),43,()=>tasks14())
   }else if(key==='Home'){
+   add('Rooms','Visit, unlock & move birds','house',property)
    add('Decorate','Arrange your room',4,()=>catalog())
    add('Keeper journal','Progress & awards',42,journal14)
    add('Village','Restore & explore','village40',()=>village37.open())
    add('Friends','Visits & photo show','friends40',()=>social39.open())
-   links(root,[['Sanctuary map',property],['Settings',preferences],['How to play',()=>tour(0)]])
+   add('How to play','Care, rewards & breeding','map',()=>tour(0))
+   links(root,[['Settings',preferences]])
   }else{
    root.classList.add('market84')
    const grid=$('tiles16')
@@ -12841,10 +12869,10 @@ function addFieldFriend28(candidate){
  return b.id28
 }
 function patternHint28(goal){
- if(goal===10)return 'For Cherry eclipse, raise a chick from a pair to adulthood and include a patterned bird in its next pairing. A Cherry parent can also pass this color on.'
- if(goal>=29)return 'Raise a hatchling to adulthood and pair it with an unrelated bird. At least one should have a pattern. A parent with this exact color can also pass it down.'
+ if(goal===10)return 'Try a Cherry eclipse parent, or pair a grown hatchling with a mate. One must have a pattern.'
+ if(goal>=29)return 'Pair a grown hatchling with an unrelated mate. One must have a pattern. A parent of this color can pass it on.'
  if(goal===8||goal===9||goal>=25)return 'Include a parent with a pattern, such as Jade peacock or Rose lemonade.'
- return 'Any pair can hatch this pattern. A parent wearing it can also pass it on directly.'
+ return 'Any pair can hatch it. A parent can also pass it on.'
 }
 function makeVisitors28(b){
  const i=b.i,sex=b.sex==='Male'?'Female':'Male',color=variant(b.genes)
@@ -12953,8 +12981,8 @@ function findMate28(j=null,preferred=null,tab='now'){
   }))
   $('cards28').append(box)
  }
- $('tip28').textContent=friends&&!cards.length?'After a nest, tap the heart to invite that visitor back. You can also meet friends on expeditions.':!b?'Visitors come for one nest and return home.':'Tap a bird to review a visit. Visitors go home after one nest.'
- $('when28').textContent=(b?matchFee28(j)+' · ':'')+(friends?'Saved friends and your most recent visitor. Relatives can’t pair.':'New visitors every 6 hours · Next at '+next)
+ $('tip28').textContent=friends&&!cards.length?'Tap the heart after nesting to save a visitor. Meet more on trips.':!b?'Visitors stay for one nest.':'Tap a visitor to plan one nest.'
+ $('when28').textContent=(b?matchFee28(j)+' · ':'')+(friends?'Friends and last visitor · No relatives':'New visitors every 6 hours · Next at '+next)
 }
 function reviewVisit28(j,id,tab,requested='plain'){
  const current=()=>W.window28?.slot===window28()&&W.window28.lists[j]?.some(c=>c.id28===id)
@@ -12978,7 +13006,7 @@ function reviewVisit28(j,id,tab,requested='plain'){
  const pick=(x,n)=>'<div><canvas id="'+n+'"></canvas><b>'+safe(x.name)+'</b><small>'+safe(color12(x))+'<br>'+x.sex+' · '+personalities[x.nature][0]+'</small></div>'
  view11(reviewVisit28,[j,id,tab,mode],'<div class="visit28"><small>'+birds[g.i]+' · Unrelated adults</small><h2>One nest together</h2><div class="portrait28">'+pick(b,'parent28')+'<span>♥</span>'+pick(g,'guest28')+'</div><div id="options28"></div><p id="chance28"><b>'+safe(label14(g.i,goal))+' · '+safe(pct14(o.ps[goal]))+'</b><br>'+safe(pct14(fresh))+' chance of a new color per chick</p>'+
   hint+
-  '<div id="action28"></div><small>'+safe(g.name)+' returns home after this nest. Only chicks join your flock.</small>'+
+  '<div id="action28"></div><small>'+safe(g.name)+' goes home after nesting. You keep the chicks.</small>'+
   '<details class="more12"><summary>All colors & genes</summary>'+oddsList14(g.i,o)+'<p>'+b.genes.slice(0,2).join(' ')+' × '+g.genes.slice(0,2).join(' ')+'</p><small>Each parent passes one letter per pair.</small></details></div>')
  animateCompanion($('parent28'),b,{});animateCompanion($('guest28'),g,{})
  const row=$('action28'),details=pop.querySelector('.visit28 details')
@@ -12990,7 +13018,7 @@ function reviewVisit28(j,id,tab,requested='plain'){
  sel.id='upgrade28'
  label.append(sel)
  $('options28').append(label)
- const effect=mode==='gold'?'Guarantees a rare or higher pattern this pair can produce.':mode==='new'?'Guarantees a color this pair can produce that you haven’t discovered.':supplyInfo26[mode]
+ const effect=mode==='gold'?'Guarantees a rare or better pattern from this pair.':mode==='new'?'Guarantees a new color from this pair.':supplyInfo26[mode]
  if(n){
   const help=document.createElement('small')
   help.textContent=effect
@@ -13130,8 +13158,40 @@ function arrivalSex28(i){
  const partner=randomPick(own)
  return partner.sex==='Female'?'Male':'Female'
 }
+// A saved offer's index is part of the adoption receipt. Keep it for claimed
+// birds even when upgrading a group generated before the balanced layout.
+function balanceArrivals87(batch){
+ const {list,slot}=batch,claimed=list.map((b,i)=>b.sold||s.flock.some(p=>p.source28==='center:'+slot+':'+i))
+ const males=list.filter(b=>b.sex==='Male').length
+ const surplus=males>3?'Male':'Female',missing=surplus==='Male'?'Female':'Male'
+ // Prefer keeping an opposite-sex partner for a species the player has.
+ const extras=list.filter((b,i)=>!claimed[i]&&b.sex===surplus)
+ const priority=b=>s.flock.some(p=>p.i===b.i&&!p.retired&&!p.away&&p.sex===missing)
+ for(let n=Math.abs(males-3);n>0&&extras.length;n--){
+  const other=extras.filter(b=>!priority(b))
+  const change=randomPick(other.length?other:extras)
+  change.sex=missing
+  extras.splice(extras.indexOf(change),1)
+ }
+ // Pair one of each per row. Flip one or both lower rows so both columns
+ // are mixed. Pick the order only once, keeping the goal species first.
+ const indices=list.map((_,i)=>i),left=indices.filter(i=>list[i].sex===list[0].sex)
+ const right=indices.filter(i=>list[i].sex!==list[0].sex)
+ if(left.length===3&&right.length===3){
+  const flip=randomPick([1,2,3]),order=[left[0],right[0]]
+  for(let row=1;row<3;row++)order.push(...(flip&row?[right[row],left[row]]:[left[row],right[row]]))
+  if(claimed.some(Boolean))batch.order87=order
+  else batch.list=order.map(i=>list[i])
+ }
+ // Old groups with more than three of one sex already adopted cannot be
+ // rebalanced without altering a receipt. Their next refresh is balanced.
+ batch.balanced87=true
+}
 function arrivalBatch28(slot){
- if(W.arrivals28?.slot===slot)return W.arrivals28
+ if(W.arrivals28?.slot===slot){
+  if(!W.arrivals28.balanced87){balanceArrivals87(W.arrivals28);save()}
+  return W.arrivals28
+ }
  const pool=adoptionPool28(),goals=pool.filter(i=>Number.isInteger(W.plans?.[i])),starter=pool.filter(i=>i<5)
  const bag=[...pool],list=[]
  for(let j=0;j<6;j++){
@@ -13145,13 +13205,14 @@ function arrivalBatch28(slot){
   list.push(b)
  }
  W.arrivals28={slot,list,featured52:true}
+ balanceArrivals87(W.arrivals28)
  save()
  return W.arrivals28
 }
 function adultCard28(c,key,valid){
  const sold=c.sold||s.flock.some(b=>b.source28===key),price=[12,16,21,27,35][rarity14(c)]+[0,3,6][tier14(c.i)]
  const btn=document.createElement(sold?'article':'button')
- btn.className='arrival28'+(sold?' homed28':'')
+ btn.className='arrival28 '+(c.sex==='Male'?'male87':'female87')+(sold?' homed28':'')
  btn.innerHTML='<canvas></canvas><b>'+birds[c.i]+'</b><span>'+color12(c)+'</span><small>'+grade14(c.i,variant(c.genes))+' · '+c.sex+'</small><strong>'+(sold?'Adopted':price16(price))+'</strong>'
  const canvas=btn.firstElementChild
  if(aviaryArt[c.i])portrait(canvas,c.i,2,variant(c.genes))
@@ -13168,7 +13229,11 @@ function adoptionCenter28(){
  (visiting?'<button class="mira28" onclick="caravan28()"><canvas id="van28"></canvas><span>Visit Mira’s caravan<small>Special adult & species discovery</small></span>›</button>':'<small>Mira’s caravan visits Wednesdays & Saturdays.</small>')+
  '<p>Meet six unrelated adults. Tap one to see its genes.</p><div id="arrivals28"></div><p>New arrivals every 12 hours · Next at '+clock+'</p><details><summary>Color chances & breeding goals</summary><p>'+(batch.featured52?'One featured adult always has an uncommon Signature color. Each of the other five':'Each adult')+' has a 50% chance of a common color, 30% uncommon, 14% rare, 5% epic and 1% legendary. Mythic colors stay in the hatchery.</p><p>Set a color goal in the Genetics Lab. The next group includes one of your goal species. A matching rarity favors your color. A recessive goal also attracts carriers.</p><button onclick="lab14()">Choose a goal in the lab</button></details>')
  if(visiting)vanArt28($('van28'))
- batch.list.forEach((c,j)=>$('arrivals28').append(adultCard28(c,'center:'+slot+':'+j,()=>Math.floor(Date.now()/halfDay28)===slot&&W.arrivals28===batch&&batch.list[j]===c)))
+ const order=batch.order87||batch.list.map((_,i)=>i)
+ order.forEach(j=>{
+  const c=batch.list[j]
+  $('arrivals28').append(adultCard28(c,'center:'+slot+':'+j,()=>Math.floor(Date.now()/halfDay28)===slot&&W.arrivals28===batch&&batch.list[j]===c))
+ })
 }
 
 // Mira visits on two local calendar days each week. Today's guest and discovery never reroll.
@@ -16781,7 +16846,7 @@ function layer29(j,v){
 function planRoom29(){
  const i=s.loc,h=house(),plan=blueprint29(i)
  const list=Object.keys(plan.items).map(id=>id==='49'?themes[3][plan.style[3]]+' curtains':goods[id][0])
- view11(planRoom29,arguments,'<small>'+safe(h.name)+'</small><h2>'+plan.title+'</h2><canvas id="layout29" aria-label="Suggested room layout"></canvas><p>Use this room’s own furnishings and '+(i<5?'finishes':'outdoor toys')+' for free. Your current layout will be saved in Designs. Other pieces stay in My items.</p><button class="go" id="applyRoom29">Use this look</button><details class=more12><summary>What’s included</summary><p>'+list.map(safe).join(' · ')+'</p></details>')
+ view11(planRoom29,arguments,'<small>'+safe(h.name)+'</small><h2>'+plan.title+'</h2><canvas id="layout29" aria-label="Suggested room layout"></canvas><p>Use this look for free. Your old layout goes into Designs. Other pieces stay in My items.</p><button class="go" id="applyRoom29">Use this look</button><details class=more12><summary>What’s included</summary><p>'+list.map(safe).join(' · ')+'</p></details>')
  renderPlan29($('layout29'),i,plan)
  const ok=$('applyRoom29')
  ok.onclick=()=>{
@@ -22795,14 +22860,14 @@ const breed54=(()=>{
    info.append(line)
   }
   const help=document.createElement('small')
-  help.textContent='A chick needs two lowercase copies to show a recessive color. Other patterns can hide it.'
+  help.textContent='Two lowercase copies show a recessive color unless a pattern hides it.'
   info.append(help)
   card.append(info)
   if(!hit&&b.step54&&canPlan(goal)){
    const has=carries(b.genes,goal)
    if(has)add('em',(pattern(goal)?'A patterned chick! ':'Carries '+traits(goal)+'! ')+next(b.i,goal))
    else if(pattern(goal))add('em','Once grown, try an unrelated patterned mate for '+label14(b.i,goal)+'.')
-   else add('em','For the next generation, look for a mate with '+traits((goal!==2&&!b.genes[0].includes('a')?1:0)+(goal!==1&&!b.genes[1].includes('b')?2:0))+'.')
+   else add('em','Next, look for a mate with '+traits((goal!==2&&!b.genes[0].includes('a')?1:0)+(goal!==1&&!b.genes[1].includes('b')?2:0))+'.')
   }
   genes65.hatch(card,b)
   return card
@@ -24163,9 +24228,9 @@ const genes65=(()=>{
    const p=o.genesChance54(g=>g[k].includes(letter))
    box.append(el('small',label14(a.i,k+1)+' · '+pct14(p)+' carry “'+letter+'”'))
   }
-  box.append(el('small','These chances include chicks with one or two copies. One copy can pass to a future chick. Two are needed to show the trait, and a pattern can cover it.'))
+  box.append(el('small','One copy can pass down. Two can show the trait unless a pattern hides it.'))
   const both=[a,b].filter(q=>variant(q.genes)>=4)
-  if(both.length)box.append(el('small',both.map(q=>q.name+' wears '+color12(q)).join('. ')+'. A chick can inherit a parent’s pattern or hatch with another color.'))
+  if(both.length)box.append(el('small',both.map(q=>q.name+' wears '+color12(q)).join('. ')+'. Chicks can inherit a pattern or hatch a different color.'))
   return box
  }
  // A rare line is a continuous run of one exact visible color in a species.
@@ -25301,11 +25366,11 @@ const morning81=(()=>{
 #pop .settings85 button[aria-pressed=true]{background:#d7edcc;border-color:#376a4c}
 #pop .divider85{margin:14px 0 6px;text-align:left;font:bold 19px/1.2 Georgia;color:#57301d}
 #pop #birds12>div{border:1px solid #ba8856;border-radius:14px;padding:6px 8px;margin:9px 0;background:#fff9e6;gap:6px}
-#pop #birds12 .profile12 canvas,#pop #arrivals28 button canvas,#pop #pantry26 #menu button canvas,#pop #pages13>button canvas{
+#pop #birds12 .profile12 canvas,#pop #pantry26 #menu button canvas,#pop #pages13>button canvas{
  background:linear-gradient(#a7dfdb,#fff1bb);border-radius:11px;image-rendering:pixelated;object-fit:contain
 }
 #pop #pantry26 #menu button canvas{width:86%;height:clamp(48px,8dvh,65px);padding:3px;margin:0 auto 5px}
-#pop #pantry26 #menu button:nth-child(2n) canvas,#pop #arrivals28 button:nth-child(2n) canvas,#pop #pages13>button:nth-child(2n) canvas{background:linear-gradient(#ffc4a3,#fff3cf)}
+#pop #pantry26 #menu button:nth-child(2n) canvas,#pop #pages13>button:nth-child(2n) canvas{background:linear-gradient(#ffc4a3,#fff3cf)}
 #pop #pantry26 #menu button[aria-pressed=true]{background:#dff1d8}
 #pop #pantry26 #menu button{border-radius:13px;overflow-wrap:anywhere}
 #pop #map>button:has(canvas),#pop #atlas24>button:has(canvas),#pop #pages13>button,#pop #arrivals28>button,#pop #incubators>button,#pop #case24>button{
@@ -25488,7 +25553,7 @@ const menus85=(()=>{
   const current=++stamp
   queueMicrotask(()=>{if(current===stamp&&pop.open&&stack11.at(-1)?.fn===fn)finish(fn,params)})
  }
- return {render}
+ return {render,sprite}
 })()
 
 
@@ -25666,6 +25731,274 @@ const market86=(()=>{
   clock()
  }
  return {shelf,selection,description}
+})()
+
+
+</script><style>
+/* tips87.css */
+/* Tips have a separate native dialog. The original menu stays in place. */
+dialog.tips87{
+ --ink87:#472d23;--green87:#285944;
+ width:min(382px,94vw);max-width:calc(100vw - 22px - 2 * var(--safe-x59));
+ max-height:calc(100dvh - 34px - var(--safe-top59) - var(--safe-bottom59));
+ top:var(--safe-top59);bottom:var(--safe-bottom59);margin:auto;
+ padding:10px 12px 14px;background:#fff2ce;color:var(--ink87);
+ border:4px solid #5a3524;border-radius:21px;
+ box-shadow:0 6px 0 #402618,0 14px 40px #19160b4d,inset 0 3px #fffbe7;
+ text-align:center;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;
+ font:600 16px/1.35 system-ui,sans-serif
+}
+.tips87::backdrop{background:#102c23ba}
+.tips87 canvas{display:block;image-rendering:pixelated}
+.tips87 .view87{width:100%;height:auto;border:2px solid #6c422b;border-radius:12px}
+.tips87 .label87{width:fit-content;max-width:96%;position:relative;margin:-14px auto 0;
+ color:#fffbe2;background:#285944;border:2px solid #fff2ce;border-radius:18px;
+ padding:4px 15px;font:800 .79em/1.25 system-ui;letter-spacing:.1em;text-transform:uppercase}
+.tips87 h2{font:700 1.62em/1.12 Georgia,serif;color:#4a3022;letter-spacing:-.018em;
+ margin:8px 0 12px;text-wrap:balance;overflow-wrap:anywhere}
+.tips87 .step87{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:11px;
+ margin-top:7px;background:#fffae9;border:1px solid #d5ae76;border-radius:13px;
+ padding:10px 10px 10px 7px;text-align:left;overflow-wrap:anywhere}
+.tips87 .step87 canvas{box-sizing:border-box;object-fit:contain;width:52px;height:52px;
+ padding:4px;border-radius:12px;background:linear-gradient(#b0e5d7,#e5f4c9)}
+.tips87 .step87+.step87 canvas{background:linear-gradient(#ffc4a2,#ffe8a9)}
+.tips87 .auto87{display:flex;justify-content:center;align-items:center;gap:9px;
+ min-height:47px;color:#62452c;margin:2px auto;cursor:pointer;font-size:.88em}
+.tips87 .auto87 input{margin:0;width:21px;height:21px;accent-color:var(--green87)}
+dialog.tips87 button.go{margin:0;width:100%;min-height:48px;background:var(--green87);
+ color:#fffce5;font:800 1.13em/1.3 system-ui;border:2px solid #463322;
+ border-radius:13px;box-shadow:0 3px #74452f}
+dialog.tips87 :focus-visible{outline:3px solid #245895;outline-offset:2px}
+.large .tips87{font-size:18px}
+.contrast .tips87 .step87{border:2px solid #4c361f;color:#211407}
+#pop .close27.top87{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+#pop .close27.top87 h2{padding:0;font-size:clamp(19px,5.3vw,25px);overflow-wrap:anywhere;text-wrap:balance}
+#pop .exit11.tools87{display:flex;justify-content:space-between;align-items:center;margin:0 auto 9px}
+#pop button.hint87{box-sizing:border-box;padding:4px 10px;width:auto;min-width:49px;min-height:44px;
+ background:#daefdb;border:1px solid #507959;color:#224d36;font:750 15px/1.2 system-ui;
+ border-radius:13px;box-shadow:0 2px #698758}
+#pop .crumb11 button.hint87{margin:0 auto 0 0}
+#pop .crumb11:has(.hint87){gap:8px}
+#pop button#optTips87{width:100%;margin:4px 0 6px;font:700 16px/1.2 system-ui;min-height:44px}
+#pop button#optTips87[aria-pressed=true]{color:#234e36;background:#d9edc7}
+@media(max-height:545px){
+ .tips87 .view87{height:72px;object-fit:cover;object-position:center}
+ .tips87 h2{margin:4px auto;font-size:1.3em}
+ .tips87 .step87{padding:5px;grid-template-columns:40px 1fr;font-size:.92em}
+ .tips87 .step87 canvas{width:40px;height:40px}
+}
+@media(max-width:355px){
+ dialog.tips87{padding-inline:8px;font-size:15px}
+ .tips87 .step87{grid-template-columns:42px minmax(0,1fr);gap:7px}
+ .tips87 .step87 canvas{width:42px;height:42px}
+ #pop .close27.top87 h2{font-size:18px}
+}
+
+</style><script>
+// Tips sit above the current view, outside its purchase and navigation stack.
+// Each chapter has one scene and two actions. Use actual game sprites for both.
+const tips87=(()=>{
+ const topics={
+  property:['Rooms','Make room for your flock','house',
+   'map','Your first two rooms are free. Use Assign birds to move your flock.',
+   'feather','Tap Unlock on a room, pick hearts or feathers, then confirm.'],
+  residents:['Assign birds','Move a bird','Adopt',
+   'house','Choose a room beside a bird’s name to move them there.',
+   'map','Need more space? Tap Visit or unlock rooms.'],
+  hatchery:['Hatchery','Hatch your first chick','Hatchery',
+   'Adopt','Pair two unrelated adults of the same species, one male and one female.',
+   'nest','One adult? Tap Find a mate. The first visit each day is free.'],
+  lab14:['Genetics lab','Plan a color','charm',
+   'Collection','Reach level 2 or hatch an egg. Then choose a species and color.',
+   'Hatchery','Compare pairs for free to see which might hatch that color.'],
+  findMate28:['Find a mate','Invite a visitor','Adopt',
+   'Collection','Pick your adult bird, then choose a visitor to see possible chick colors.',
+   'nest','A visitor stays for one nest. You keep the chick.'],
+  guidebook:['Adoption center','Meet your next bird','Adopt',
+   'Collection','In Ready now, tap a blue male or pink female to check their genes.',
+   'Hatchery','Choose a chick in All species. If it’s your second bird, it’s free.'],
+  training14:['Training','Teach a trick','coach',
+   'ball','Pick a trick and follow the cue. Fast learners get double progress.',
+   'coach','One lesson earns a trick card. Reach 9/9 for a ribbon.'],
+  shop:['Decorate','Settle in','furniture',
+   'house','Tap a piece you own, drag it into place and tap Done.',
+   'shop','Use Move furniture to rearrange. New toys and furniture are in Store.'],
+  Market:['Little Wing Market','Find something special','shop',
+   'feather','Tap a piece to preview it. Choose hearts or feathers when you buy.',
+   'refresh','Six toys and 20 furnishings arrive every six hours. Place yours in Decorate.'],
+  upgrades14:['Upgrades','Make space for chicks','house',
+   'Hatchery','Open Hatchery here for charms and boosts. An incubator fits one more egg.',
+   'map','Add a space lets one more bird stay. For a new room, tap Rooms in Home.'],
+  wallet27:['Wallet','Earn hearts and feathers','feather',
+   'lunch','Try different care activities for hearts. Every fifth rewarded activity earns a feather.',
+   'Goals','Open Goals in Play and collect your rewards. Check here for your gift history.'],
+  Care:['Care','What does your bird need?','lunch',
+   'care','Pick a low bar to fill. Feed has free snacks, and favorites build trust faster.',
+   'feather','Switch activities to earn more hearts. Five rewarded activities earn a feather.'],
+  Play:['Play','Try something new','ball',
+   'coach','Teach a trick in Training, then show it off in Exhibitions.',
+   'Goals','Check Goals for quick ways to earn hearts and feathers.'],
+  Home:['Home','Grow your home','house',
+   'map','Tap Rooms to visit, unlock a room or move birds.',
+   'furniture','Decorate lets you place your furniture and toys.'],
+  Flock:['Flock','Raise a family','Adopt',
+   'Adopt','Adopt a bird or open My birds to see a Storybook.',
+   'Hatchery','Breed adults in Hatchery. New colors fill your Collection.'],
+  flock:['My birds','Visit your flock','Collection',
+   'Adopt','Tap a bird to visit. Open Storybook for details and memories.',
+   'album','Family tree shows relatives and the dance they pass down.'],
+  album13:['Collection','Fill your collection','Collection',
+   'Adopt','Tap a species to see its colors. Each new discovery stays in your book.',
+   'Goals','Complete species pages and check Collection rewards to claim prizes.'],
+  tasks14:['Goals','Turn goals into gifts','Goals',
+   'ball','Choose a goal to try its activity. Check This week for longer challenges.',
+   'feather','Come back and tap Collect to get your hearts and feathers.'],
+  trips14:['Expeditions','Bring back a treasure','Expeditions',
+   'map','Pick a destination to see what your bird could find.',
+   'forage','Tap the scene to fly. At each stop, save time or search for a second find.'],
+  openVillage37:['Village','Bring the village to life','house',
+   'map','Tap a building to visit it, even before repairs.',
+   'Goals','Earn keeper XP to open projects. Restore one building every 24 hours.'],
+  hub13:['Forever homes','Find a loving home','album',
+   'Adopt','Tap a matching letter to meet an adopter. Keep at least one bird at home.',
+   'refresh','Changed your mind? You have 24 hours to undo a visit here.'],
+  reserve13:['Wildlife Reserve','Give a bird a break','Reserve',
+   'Adopt','Move a bird here for a break from daily care.',
+   'house','Bring them home for free when you have an open space.'],
+  sanctuary:['Sanctuary','A home for seniors','Sanctuary',
+   'flower:1','Retired birds can try a lily ride, mist bath or swing.',
+   'coach','Senior birds can mentor younger members of the flock.'],
+  open39:['Friends','Send a postcard','Portraits',
+   'house','Send a visit to share a peek at your room.',
+   'Photo album','Tap Open a link to see a postcard from a friend.'],
+  show14:['Exhibitions','Enter the Lantern Cup','coach',
+   'Goals','Play the festival now, or master a trick at 9/9 to enter the Bronze Cup.',
+   'ball','Tap the requested trick when the star crosses green. You can wait for another pass.'],
+  garden:['Garden','Welcome a visitor','flower:0',
+   'flower:1','Plant a flower and come back to water it.',
+   'Adopt','Check the garden when it blooms to meet your visitor.'],
+  lineage:['Family tree','Meet the generations','album',
+   'Adopt','Follow the portraits to see parents and chicks.',
+   'coach','Each family has a dance. More generations bring new keepsakes.']
+ }
+ const manual=new Set(['Home','Play','Flock','flock','lineage','findMate28','residents','upgrades14'])
+ function topic(fn,params=[]){
+  const key=fn.name==='section16'?params[0]:fn.name
+  if(key==='trips14'&&!$('atlas24')||key==='shop'&&params[0]===11)return null
+  return Object.prototype.hasOwnProperty.call(topics,key)?key:null
+ }
+ const make=(tag,cls,text)=>{
+  const el=document.createElement(tag)
+  if(cls)el.className=cls
+  if(text)el.textContent=text
+  return el
+ }
+ function art(key){
+  if(key!=='furniture')return menus85.sprite(key)
+  const c=make('canvas')
+  c.setAttribute('aria-hidden','true')
+  object(c,296)
+  return c
+ }
+ function illustration(kind){
+  const c=make('canvas','view87'),r=pixel(c,184,60),g=c.getContext('2d')
+  c.setAttribute('aria-hidden','true')
+  g.imageSmoothingEnabled=false
+  const evening=['Hatchery','charm','album','Portraits','coach'].includes(kind)
+  const sky=evening?['#b3a4e7','#d8c2e4','#f7c9c3','#ffd6a2','#ffecbc']:['#8bd5e4','#a3dfdf','#b9e5cf','#dbedbe','#fff2bc']
+  r(0,0,184,60,sky[0])
+  for(let j=1;j<5;j++)r(0,j*6+5,184,28,sky[j])
+  for(let y=-12;y<=12;y++){
+   const w=Math.round(Math.sqrt(144-y*y));r(91-w,21+y,1+2*w,1,'#fffadc')
+  }
+  for(const [x,y] of [[5,14],[30,7],[132,12],[161,6]]){
+   r(x,y,20,2,'#fffbdf');r(x+4,y-2,9,2,'#fffbdf');r(x+6,y-4,5,3,'#fffbdf')
+  }
+  for(let x=0;x<184;x+=3){
+   const y=32+Math.round(4*Math.cos(x/12))
+   r(x,y,3,28,evening?'#baa9cb':'#96c290')
+   r(x,40+Math.round(4*Math.sin(x/11)),3,20,evening?'#816e99':'#537f63')
+  }
+  for(const x of [4,15,28,153,165,177]){
+   const y=26+x%8
+   r(x,y,2,21,'#754730')
+   for(let k=0;k<6;k++)r(x-k,y+k*2-5,2+2*k,3,evening?'#65597d':'#386953')
+  }
+  r(0,47,184,13,'#56362d');r(0,48,184,8,'#b16a3f');r(0,48,184,3,'#f8c983');r(0,57,184,3,'#83523d')
+  for(let x=1;x<184;x+=11)r(x,53,5,1,'#8d5035')
+  for(const x of [3,14,24,157,168,178]){
+   const y=40+x%4
+   r(x,y,2,48-y,'#74963a');r(x-2,y-1,6,2,'#fffce1');r(x,y-3,2,6,'#fffce1');r(x,y-1,2,2,'#ffaf4c')
+  }
+  const bird=make('canvas')
+  animateCompanion(bird,birdNow()||s.flock[0],{})
+  g.drawImage(bird,33,4,53,45)
+  const item=art(kind),scale=Math.min(54/item.width,39/item.height),w=Math.round(item.width*scale),h=Math.round(item.height*scale)
+  g.drawImage(item,122-Math.round(w/2),49-h,w,h)
+  for(const [y,width] of [7,9,9,7,5,3,1].entries())r(91-(width>>1),19+y,width,1,'#9e4037')
+  r(90,19,3,1,'#fffadc');r(88,20,7,3,'#f17960');r(89,23,5,1,'#f17960');r(90,24,3,1,'#f17960');r(89,20,1,1,'white')
+  return c
+ }
+ let active=null
+ function hide(remember=false){
+  if(!active)return
+  const {dialog,key,toggle}=active
+  active=null
+  if(dialog.open)dialog.close()
+  dialog.remove()
+  if(remember){
+   ;(s.seenTips87??={})[key]=true
+   s.options.hideTips87=!toggle.checked
+   save()
+  }
+ }
+ function show(key){
+  if(active||!pop.open)return
+  const [label,title,kind,first,one,second,two]=topics[key]
+  const dialog=make('dialog','tips87')
+  dialog.setAttribute('aria-labelledby','title87')
+  const heading=make('h2','',title)
+  heading.id='title87'
+  dialog.append(illustration(kind),make('div','label87',label),heading)
+  for(const [icon,copy] of [[first,one],[second,two]]){
+   const line=make('div','step87')
+   line.append(art(icon),make('span','',copy))
+   dialog.append(line)
+  }
+  const done=make('button','go','Got it')
+  done.type='button';done.autofocus=true
+  const option=make('label','auto87'),toggle=make('input')
+  toggle.type='checkbox';toggle.checked=!s.options.hideTips87
+  option.append(toggle,make('span','','Show tips in new menus'))
+  dialog.append(option,done)
+  done.onclick=()=>hide(true)
+  dialog.addEventListener('cancel',e=>{e.preventDefault();hide(true)})
+  document.body.append(dialog)
+  active={dialog,key,toggle}
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+ function render(fn,params){
+  const entry=stack11.at(-1),back=returning11
+  queueMicrotask(()=>{
+   if(!pop.open||stack11.at(-1)!==entry||!s.name)return
+   const key=topic(fn,params)
+   if(!key)return
+   const tips=make('button','hint87','Tips')
+   tips.type='button';tips.setAttribute('aria-label',topics[key][0]+' tips')
+   tips.onclick=()=>{if(tips.isConnected)show(key)}
+   const crumb=pop.querySelector('.crumb11'),top=pop.querySelector('.close27')
+   if(crumb)crumb.lastElementChild.before(tips)
+   else if(top){top.classList.add('top87');top.prepend(tips)}
+   else{
+    const exit=pop.querySelector('.exit11')
+    if(!exit)return
+    exit.classList.add('tools87');exit.prepend(tips);pop.prepend(exit)
+   }
+   if(!back&&!manual.has(key)&&!s.options.hideTips87&&!s.seenTips87?.[key])show(key)
+  })
+ }
+ return {topic,render,hide}
 })()
 
 
