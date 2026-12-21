@@ -22820,6 +22820,8 @@ const balance58=(()=>{
  function ready(k){
   return amount('care')<8||!(s.balance58?.until?.[code(k)]>Date.now())
  }
+ const care80=['Feed','Water','Bond','Play','Nap']
+ const missing80=mask=>care80.filter((_,i)=>!(mask&(1<<i)))
  let receiptText=''
  function earnCare(k,amountGiven,result){
   const now=Date.now(),book=s.balance58??={until:{},replays:0}
@@ -22851,8 +22853,15 @@ const balance58=(()=>{
    bonus+=stars+(stars&&!result.easy?1:0)
    if(stars)W.xp+=stars
   }
+  let note=''
+  if(Number.isInteger(k)&&k>=0&&k<5&&book.care80!==31){
+   book.care80=(book.care80&31)|(1<<k)
+   const left=missing80(book.care80)
+   if(!left.length){bonus+=12;note=' · All five! 12 bonus hearts'}
+   else note=' · Care '+(5-left.length)+'/5 · Try '+left[0]
+  }
   s.hearts+=3+bonus
-  receiptText='+'+(3+bonus)+' ♥'+(game&&!(result.best>0)?' · First win!':bonus?' · New stars!':'')
+  receiptText='+'+(3+bonus)+' ♥'+(game&&!(result.best>0)?' · First win!':game&&bonus?' · New stars!':'')+note
   // Called just before adding this interaction to the lifetime care count.
   return {paid:true,feathers:Number(game||deluxe||(paid()+1)%5===0)}
  }
@@ -22863,6 +22872,9 @@ const balance58=(()=>{
   const heading=document.createElement('summary')
   heading.textContent='Keeper perks · Level '+l
   box.append(heading)
+  const goal=document.createElement('small'),left=missing80(s.balance58?.care80)
+  goal.textContent=left.length?'Earn 12 extra hearts once. Collect hearts from each activity. Still to try: '+left.join(', '):'✓ All five care activities · 12 bonus hearts earned'
+  box.append(goal)
   for(const [n,label] of perks){
    const row=document.createElement('small')
    row.textContent=(l>=n?'✓ ':n===next?.[0]?'Next · ':'')+'Level '+n+' · '+label
@@ -24161,7 +24173,7 @@ const transfer69=(()=>{
   if(data.edition!==edition)problem('This file belongs to the other edition. Restore a demo file in the demo and a main game file in the main game.')
   return {game:validate(data.game),at:data.at}
  }
- async function replace(snapshot,active){
+ async function replace(snapshot,active,reconnectHash=null){
   permitted()
   if(!active()||!save60.fresh())return false
   const raw=JSON.stringify(validate(snapshot.game))
@@ -24171,6 +24183,9 @@ const transfer69=(()=>{
   if(!active()||!save60.fresh())return false
   if(session77)stop77()
   save60.replace(raw)
+  // Restore only remembers a fingerprint. Reopening requires the matching
+  // file, the password and explicit write permission in the new tab.
+  if(reconnectHash)try{localStorage.setItem(marker78,reconnectHash)}catch{forget78()}
   return true
  }
  // The player can choose one new file in a synced folder. Never request folder
@@ -24406,7 +24421,7 @@ const transfer69=(()=>{
      root.replaceChildren(element('p','Your backup is ready. On iPhone, choose Save to Files and pick iCloud Drive. You can also download it and move it to a private cloud folder.'),element('small',name),download)
      let shareDoc=doc
      if(!navigator.canShare?.({files:[doc]}))shareDoc=new File([data],name+'.txt',{type:'text/plain'})
-     if(navigator.canShare?.({files:[shareDoc]}))root.append(button14('Save to Files or cloud…',async()=>{
+     if(navigator.canShare?.({files:[shareDoc]}))download.before(button14('Save to Files or cloud…',async()=>{
       try{await navigator.share({files:[shareDoc]});say('Check your chosen folder for the backup.')}catch{say('Sharing canceled. You can still download the file.')}
      }))
      pass.value='';again.value=''
@@ -24438,11 +24453,20 @@ const transfer69=(()=>{
       const summary=g=>g.flock.length+' birds · '+g.houses.filter(Boolean).length+' rooms · '+g.hearts+' ♥ · '+g.f+' 🪶'
       review.append(element('b','On this device'),element('small',summary(s)),element('b','In this backup'),element('small',summary(game)))
      }
+     let reconnect=null,hash80=null
+     if(selected&&typeof window.showOpenFilePicker==='function'&&typeof window.showSaveFilePicker==='function'){
+      hash80=await fingerprint78(text)
+      if(!current())return
+      const row=element('label','')
+      reconnect=element('input','');reconnect.type='checkbox'
+      row.append(reconnect,document.createTextNode('Let me reconnect this file after restoring'))
+      review.append(row,element('small','Stop backups on your other device first. After restoring, open Save your flock, enter your password and choose Resume backup. Only this exact file can reconnect.'))
+     }
      const ok=button14('Restore this flock',async()=>{
       if(ok.disabled||!current())return
       if(!save60.fresh()||localStorage.getItem(key14)!==before)return say('Your game changed. Reopen Restore file to compare again.')
       ok.disabled=true;say('Restoring…')
-      try{if(await replace(snapshot,current))location.reload();else if(current()){say('Couldn’t check storage. Try again.');ok.disabled=false}}
+      try{if(await replace(snapshot,current,reconnect?.checked?hash80:null))location.reload();else if(current()){say('Couldn’t check storage. Try again.');ok.disabled=false}}
       catch{say('Restore failed. Check storage space. No changes saved.');ok.disabled=false}
      },true)
      root.replaceChildren(review,element('p',s.name?'This replaces this device’s flock. We’ll keep a local safety copy of your current game.':'This brings your saved flock to this device.'),ok,button14('Cancel',()=>s.name?goBack11():save60.damaged?save60.recovery():welcome21()))
