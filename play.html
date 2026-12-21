@@ -3204,6 +3204,7 @@ function portrait(c,i,age=2,v=0,pose={}){
   rect(k-5,40,1,2,edge);rect(k-2,40,1,2,edge)
   continue
  }
+ if(n===1&&pose.wave>1&&pose.sweep!=null)continue
  if(n===1&&pose.wave>1){let high=44-pose.wave;line(32,38,39,high,edge,3);line(33,39,40,high+1,'#e39761',1);for(let z of [-1,0,1]){line(40,high,44,high+z*3,edge,2);line(40,high,44,high+z*3,'#ffbf88')}continue}
  let lift=hop===(n===0?1:2)?2:0
  line(k,37,k-1,44-lift,edge,3);line(k+1,38,k,44-lift,'#cc8969')
@@ -3380,6 +3381,20 @@ function portrait(c,i,age=2,v=0,pose={}){
  if(age===1)line(17,fy+6,22,fy+5,ivory)
  if(age===2&&pose.mature){line(16,fy+6,20,fy+5,tip);line(18,fy+8,23,fy+6,ivory);line(23,fy+7,26,fy+5,tip)}
  if(age===3)line(18,fy+1,24,fy-1,'#ece3d9',2)
+ // The waving toes pass in front of the breast, never behind the wing.
+ if(!air&&pose.wave>1&&pose.sweep!=null){
+  const lift=pose.wave/13,swing=pose.sweep
+  const px=32+Math.round(10*lift)+swing,py=45-pose.wave+Math.round(Math.abs(swing)/3)
+  const ankle=33+Math.round(4*lift),ay=42-Math.round(2*lift)
+  for(const [color,w,o] of [[edge,4,-1],['#e3a081',2,0]]){
+   line(32+o,38+o,ankle+o,ay+o,color,w)
+   line(ankle+o,ay+o,px+o,py+o,color,w)
+  }
+  for(const [color,w,o] of [[edge,3,-1],['#ffc395',1,0]]){
+   for(let z=-1;z<=1;z++)line(px+o,py+o,px+o+z*3+Math.round(swing/2),py+o-5+Math.abs(z),color,w)
+   line(px+o,py+o,px+o+4,py+o+1,color,w)
+  }
+ }
  if(pose.wear)wear14(g,pose.wear,x,y,crest,radius);g.setTransform(56/24,0,0,48/22,0,0)
 }
 function animateCompanion(c,b,motion){
@@ -9253,7 +9268,7 @@ function perform14(c,i){
  if(p>=1||busy||arranging||pop.open){c.style.translate='';c.style.rotate='';if(!busy)paintBird();return}
  c.style.translate='0 '+(-([0,3,5,10].includes(i)?24*h:0))+'%'
  if(i===2)c.style.rotate='y '+(p*360)+'deg'
- animateCompanion(c,b,{wave:i===1?Math.round(h*(8+4*v)):0,step:i===0||i===5?p<.5?1:2:0,flap:[3,10].includes(i)?Math.sin(p*19):null,chirping:[6,7].includes(i)&&v>.3,nod:i===6?-Math.round(3*v):0,dip:[4,8,9].includes(i)?h*.76:0,tilt:i===5?Math.round(4*Math.sin(6*p)):0})
+ animateCompanion(c,b,i===1?wave82(p):{step:i===0||i===5?p<.5?1:2:0,flap:[3,10].includes(i)?Math.sin(p*19):null,chirping:[6,7].includes(i)&&v>.3,nod:i===6?-Math.round(3*v):0,dip:[4,8,9].includes(i)?h*.76:0,tilt:i===5?Math.round(4*Math.sin(6*p)):0})
  requestAnimationFrame(tick)
  }
  requestAnimationFrame(tick)
@@ -9942,6 +9957,12 @@ function icon73(g,item,x,y,m=1,shadow=false){
  for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])paint(ink,dx,dy)
  paint(shadow?ink:null,0,0)
 }
+// Keep the support foot planted. Lift, sweep twice, then settle.
+function wave82(t){
+ const lift=Math.max(0,Math.min(1,t/.18,(1-t)/.18))
+ const phase=Math.max(0,Math.min(1,(t-.18)/.64))
+ return {wave:Math.round(13*lift),sweep:Math.round(4*Math.sin(4*Math.PI*phase)),nod:0,tilt:0,dip:0}
+}
 function scene15(c,b,i,round,t,total){
  let g=c.getContext('2d'),sprite=c.actor??=document.createElement('canvas'),outline='#493135'
  g.imageSmoothingEnabled=false
@@ -10050,7 +10071,7 @@ function scene15(c,b,i,round,t,total){
  }
  let flip=round%2===1,go=ease15((t-.08)/.8)
  if(i===0){let f=flip?1-go:go;x=48+76*f;y=88-18*f-14*Math.sin(go*Math.PI);hand(124,70);dir=flip?-1:1;pose.step=t<.45?2:1;if(t>.24&&t<.78){pose.airborne=true;pose.flap=Math.sin(t*14)}}
- if(i===1){pose.wave=Math.round(arc*(8+4*pulse));pose.tilt=Math.round(3*arc);pose.blink=t>.4&&t<.48;if(t>.2&&t<.85)spark(x+dir*23,64-10*pulse)}
+ if(i===1){Object.assign(pose,wave82(t));pose.blink=t>.4&&t<.48;if(t>.2&&t<.85)spark(x+dir*23,64-10*pulse)}
  if(i===2){let phase=(flip?-1:1)*u*Math.PI*2;dir=Math.cos(phase)<0?-1:1;stretch=.52+.48*Math.abs(Math.cos(phase));pose.step=Math.floor(8*u)%2+1;pose.tilt=Math.round(4*Math.sin(phase));x+=6*Math.sin(phase)}
  if(i===3){let f=flip?1-go:go;rail(35,67,45);stand63(149,81);dir=flip?-1:1;x=35+114*f;y=67+14*f-17*Math.sin(go*Math.PI);if(go>0&&go<1){pose.airborne=true;pose.flap=Math.sin(t*25)}}
  if(i===4){let ty=[60,76,69,66,74][round];x=60+35*arc;pose.dip=Math.max(0,(ty-56)/23)*arc;let tx=119;r(tx-1,ty,3,89-ty,'#985629');if(hint)icon73(g,hint.answer,tx+3,ty,2);else dot(tx,ty,arc>.94?'#66d272':'#ff5b5c');if(arc>.94)spark(tx+14,ty-10)}
@@ -10206,10 +10227,10 @@ function pose15(b,p){
  {tilt:q(4*h),nod:-q(3*w),flap:p>.65&&p<.91?-.4:null},
  {step:h>0?1:2,nod:q(3*k),chirping:k>0,hop:9*v,tilt:q(3*h)},
  {step:k>0?2:1,tilt:q(3*w),nod:-q(2*v),flick:q(8*v)},
- b.trust>=9?{wave:q(10*w),chirping:v>.35,hop:4*v}:{sleep:p<.3,blink:p<.38,tilt:q(-4*w),nod:q(4*w)},
+ b.trust>=9?{...wave82(p),chirping:v>.35}:{sleep:p<.3,blink:p<.38,tilt:q(-4*w),nod:q(4*w)},
  {flap:Math.sin(p*32),hop:24*w,step:1},
  {tilt:-q(6*w),dip:w*.45,ruffle:q(4*v),blink:v>.6},
- {wave:q(w*(8+5*v)),chirping:v>.8,nod:q(2*v)},
+ {...wave82(p),chirping:v>.8},
  {sleep:w>.32,blink:w>.19,nod:q(w*3),ruffle:q(2*v)}
  ]
  return poses[b.nature]||poses[0]
@@ -16803,7 +16824,7 @@ const legacy34=(()=>{
      g.save();g.translate(x,0);g.scale(side?-1:1,1)
      g.drawImage(stage,0,0,192,104,-70,64,140,76);g.restore()
     }else{
-     animate(sprite,b,{tilt:Math.round(mode===0?4*Math.sin(4*t*Math.PI)*arm:2*arm),wave:mode===2?Math.round(11*arm):0,step:mode===0&&act?Math.floor(4*t)%2+1:0,blink:mode===1&&arm>.8,dip:mode===1?.62*arm:0,chirping:act&&which===3&&skill==='hello'&&hop>.4})
+     animate(sprite,b,{tilt:Math.round(mode===0?4*Math.sin(4*t*Math.PI)*arm:2*arm),...(mode===2&&act&&moves[which]==='Wave'?wave82(t):moves[which]==='Wing lift'&&act?{flap:-arm}:{wave:mode===2?Math.round(11*arm):0}),step:mode===0&&act?Math.floor(4*t)%2+1:0,blink:mode===1&&arm>.8,dip:mode===1?.62*arm:0,chirping:act&&which===3&&skill==='hello'&&hop>.4})
      g.save();g.translate(x,y);g.scale((side?-1:1)*scale,scale);g.drawImage(sprite,-28,-48);g.restore()
     }
    }
@@ -17061,7 +17082,8 @@ const story35=(()=>{
   const pose={mature:m.a===4,blink:phase>.62&&phase<.67,tilt:Math.round(Math.sin(t)*2),nod:Math.round(Math.sin(t*2)),chirping:phase>.17&&phase<.26,flick:Math.round(2*Math.sin(t)),wear:m.w}
   const response=m.k==='hello'&&Number.isInteger(m.reply)?heart55.reply(m.reply,s.options.motion?.32:phase,[0,1,2,4,3][m.a]):null
   if(response)Object.assign(pose,response.pose)
-  if(m.k==='master'||m.k==='trick'||m.k==='teacher')pose.wave=Math.round(Math.max(0,Math.sin(t))*9)
+  if((m.k==='master'||m.k==='trick'||m.k==='teacher')&&/\bWave\b/i.test(m.t))Object.assign(pose,wave82(s.options.motion?.32:phase))
+  else if(m.k==='master'||m.k==='trick'||m.k==='teacher')pose.ruffle=Math.round(3*Math.sin(t/2))
   if(aviaryArt[m.i])portrait(bird,m.i,a,m.v,pose)
   else sprite(bird,m.i,a)
   const H=Math.round(width*48/56)
@@ -18585,6 +18607,7 @@ const life40=(()=>{
  function onboard(){
   for(const b of s.flock){
    if(!b||b.away==='visitor')continue
+   heart55.repair(b)
    if(!b.life40||!b.dream40||phase(b)!==b.life40.phase)init(b)
    if(!b.story35?.length)story35.init(b)
    if(!b.quirk34||!b.gold34&&(b.retired||phase(b)===4))legacy34.init(b)
@@ -18830,7 +18853,7 @@ const bond43=(()=>{
     if(pal)perch(101,85,59)
     const reply=heart55.cue(r,pose=>partner(130,85,pose),signal,t,life40.phase(b))
     pose=reply.pose;x+=reply.lean*size;y-=reply.rise*size
-   }else if(a===5){pose.wave=Math.round(h*(10+2*v));pose.chirping=v>0;pose.tilt=v*2;pose.nod=2*v}
+   }else if(a===5){pose=wave82(t)}
    if(a===6){
     if(pal){perch(126,85,41);partner(145,85-8*Math.abs(v),{chirping:v<0,nod:v*3,wave:9*h})}
     const loop=t*Math.PI*2,arc=u=>[16*Math.sin(u)**3,13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u)]
@@ -18865,7 +18888,7 @@ const bond43=(()=>{
  function menu(start,auto=false){
   if(!here())return residents()
   if(busy)return
-  const b=birdNow(),l=trust(b),valid=a=>Number.isInteger(a)&&(levels[a]<=trust(b)||a===5&&heart55.available(b))
+  const b=birdNow(),l=trust(b),valid=a=>Number.isInteger(a)&&(a===5?heart55.available(b):levels[a]<=trust(b))
   const fav=favorite[b.nature]??0
   const ids=sidekicks(),defaultId=ids.includes(b.partner71)?b.partner71:routines63.favorite(b,ids)??ids.find(j=>s.flock[j].room===s.loc)??ids[0]
   const suggested=valid(start)?start:heart55.available(b)&&!heart55.learned(b)?5:ids.length?0:next[l-1]??(valid(fav)?fav:1)
@@ -18899,7 +18922,7 @@ const bond43=(()=>{
    const level=trust(b)
    rank.textContent=partner()?b.name+'’s trust · '+b.trust:bondNames[level]+' · '+b.trust+' trust'
    pick.replaceChildren()
-   for(const i of order)if(valid(i))pick.add(new Option((i===5?(heart55.learned(b)?'Our hello · '+heart55.names[b.heart55.kind]:'Teach our hello'):actionName(i))+(i===fav?' ★':''),i))
+   for(const i of order)if(valid(i))pick.add(new Option((i===5?(heart55.learned(b)?'Our hello · '+heart55.signals[b.heart55.cue]:'Teach our hello'):actionName(i))+(i===fav?' ★':''),i))
    pick.value=a
    const count=heart55.moments(b)
    detail.textContent=level===6?(partner()?'All activities unlocked. Try a different moment to grow a friendship.':'All activities unlocked. Enjoy a quiet moment together.'):(threshold[level+1]-b.trust)+' more trust to unlock '+actionName(next[level])+'. All care builds trust.'
@@ -18933,13 +18956,13 @@ const bond43=(()=>{
      for(const [i,button] of [run,alternate].entries()){
       button.textContent=heart55.signals[i]
       const reply=document.createElement('small')
-      reply.textContent=heart55.names[invitation.choices[i]]
+      reply.textContent=i===0?'One foot up, side to side':heart55.names[invitation.choices[i]]
       button.append(reply)
      }
      $('do43').append(alternate)
      detail.textContent='Your bird will greet you this way when you come home.'
     }else{
-     line.textContent=heart55.signals[learned.cue]+' for '+b.name+'’s '+heart55.names[learned.kind]+'.'
+     line.textContent=learned.cue===0?b.name+' waves one foot back and forth.':'Tap twice and '+b.name+' replies with '+heart55.names[learned.kind]+'.'
      run.textContent=heart55.signals[learned.cue]
     }
    }
@@ -19009,10 +19032,10 @@ const bond43=(()=>{
     line.textContent+=extra
     partnerPick.disabled=pick.disabled=run.disabled=alternate.disabled=false
     for(const node of talk.children)node.disabled=false
-    run.textContent='Again'
+    run.textContent=signal?heart55.signals[signal.cue]+' again':'Again'
     if(taught){
      invitation=null;alternate.remove();$('do43').classList.remove('pair55')
-     line.textContent=b.name+' learned '+heart55.names[signal.kind]+'! Your hello is in the storybook.'
+     line.textContent=signal.cue===0?b.name+' learned Wave! Your hello is in the storybook.':'Tap twice and '+b.name+' replies with '+heart55.names[signal.kind]+'.'
      run.textContent=heart55.signals[signal.cue]+' again'
     }else if(!heart55.learned(b)&&heart55.available(b))detail.textContent='New! Choose “Teach our hello” above.'
     else if(a===5&&trust(b)>=5&&!talk.firstChild)choose()
@@ -19025,7 +19048,7 @@ const bond43=(()=>{
   refresh(suggested);choose()
   if(auto)play()
  }
- function act(i){if(here()&&(levels[i]<=trust(birdNow())||i===5&&heart55.available(birdNow())))menu(i,true);else menu()}
+ function act(i){if(here()&&(i===5?heart55.available(birdNow()):levels[i]<=trust(birdNow())))menu(i,true);else menu()}
  const arrivals=new WeakMap(),encores=new WeakSet()
  let dismiss=()=>{}
  function stop(){dismiss()}
@@ -19089,7 +19112,7 @@ const bond43=(()=>{
     if(t>.14&&t<.92)heart(r,67+v*3,26-24*t)
    }else if(move==='flap'||move==='bounce'){
     rise=(move==='flap'?10:7)*Math.abs(v)*u;pose.flap=move==='flap'?v:null;pose.step=v>0?1:2
-   }else if(move==='wave'){pose.wave=u*(9+v*4);pose.nod=u*2}
+   }else if(move==='wave'){Object.assign(pose,wave82(t))}
    else if(move==='peek'){pose.tilt=u*4;pose.nod=-u*3;pose.ruffle=Math.round(2*u)}
    else{pose.sleep=move==='wake'&&t<.29;pose.nod=v*2;pose.chirping=v>0;pose.flick=v*2}
    animateCompanion(c,b,pose)
@@ -22418,7 +22441,7 @@ const breed54=(()=>{
 // a move or a molt. Replays use the existing Bond cooldown and never pay extra.
 const heart55=(()=>{
  'use strict'
- const names=['Peekaboo','Popcorn hop','Little bow','Sleepy wink','Tiptoe tap','Wing flutter','Fancy feet','Kiss & chirp']
+ const names=['Peekaboo','Popcorn hop','Little bow','Sleepy wink','Tiptoe tap','Wing flutter','Fancy feet','Kiss & chirp','Wave']
  const signals=['Wave','Tap twice']
  // Two possible replies for each nature. A well-loved routine can shape the
  // second reply, so even birds of the same nature learn different welcomes.
@@ -22426,7 +22449,17 @@ const heart55=(()=>{
  const echoes=[4,2,7,1,3,6,5,0]
  const hobbies=['snack time','water breaks','cuddles','playtime','naps','training','time with friends','word practice']
  const clamp=t=>Math.min(1,Math.max(0,t))
+ // Earlier versions saved the player's Wave alongside an unrelated reply.
+ function repair(b){
+  const h=b?.heart55
+  if(h?.cue!==0||!Number.isInteger(h.kind)||h.kind<0||h.kind>=8)return
+  const prior='Our hello · '+names[h.kind]
+  h.kind=8
+  if(Array.isArray(b.story35))for(const m of b.story35)if(m?.k==='hello'){m.t='Our hello · Wave';m.reply=8}
+  if(Array.isArray(b.mem14))b.mem14=b.mem14.map(x=>typeof x==='string'&&x.endsWith(prior)?x.slice(0,-prior.length)+'Our hello · Wave':x)
+ }
  function learned(b){
+  repair(b)
   const h=b?.heart55
   return h&&Number.isInteger(h.kind)&&names[h.kind]&&(h.cue===0||h.cue===1)?h:null
  }
@@ -22444,14 +22477,14 @@ const heart55=(()=>{
    if(count>best){most=i;best=count}
   }
   const other=echoes[most]??pair[1]
-  const choices=pair[0]===other?[pair[1],other]:[pair[0],other]
+  
   const note=most<0?b.name+' is '+(personalities[b.nature]?.[0]||'curious').toLowerCase()+'.':b.name+' loves '+hobbies[most]+'.'
-  return {choices,note}
+  return {choices:[8,other],note}
  }
  function teach(b,signal){
   if(learned(b)||!available(b)||!signal)return false
-  const {cue,kind}=signal
-  if((cue!==0&&cue!==1)||!Number.isInteger(kind)||!names[kind])return false
+  const {cue}=signal,kind=cue===0?8:signal.kind
+  if((cue!==0&&cue!==1)||!Number.isInteger(kind)||!names[kind]||(cue===1&&kind===8))return false
   b.heart55={cue,kind}
   remember14(b,'Our hello · '+names[kind])
   return true
@@ -22460,6 +22493,7 @@ const heart55=(()=>{
  // Rise and lean are measured in the 56 × 48 bird sprite's own pixels.
  function reply(kind,t,stage){
   t=clamp(t)
+  if(kind===8)return {pose:wave82(t),rise:0,lean:0}
   const pulse=Math.sin(t*Math.PI),beat=Math.sin(t*4*Math.PI),nod=Math.sin(t*Math.PI*2)
   const lively=[.65,1.15,1,.88,.55][stage]??1
   const peak=clamp(pulse*1.38)
@@ -22478,7 +22512,7 @@ const heart55=(()=>{
     pose.nod=pulse*4;pose.sleep=t>.23&&t<.69;pose.blink=t>.18&&t<.73
     pose.ruffle=peak*3;pose.tilt=3*pulse;pose.chirping=t>.73&&t<.85;break
    case 4:
-    pose.dip=.73*Math.abs(nod);pose.flick=-4*beat;pose.tilt=2*pulse
+    pose.step=Math.abs(beat)>.28?(beat>0?1:2):0;pose.flick=-4*beat;pose.tilt=2*pulse
     pose.blink=Math.abs(nod)>.91;lean=3*pulse;break
    case 5:
     if(t>.1&&t<.84)pose.flap=Math.sin(t*8*Math.PI)
@@ -22505,10 +22539,10 @@ const heart55=(()=>{
    if(beat>.86){
     r(93,76,3,2,'#9a5033');r(89,73,3,2,'#9a5033');r(96,69,2,4,'#9a5033')
    }
-  }else guide({wave:Math.round(13*beat),tilt:4*beat,chirping:beat>.58})
+  }else guide(wave82(count))
   return reply(signal.kind,(t-.24)/.74,stage)
  }
- return {names,signals,profile,moments,available,learned,teach,reply,cue}
+ return {repair,names,signals,profile,moments,available,learned,teach,reply,cue}
 })()
 
 
