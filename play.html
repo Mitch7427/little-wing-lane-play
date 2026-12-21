@@ -9574,7 +9574,7 @@ function tasks14(period25='today',message=''){
   $('gift25').append(note)
   if(d.gift){
    const info=document.createElement('p')
-   info.textContent=prize?.date===localISO(Date.now())?prize.bird+' brought you '+prize.text:'Today’s gift is already yours.'
+   info.textContent=prize?.date===localISO(Date.now())?prize.bird+' brought you '+morning81.contents(prize).join(' · ')+'. See Wallet › Morning gifts.':'Today’s gift is already yours. This older save has no receipt for it.'
    $('gift25').append(info)
   }else $('gift25').append(button14('Check on your bird',()=>{
    if(!here())return residents()
@@ -12174,6 +12174,7 @@ const navigation27=(()=>{
    refreshLimit()
   }
   links(root,[['My supplies',history14]])
+  morning81.history(root)
   const left58=5-balance58.paid()%5
   root.append(node('small','notice27',left?left58+' more rewarded '+(left58===1?'activity':'activities')+' to a bonus feather.':'You can still earn hearts. Activity feathers resume after the reset.'))
   sub(root,'How rewards work','Your first 8 care activities earn hearts. After that, switch activities or wait 3 minutes to earn hearts for the same care. You can always care for your bird. Earn a feather every fifth rewarded activity, on an arcade win or with a deluxe snack. The limit is 20 every 3 hours.')
@@ -24645,14 +24646,24 @@ beta74.mount()
 @keyframes bring81{0%{transform:translate(-175px,-10px)}55%{transform:translate(-40px,-15px)}88%{transform:translate(0,2px)}100%{transform:none}}
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) .flight81 i{animation:set81 1.3s steps(12)}
- body:not(.still) #morning81 p{animation:reveal81 1.45s ease-out}
 }
 @keyframes set81{0%,65%{transform:translate(-9px,-22px) rotate(8deg)}80%{transform:translateY(0)}88%{transform:translateY(-5px)}100%{transform:none}}
-@keyframes reveal81{0%,75%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+#morning81 h2,.gifts83 summary{overflow-wrap:anywhere}
+#morning81 p{margin:8px 0 4px;font-size:1rem;color:#31573d}
+#morning81 progress{display:block;margin:10px auto 3px}
+#morning81 .loot83,.gifts83 .loot83{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:4px}
+#morning81 .loot83 li,.gifts83 .loot83 li{display:block;background:#ffebae;color:#492e20;border:1px solid #d49a54;border-radius:10px;padding:6px 8px;font-size:1.04rem;line-height:1.25;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.gifts83{margin:10px 0;padding:10px;border:2px solid #b07b45;border-radius:16px;background:#fff6d9;color:#492e20}
+.gifts83 h3{margin:0 0 4px}
+.gifts83 details{padding:4px;background:none;border:0}
+.gifts83 summary{cursor:pointer;padding:9px 0;font-weight:700;line-height:1.35}
+.gifts83 small{display:block;line-height:1.4}
+@media(max-height:660px){#morning81{padding:12px;max-height:92dvh}#morning81 .flight81{height:84px}#morning81 .flight81 div{height:80px}#morning81 .flight81 canvas{height:72px}}
 
 </style><script>
 // One visit per local calendar date, shared across birds. No missed-day penalty.
 const morning81=(()=>{
+ const beta83=true
  function reward(n,r=Math.random()){
   const tier=Math.min(6,Math.floor((n-1)/30)),mega=n%30===0
   const hearts=mega?100+50*tier:4+2*tier+Math.floor(((n-1)%30)/7)*2
@@ -24685,9 +24696,9 @@ const morning81=(()=>{
      if(got<p.feathers)parts.push((p.feathers-got)+' feathers waiting in Wallet')
     }
     for(const [key,count] of Object.entries(p.bag)){bag14(key,count);parts.push(labels[key]+' ×'+count)}
-    if(p.snacks){s.stock[snack]=(s.stock[snack]||0)+p.snacks;parts.push(snacks[snack]+' ×'+p.snacks)}
+    if(p.snacks){s.stock[snack]=(s.stock[snack]||0)+p.snacks;parts.push('Deluxe '+snacks[snack]+' ×'+p.snacks)}
     if(p.item!==null){storeGift13(p.item);parts.push(goods[p.item][0]+' in My items')}
-    W.morning81={date:day,n,bird:b.name,text:parts.join(' · '),mega:p.mega}
+    W.morning81={date:day,n,bird:b.name,text:parts.join(' · '),mega:p.mega,version:83,previous:receipts(W.morning81).slice(0,13)}
    })
   }catch{
    delete d.gift;s.hearts=before.hearts;s.f=before.f;W.xp=before.xp;W.visits=before.visits
@@ -24699,13 +24710,95 @@ const morning81=(()=>{
   }
   refreshBar();return W.morning81
  }
- function show(g){
+ // Keep the last saved receipt from older builds. Never infer random drops.
+ function receipts(g){
+  if(!g)return []
+  const result=[]
+  for(const entry of [g,...(Array.isArray(g.previous)?g.previous.slice(0,13):[])]){
+   if(!entry||typeof entry.text!=='string'||!entry.text.trim()||!Number.isSafeInteger(entry.n)||entry.n<1||result.some(x=>x.date===entry.date))continue
+   const {bird,n,date,text}=entry
+   result.push({bird:String(bird||'Your bird'),n,date,text})
+  }
+  return result
+ }
+ function contents(g){
+  return g.text.split(' · ').map(t=>snacks.some(name=>t.startsWith(name+' ×'))?'Deluxe '+t:t)
+ }
+ function receipt(g){
+  const list=document.createElement('ul')
+  list.className='loot83'
+  for(const part of contents(g)){
+   const li=document.createElement('li')
+   li.textContent=part;list.append(li)
+  }
+  return list
+ }
+ function where(g){
+  const lines=[]
+  if(g.text.includes('×'))lines.push('Find treats and boosts in Wallet › My supplies.')
+  if(g.text.includes('in My items'))lines.push('Find decorations in Home › Decorate › My items.')
+  return lines.join(' ')
+ }
+ // Beta thank-you is separate from the daily clock, XP and milestone schedule.
+ function resend(){
+  if(!beta83||!s.name||!here()||save60.damaged||!save60.fresh())return
+  if(W.betaGift83)return W.betaGift83.pending?W.betaGift83:undefined
+  if(W.morning81?.version>=83||!(W.visits>0||W.morning81||W.day?.gift))return
+  const b=birdNow(),i=snacks[b.snack]?b.snack:0,old=s.stock[i],hearts=s.hearts
+  try{
+   save60.atomic(()=>{
+    s.hearts+=4;s.stock[i]=(old||0)+1
+    W.betaGift83={bird:b.name,text:'4 hearts · Deluxe '+snacks[i]+' ×1',date:localISO(Date.now()),bonus:true,pending:true}
+   })
+  }catch{
+   s.hearts=hearts
+   if(old===undefined)delete s.stock[i];else s.stock[i]=old
+   delete W.betaGift83;return
+  }
+  refreshBar();return W.betaGift83
+ }
+ function history(root){
+  const gifts=receipts(W.morning81)
+  if(beta83&&W.betaGift83?.text)gifts.splice(Math.min(1,gifts.length),0,W.betaGift83)
+  if(!gifts.length)return
+  const panel=document.createElement('section')
+  panel.className='gifts83'
+  const h=document.createElement('h3')
+  h.textContent='Morning gifts';panel.append(h)
+  for(const [i,g] of gifts.entries()){
+   const el=document.createElement('details'),title=document.createElement('summary')
+   el.open=i===0||g.bonus&&g.date===localISO(Date.now())
+   title.textContent=(g.date===localISO(Date.now())?'Today':g.date)+' · '+g.bird+(g.bonus?' · Beta thank-you':' · Day '+g.n)
+   el.append(title,receipt(g))
+   if(where(g)){
+    const note=document.createElement('small')
+    note.textContent=where(g);el.append(note)
+   }
+   if((i===0||g.bonus)&&here()&&birdNow().name===g.bird){
+    el.append(button14('Replay delivery',()=>show(g,true)))
+   }
+   panel.append(el)
+  }
+  root.append(panel)
+ }
+ function show(g,replay=false){
+  if(document.getElementById('morning81'))return
   const box=document.createElement('dialog')
   box.id='morning81'
-  const next=g.n+30-g.n%30
-  box.innerHTML='<small>DAY '+g.n+' · '+(g.mega?'MEGA PRIZE':'MORNING SURPRISE')+'</small><h2></h2><div class="flight81"><div><canvas></canvas><i aria-hidden="true"></i></div></div><p></p><progress max="30" value="'+(g.n%30||30)+'"></progress><small>Next mega prize on day '+next+'. Miss a day? Your progress stays.</small>'
+  box.innerHTML='<small></small><h2></h2><div class="flight81"><div><canvas></canvas><i aria-hidden="true"></i></div></div><p></p>'
+  box.querySelector('small').textContent=(replay?'REPLAY · ':'')+(g.bonus?'BETA THANK-YOU':'DAY '+g.n+' · '+(g.mega?'MEGA PRIZE':'MORNING SURPRISE'))
   box.querySelector('h2').textContent=g.bird+' brought you a gift!'
-  box.querySelector('p').textContent=g.text
+  const info=box.querySelector('p')
+  info.textContent=replay?'Already collected':g.bonus?'A little extra for testing!':'Added to your flock'
+  const note=document.createElement('small')
+  note.textContent='See this again in Wallet › Morning gifts. '+where(g)
+  info.after(receipt(g),note)
+  if(!g.bonus){
+   const progress=document.createElement('progress'),next=document.createElement('small')
+   progress.max=30;progress.value=g.n%30||30
+   next.textContent='Next mega prize on day '+(g.n+30-g.n%30)+'. Missed days never erase progress.'
+   box.append(progress,next)
+  }
   const canvas=box.querySelector('canvas')
   animateCompanion(canvas,birdNow(),{airborne:true,flap:1})
   const bird=birdNow()
@@ -24720,13 +24813,19 @@ const morning81=(()=>{
    requestAnimationFrame(flap)
   }else animateCompanion(canvas,bird,{})
   if(!canvas.width||canvas.width===300)sprite(canvas,s.i,stage())
-  box.append(button14('Thanks, '+g.bird+'!',()=>box.close(),true))
-  box.onclose=()=>box.remove()
+  box.append(button14(replay?'Close':'Thanks, '+g.bird+'!',()=>box.close(),true))
+  box.onclose=()=>{
+   box.remove()
+   if(g.bonus&&!replay){
+    g.pending=false;save60.persist()
+    setTimeout(check,600)
+   }
+  }
   document.body.append(box);box.showModal()
  }
  function check(){
   if(document.hidden||!s.name||busy||arranging||selected!==null||document.querySelector('dialog[open]')||!here())return
-  const g=claim()
+  const g=resend()||claim()
   if(g)show(g)
  }
  function start(){
@@ -24735,7 +24834,7 @@ const morning81=(()=>{
   document.addEventListener('visibilitychange',()=>setTimeout(check,500))
   pop.addEventListener('close',()=>setTimeout(check,350))
  }
- return {reward,start,claim,show}
+ return {reward,start,claim,show,history,receipts,contents,resend}
 })()
 
 
