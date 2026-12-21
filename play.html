@@ -12924,8 +12924,7 @@ const navigation27=(()=>{
    add('Decorate','Arrange your room',4,()=>catalog())
    add('Keeper journal','Progress & awards',42,journal14)
    add('Village','Restore & explore','village40',()=>village37.open())
-   add('Friends','Visits & photo show','friends40',()=>social39.open())
-   add('How to play','Care, rewards & breeding','map',()=>tour(0))
+   add('How to play','Care, rewards & breeding','map',()=>tour(0)).style.gridColumn='1 / -1'
    links(root,[['Settings',preferences]])
   }else{
    root.classList.add('market84')
@@ -13059,7 +13058,7 @@ function favoriteButton28(g,changed){
   save();paint();changed?.()
  })
  function paint(){
-  btn.textContent=savedGuest28(id)?'♥ Saved in Friends':'♡ Save '+g.name+' to Friends'
+  btn.textContent=savedGuest28(id)?'♥ Saved visitor':'♡ Save '+g.name+' as a visitor'
   btn.setAttribute('aria-pressed',!!savedGuest28(id))
  }
  btn.className='fav28';paint();return btn
@@ -13087,7 +13086,7 @@ function findMate28(j=null,preferred=null,tab='now'){
  view11(findMate28,[j,preferred,tab],'<div class="visit28"><h2>Find a mate</h2>'+
   (b?'<label>Your adult<select id="keeper28">'+opts+'</select></label><label>Chick color<select id="goal28">'+colors+'</select></label>'+colorLook29(b.i,goal):
   '<p>'+(young?safe(young.name)+' · '+life40.pace(young):'Bring an adult into a room first.')+'</p><div id="raise28"></div>')+
-  '<div class="tabs28"><button aria-pressed="'+!friends+'">Visitors</button><button aria-pressed="'+friends+'">Friends · '+(W.friends28?.length||0)+'</button></div>'+
+  '<div class="tabs28"><button aria-pressed="'+!friends+'">Visitors</button><button aria-pressed="'+friends+'">Saved visitors · '+(W.friends28?.length||0)+'</button></div>'+
   '<div id="cards28"></div><p id="tip28"></p><small id="when28"></small></div>')
  const [nowBtn,friendsBtn]=pop.querySelectorAll('.tabs28 button')
  nowBtn.onclick=()=>findMate28(j)
@@ -13124,7 +13123,7 @@ function findMate28(j=null,preferred=null,tab='now'){
   $('cards28').append(box)
  }
  $('tip28').textContent=friends&&!cards.length?'Tap the heart after nesting to save a visitor. Meet more on trips.':!b?'Visitors stay for one nest.':'Tap a visitor to plan one nest.'
- $('when28').textContent=(b?matchFee28(j)+' · ':'')+(friends?'Friends and last visitor · No relatives':'New visitors every 6 hours · Next at '+next)
+ $('when28').textContent=(b?matchFee28(j)+' · ':'')+(friends?'Saved and recent visitors · No relatives':'New visitors every 6 hours · Next at '+next)
 }
 function reviewVisit28(j,id,tab,requested='plain'){
  const current=()=>W.window28?.slot===window28()&&W.window28.lists[j]?.some(c=>c.id28===id)
@@ -26036,9 +26035,6 @@ const tips87=(()=>{
   sanctuary:['Sanctuary','A home for seniors','Sanctuary',
    'flower:1','Retired birds can try a lily ride, mist bath or swing.',
    'coach','Senior birds can mentor younger members of the flock.'],
-  open39:['Friends','Send a postcard','Portraits',
-   'house','Send a visit to share a peek at your room.',
-   'Photo album','Tap Open a link to see a postcard from a friend.'],
   show14:['Exhibitions','Enter the Lantern Cup','coach',
    'Goals','Play the festival now, or master a trick at 9/9 to enter the Bronze Cup.',
    'ball','Tap the requested trick when the star crosses green. You can wait for another pass.'],
