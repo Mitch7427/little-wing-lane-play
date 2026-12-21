@@ -4806,7 +4806,7 @@ function applyOptions(){
  document.body.classList.toggle('still',!!s.options.motion);document.body.classList.toggle('large',!!s.options.large);document.body.classList.toggle('contrast',!!s.options.contrast)
 }
 function preferences(){
- view11(preferences,arguments,'<h2>Settings</h2><section id=sound30 aria-label="Game audio"></section><div class=stack>'+Object.entries({motion:'Reduce motion',contrast:'High contrast',large:'Large text',easy:'Gentle mini-games'}).map(([key,label])=>'<button aria-pressed="'+!!s.options[key]+'" onclick="setting(\''+key+'\')">'+label+' · '+(s.options[key]?'On':'Off')+'</button>').join('')+'</div><p><button onclick="intro()">Title screen</button> <button onclick="tour(0)">Kricket’s tour</button> <button onclick="alerts14()">Reminders</button></p><details class=details27 id=testing71><summary>Store testing</summary><small>Simulated purchases and rewards only. No payment information or real charges.</small><button onclick="toggle14()">'+(test14?'Exit test copy':'Enter test copy')+'</button></details><details class="details27"><summary>Save &amp; transfer</summary><div id=transfer69></div><small>We keep your last two daily snapshots on this device. You can also save a copy here. Restoring backs up your current game first.</small><button onclick="backup()">Make backup</button><div id=backups></div></details><details class=more12><summary>Reset options</summary><button onclick="resetGame()">Start over</button></details>')
+ view11(preferences,arguments,'<h2>Settings</h2><h3 class=divider85>Sound &amp; music</h3><section id=sound30 aria-label="Game audio"></section><h3 class=divider85>Display &amp; play</h3><div class="stack settings85">'+Object.entries({motion:'Reduce motion',contrast:'High contrast',large:'Large text',easy:'Gentle mini-games'}).map(([key,label])=>'<button aria-pressed="'+!!s.options[key]+'" onclick="setting(\''+key+'\')">'+label+' · '+(s.options[key]?'On':'Off')+'</button>').join('')+'</div><h3 class=divider85>Help &amp; reminders</h3><p class=tools85><button onclick="intro()">Title screen</button> <button onclick="tour(0)">Kricket’s tour</button> <button onclick="alerts14()">Reminders</button></p><details class=details27 id=testing71><summary>Store testing</summary><small>Simulated purchases and rewards only. No payment information or real charges.</small><button onclick="toggle14()">'+(test14?'Exit test copy':'Enter test copy')+'</button></details><details class="details27"><summary>Save &amp; transfer</summary><div id=transfer69></div><small>We keep your last two daily snapshots on this device. You can also save a copy here. Restoring backs up your current game first.</small><button onclick="backup()">Make backup</button><div id=backups></div></details><details class=more12><summary>Reset options</summary><button onclick="resetGame()">Start over</button></details>')
  if(boot71.native)$('testing71')?.remove()
  sound30.controls();beta40.controls()
  transfer69.mount($('transfer69'))
@@ -7506,6 +7506,7 @@ function view11(fn,args,html){
  if(idx>=0)stack11.length=idx
  stack11.push({fn,params,key})
  modal(html,true)
+ if(typeof menus85!=='undefined')menus85.render(fn,params)
 }
 function goBack11(){
  if(stack11.length<2){pop.close();return}
@@ -9330,7 +9331,7 @@ function perform14(c,i){
 function training14(){
  if(!here())return residents()
  let b=birdNow()
- page14(training14,arguments,'Train '+b.name,face13(s.active)+'<p>'+personalities[b.nature][0]+' · Loves '+skills14[skill14(b)]+'</p><small>A heart marks a trick your bird learns twice as fast. Finish a lesson for a trick card. Reach 9/9 for a ribbon!</small><p id="theater21"></p>',skills14.map((k,i)=>[k+' · '+((b.tricks[k]||0)>=9?'★':(b.tricks[k]||0)+'/9'+(practice15(b,i)>1?' ♥':'')),()=>lesson14(i)]))
+ page14(training14,arguments,'Train '+b.name,'<div class="intro84">'+face13(s.active)+'<span><b>Favorite trick · '+skills14[skill14(b)]+'</b>Fast learners get double progress. Earn a card after one lesson and a ribbon at 9/9.</span></div><p id="theater21"></p>',skills14.map((k,i)=>[k+' · '+((b.tricks[k]||0)>=9?'★':(b.tricks[k]||0)+'/9'+(practice15(b,i)>1?' ♥':'')),()=>lesson14(i)]))
  let cards=skills14.filter(k=>b.tricks[k]>0)
 
  if(cards.length)$('theater21').append(button14('★ Put on a show · '+cards.length+' cards',()=>showCards21(),true))
@@ -12395,7 +12396,7 @@ const navigation27=(()=>{
    add('Keeper journal','Progress & awards',42,journal14)
    add('Village','Restore & explore','village40',()=>village37.open())
    add('Friends','Visits & photo show','friends40',()=>social39.open())
-   links(root,[['Settings',preferences]])
+   links(root,[['Sanctuary map',property],['Settings',preferences]])
   }else{
    root.classList.add('market84')
    const grid=$('tiles16')
@@ -24998,6 +24999,255 @@ const morning81=(()=>{
   pop.addEventListener('close',()=>setTimeout(check,350))
  }
  return {reward,start,claim,show,history,receipts,contents,resend}
+})()
+
+
+</script><style>
+/* menus85.css */
+/* Shared illustrated shelves. The original controls own all input and state. */
+#pop #tiles16.cards85,#pop #buttons14.lessons85,#pop #arc11{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 9px;margin:12px auto 14px
+}
+#pop #tiles16.cards85>button,#pop #buttons14.lessons85>button,#pop #arc11>button{
+ display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:3px;min-width:0;min-height:0;
+ margin:0;padding:0 0 8px;overflow:hidden;border:2px solid #754b30;border-radius:15px;box-shadow:0 3px #ad7444;
+ background:#fff9e8;color:#492b21;overflow-wrap:anywhere;text-align:center
+}
+#pop #tiles16.cards85>button:active,#pop #buttons14.lessons85>button:active,#pop #arc11>button:active{box-shadow:0 1px #89522e;transform:translateY(2px)}
+#pop #tiles16.cards85>button canvas.scene85,#pop #arc11 button canvas.scene85,#pop #buttons14.lessons85>button canvas{
+ display:block;width:100%;max-width:none;height:auto;aspect-ratio:112/48;object-fit:cover;image-rendering:pixelated;border-radius:0;margin:0 0 4px;padding:0;border:0;border-bottom:1px solid #945e36
+}
+#pop #tiles16.cards85>button b,#pop #arc11>button b,#pop #buttons14.lessons85 b{
+ display:block;padding:0 4px;font:bold clamp(16px,4.4vw,19px)/1.12 Georgia;color:#492b21
+}
+#pop #tiles16.cards85>button small,#pop #arc11>button small,#pop #buttons14.lessons85 small{
+ display:block;font:650 clamp(12px,3.5vw,14px)/1.22 system-ui;margin:0 4px;color:#674733
+}
+#pop #tiles16.cards85>button small.full75{color:#245734;background:#d8efc1;padding:1px 8px;border-radius:12px}
+#pop #tiles16.cards85>button:nth-child(odd):last-child,#pop #buttons14.lessons85>button:nth-child(odd):last-child{
+ grid-column:1/-1;display:grid;grid-template-columns:46% 1fr;column-gap:5px;padding:0 5px 0 0;align-content:center;justify-items:center
+}
+#pop #tiles16.cards85>button:nth-child(odd):last-child canvas,#pop #buttons14.lessons85>button:nth-child(odd):last-child canvas{grid-row:1/4;height:100%;min-height:75px;margin:0;border:0}
+#pop #tiles16.cards85>button:nth-child(odd):last-child b{align-self:end;padding-top:6px}
+#pop #tiles16.cards85>button:nth-child(odd):last-child small{align-self:start}
+#pop #buttons14.lessons85>button canvas{aspect-ratio:192/104}
+#pop #buttons14.lessons85 progress{accent-color:#21806e;display:block;width:82%;margin:2px auto 0;height:9px}
+#pop #buttons14.lessons85 .master85{background:#ffefad;border-color:#af6928}
+#pop #buttons14.lessons85>button:last-child progress{margin:0 0 6px}
+#pop #theater21:empty{display:none}
+#pop #theater21{margin:7px 0}
+#pop .badge85{--size85:32px}
+#pop .badge85::before{content:'';display:inline-block;vertical-align:middle;flex:none;width:var(--size85);height:var(--size85);margin-right:7px;background:var(--art85) center/contain no-repeat;image-rendering:pixelated}
+#pop .heading85,#pop #goals25 .heading85,#pop #pantry26 .heading85{
+ --size85:41px;display:flex;align-items:center;justify-content:center;gap:2px;color:#46291c;font:700 clamp(19px,5.7vw,25px)/1.14 Georgia;overflow-wrap:anywhere;
+ background:linear-gradient(105deg,#f7dc9a,#fff1bf 52%,#f8dca4);padding:6px 9px;margin:6px auto 11px;border:1px solid #cd9553;border-radius:15px;box-shadow:inset 0 2px #fff6d6
+}
+#pop small.heading85{font:750 15px/1.25 system-ui}
+#pop #gift25.badge85,#pop .goal25>div.badge85{position:relative;padding-left:42px;text-align:left}
+#pop #gift25.badge85::before,#pop .goal25>div.badge85::before{position:absolute;left:2px;top:50%;transform:translateY(-50%)}
+#pop #gift25.badge85{background:#ffebba;border:1px solid #ce9649;border-radius:13px;padding:9px 9px 9px 51px}
+#pop #gift25.badge85::before{left:8px;--size85:36px}
+#pop #gift25 p{font:650 14px/1.4 system-ui;margin:6px 0 0}
+#pop #gift25 small{display:block;line-height:1.32}
+#pop #gift25:empty{display:none}
+#pop #plants .row:has(.badge85),#pop .tools85{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 14px}
+#pop #plants button.badge85,#pop .tools85 button.badge85{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 2px;width:100%;min-width:0;margin:0;font:750 clamp(12px,3.4vw,15px)/1.17 system-ui;overflow-wrap:anywhere}
+#pop #plants button.badge85::before,#pop .tools85 button.badge85::before{margin:0;--size85:39px}
+#pop #plants .badge85[aria-pressed=true]{background:#dbefc6;border-color:#44623f}
+#pop .settings85{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px auto 16px}
+#pop .settings85 button{display:flex;align-items:center;font:700 14px/1.25 system-ui;text-align:left;min-width:0;margin:0;padding:8px 5px;background:#fff9e4;color:#4a3022;overflow-wrap:anywhere}
+#pop .settings85 button[aria-pressed=true]{background:#d7edcc;border-color:#376a4c}
+#pop .divider85{margin:14px 0 6px;text-align:left;font:bold 19px/1.2 Georgia;color:#57301d}
+#pop #birds12>div{border:1px solid #ba8856;border-radius:14px;padding:6px 8px;margin:9px 0;background:#fff9e6;gap:6px}
+#pop #birds12 .profile12 canvas,#pop #arrivals28 button canvas,#pop #pantry26 #menu button canvas,#pop #pages13>button canvas{
+ background:linear-gradient(#a7dfdb,#fff1bb);border-radius:11px;image-rendering:pixelated;object-fit:contain
+}
+#pop #pantry26 #menu button canvas{width:86%;height:clamp(48px,8dvh,65px);padding:3px;margin:0 auto 5px}
+#pop #pantry26 #menu button:nth-child(2n) canvas,#pop #arrivals28 button:nth-child(2n) canvas,#pop #pages13>button:nth-child(2n) canvas{background:linear-gradient(#ffc4a3,#fff3cf)}
+#pop #pantry26 #menu button[aria-pressed=true]{background:#dff1d8}
+#pop #pantry26 #menu button{border-radius:13px;overflow-wrap:anywhere}
+#pop #map>button:has(canvas),#pop #atlas24>button:has(canvas),#pop #pages13>button,#pop #arrivals28>button,#pop #incubators>button,#pop #case24>button{
+ border-radius:14px;overflow-wrap:anywhere;box-shadow:0 3px #aa7142
+}
+#pop #map>button:not(.on):has(canvas),#pop #pages13>button:not(.shadow13),#pop #arrivals28>button,#pop #case24>button{background-color:#fff9e6}
+#pop #atlas24>button>canvas:not(.stamp24),#pop #map>button>canvas{image-rendering:pixelated;border-radius:9px}
+#pop #idActions12 button{min-height:48px;font-size:15px;line-height:1.22}
+#pop #idActions12 .badge85:before{--size85:24px}
+#pop .details27 summary,#pop .more12 summary,#pop .fold50 summary{line-height:1.28;overflow-wrap:anywhere}
+#pop #steps11 button{border-radius:13px}
+#pop #steps11 button:not(.go):not(:disabled){background:#ffebad}
+#pop #steps11 button:disabled{background:#f0ddbc;color:#69472d;opacity:.72}
+#pop #steps11 button:disabled small{color:inherit}
+#pop .careFor72{font-weight:750;margin:3px auto 6px}
+#pop .bond43 select,#pop .bond43 input{width:100%;max-width:100%;min-height:45px}
+#pop .bond43 #line43,#pop .bond43 #more43{line-height:1.35}
+#pop .bond43 #line43{background:#fff9e1;border-radius:11px;padding:7px;margin:8px 0}
+#pop #idActions12,#pop .pair39{gap:7px}
+@media(max-width:360px){
+ #pop #steps11{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pop .settings85{grid-template-columns:1fr}
+ #pop #tiles16.cards85>button b,#pop #buttons14.lessons85 b{font-size:15px}
+ #pop .goal25>div.badge85{padding-left:30px;--size85:24px}
+}
+@media(max-height:545px) and (min-width:500px){
+ #pop #tiles16.cards85,#pop #arc11,#pop #buttons14.lessons85{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.large #pop #tiles16.cards85>button small,.large #pop #buttons14.lessons85 small,.large #pop #arc11>button small{font-size:16px}
+.large #pop .settings85,.large #pop #steps11{grid-template-columns:repeat(2,minmax(0,1fr))}
+.large #pop .tools85{grid-template-columns:1fr}
+.contrast #pop .heading85,.contrast #pop .badge85:not(button){background-color:#fff;color:#241a0e}
+
+</style><script>
+// Illustrate menu controls without changing their actions or navigation stack.
+const menus85=(()=>{
+ const make=tag=>document.createElement(tag)
+ const img=()=>{const c=make('canvas');c.setAttribute('aria-hidden','true');return c}
+ const cached=new Map()
+ function sprite(key){
+  const c=img()
+  if(key.startsWith('game:'))gameIcon(c,+key.slice(5))
+  else if(key.startsWith('flower:')){
+   const i=Number(key.slice(7)),r=pixel(c,34,32),dark='#604238'
+   r(15,11,4,16,dark);r(16,11,2,16,'#609053')
+   for(const d of [-1,1])for(let j=0;j<6;j++){r(16+d*(j+2),22-j,3,5,'#32674e');r(17+d*(j+2),22-j,2,3,'#94c654')}
+   for(let pass=0;pass<2;pass++)for(let j=0;j<8;j++){
+    const x=Math.round(17+7*Math.cos(j*.7854)),y=Math.round(11+7*Math.sin(j*.7854))
+    r(x-4+pass,y-4+pass,8-2*pass,8-2*pass,pass?hues[i]:dark)
+   }
+   r(12,6,10,10,dark);r(13,7,8,8,i?'#ffcd45':'#ac572d');r(14,8,3,2,'#fff2a9')
+   r(8,25,18,7,dark);r(9,26,16,5,'#cb663e');r(7,25,20,3,'#f9ad61')
+  }else if(key==='ball'){
+   const r=pixel(c,32,32)
+   for(let y=-13;y<=13;y++){
+    const w=Math.round(Math.sqrt(169-y*y))
+    r(15-w,y+16,2*w+1,1,'#65352b')
+    if(w>2)r(17-w,y+16,2*w-3,1,y<-6?'#ffd673':y<-2?'#fff7ce':y<4?'#f77453':y<7?'#fff7ce':'#40abae')
+   }
+   r(8,10,4,4,'#fffdeb');r(12,8,3,2,'#fffdeb')
+  }else if(!lane50.tile(c,key))storeArt27(c,key)
+  return c
+ }
+ function badge(el,key){
+  if(!el)return
+  const dynamic=key.startsWith('game:')
+  let url=cached.get(key)
+  if(!url){url='url("'+sprite(key).toDataURL()+'")';if(!dynamic)cached.set(key,url)}
+  el.style.setProperty('--art85',url);el.classList.add('badge85')
+ }
+ const palettes=[
+ ['#89d8d2','#fff1b9','#83b66a','#4f9068'],['#94c6ec','#ffebc1','#76b7ad','#438a87'],
+ ['#978ed3','#ffd7c0','#ad8ab0','#776c9e'],['#f8a289','#ffedac','#d6ae57','#b67c49'],
+ ['#a9d78d','#fffac5','#8cbb6b','#648e53'],['#dfa7ce','#ffe4ca','#cf91a0','#996386']]
+ function scene(c,index){
+  if(!c||c.classList.contains('scene85')||!c.width||!c.height)return
+  const art=img(),ctx=art.getContext('2d')
+  art.width=c.width;art.height=c.height;ctx.drawImage(c,0,0)
+  const [sky,glow,hill,tree]=palettes[index%6],g=c.getContext('2d')
+  c.width=112;c.height=48;g.imageSmoothingEnabled=false
+  const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+  r(0,0,112,48,sky)
+  for(let i=0;i<6;i++){g.globalAlpha=(i+1)/7;r(0,9+i*5,112,5,glow)}
+  g.globalAlpha=1
+  const sun=index%2?20:91
+  for(let i=-7;i<=7;i++){const w=Math.round(Math.sqrt(49-i*i));r(sun-w,13+i,2*w+1,1,'#fff3bb')}
+  if(index%6===2)r(sun+1,6,8,10,sky)
+  for(const x of [index%2?72:5,index%2?99:28]){
+   const h=x%3*3+8
+   r(x,h,16,2,'#fff7df');r(x+4,h-2,9,2,'#fff7df');r(x+7,h-3,4,1,'#fff7df')
+  }
+  for(let i=0;i<112;i+=3){
+   const y=26+Math.round(4*Math.sin(i/12+index))
+   r(i,y,3,48-y,hill)
+   const z=33+Math.round(3*Math.sin(i/9-index))
+   r(i,z,3,48-z,tree)
+  }
+  for(const x of [5,14,95,104]){
+   const y=28-(x+index*2)%8
+   r(x,y,2,38-y,'#975933')
+   for(let i=0;i<4;i++)r(x-2-i,y+i*3,5+i*2,4,tree)
+  }
+  r(0,39,112,9,'#995631');r(0,39,112,2,'#ffe4a0');r(0,41,112,4,'#d59455')
+  for(let x=index%3;x<112;x+=11)r(x,43,5,1,'#b97941')
+  for(const x of [8,23,85,101]){r(x,35,1,4,tree);r(x-2,33,5,3,'#fff6db');r(x,32,1,5,'#fff6db');r(x,34,1,1,'#ff9750')}
+  r(38,41,36,2,'#874c32')
+  const scale=Math.min(54/art.width,37/art.height),w=Math.round(art.width*scale),h=Math.round(art.height*scale)
+  g.drawImage(art,56-Math.round(w/2),42-h,w,h)
+  c.classList.add('scene85')
+ }
+ function tiles(){
+  const grid=$('tiles16')
+  if(!grid||grid.closest('.market84'))return
+  grid.classList.add('cards85')
+  for(const [i,b] of Array.from(grid.children).entries()){
+   const name=b.querySelector('b')?.textContent,c=b.querySelector('canvas')
+   if(!c)continue
+   if(name==='Nap')animateCompanion(c,birdNow()||s.flock[0],{sleep:true,blink:true})
+   if(name==='Bond')animateCompanion(c,birdNow()||s.flock[0],{chirping:true,tilt:3})
+   if(name==='Vet clinic')storeArt27(c,'care')
+   if(name==='Exhibitions')storeArt27(c,'coach')
+   if(name==='Garden'||name==='Games'||name==='Play ball'){
+    const icon=sprite(name==='Garden'?'flower:0':'ball')
+    c.width=icon.width;c.height=icon.height;c.getContext('2d').drawImage(icon,0,0)
+   }
+   if(name==='Mini-games')gameIcon(c,3)
+   if(name==='Room photo')lane50.tile(c,'Photo album')
+   scene(c,i)
+  }
+ }
+ function training(){
+  const grid=$('buttons14'),b=birdNow()
+  grid.classList.add('lessons85')
+  for(const [i,btn] of Array.from(grid.children).entries()){
+   const c=img(),score=b.tricks[skills14[i]]||0,fast=practice15(b,i)>1
+   c.width=192;c.height=104
+   scene15(c,b,i,0,[.55,.26,.39,.52,.49,.24,.34,.3,.59,.56,.58][i],3)
+   const name=make('b'),caption=make('small'),bar=make('progress')
+   name.textContent=skills14[i]
+   caption.textContent=score>=9?'★ Mastered':score+'/9'+(fast?' · Fast learner':'')
+   bar.max=9;bar.value=Math.min(9,score);bar.setAttribute('aria-label',name.textContent+' mastery')
+   btn.replaceChildren(c,name,caption,bar)
+   btn.classList.toggle('master85',score>=9)
+  }
+ }
+ const sections={
+  flock:'Adopt',guidebook:'Adopt',adoption:'Adopt',fieldAdoption28:'Adopt',caravan28:'shop',hatchery:'Hatchery',lab14:'charm',
+  album13:'Collection',rewards13:'bundle',lineage:'album',roster:'Reserve',residents:'house',property:'house',planRoom29:'house',
+  hub13:'house',families13:'house',chooseHome13:'house',featherPost:'feather',festivals:'Goals',trophyMenu:'coach',
+  tasks14:'Goals',todayMenu:'Goals',show14:'coach',shelf23:'coach',season14:'bundle',journal14:'Keeper journal',
+  alerts14:'bell',preferences:'house',training14:'coach',showCards21:'coach',snackMenu:'lunch',birdCard:'Adopt',
+  trips14:'Expeditions',souvenirs24:'map',garden:'flower:0',visitors:'flower:1',album:'Photo album',studio:'Portraits',
+  arcade:'ball',tour:'map',wallet27:'feather',bag27:'forage',wildBook:'album',fieldList28:'map',rename12:'album',
+  open39:'Portraits',show39:'Photo album',open38:'Outfits',openVillage37:'house',clinic:'care',sanctuary:'Sanctuary'
+ }
+ function finish(fn,params){
+  const key=fn.name
+  if(key==='section16'){tiles();return}
+  if(key==='training14')training()
+  if(key==='arcade')Array.from($('arc11').children).forEach((el,i)=>scene(el.querySelector('canvas'),i))
+  if(key==='garden'&&yard.seed<0)pop.querySelectorAll('#plants .row button').forEach((b,i)=>badge(b,'flower:'+i))
+  if(key==='tasks14'){
+   const keys=params[0]==='week'?['house','map','nest','coach']:['lunch','coach','Portraits','ball']
+   pop.querySelectorAll('.goal25>div:first-child').forEach((el,i)=>badge(el,keys[i]||'Goals'))
+   badge($('gift25'),'bundle')
+  }
+  if(key==='id12')pop.querySelectorAll('#idActions12 button').forEach((b,i)=>badge(b,i===0?'album':b.textContent==='Family tree'?'Collection':'Adopt'))
+  if(key==='preferences'){
+   pop.querySelectorAll('.settings85 button').forEach((b,i)=>badge(b,['refresh','goldEgg','album','ball'][i]))
+   pop.querySelectorAll('.tools85 button').forEach((b,i)=>badge(b,['house','map','bell'][i]))
+  }
+  if(key==='journal14'||key==='alerts14')pop.querySelectorAll('#buttons14 button').forEach((b,i)=>badge(b,key==='alerts14'?'bell':i?'coach':'Goals'))
+  const icon=key==='levels11'?'game:'+params[0]:sections[key]
+  if(icon){
+   const title=key==='clinic'?pop.querySelector('small'):pop.querySelector('h2')
+   if(title&&!title.closest('.close27,.head51,.vh37')){badge(title,icon);title.classList.add('heading85')}
+  }
+ }
+ let stamp=0
+ function render(fn,params){
+  const current=++stamp
+  queueMicrotask(()=>{if(current===stamp&&pop.open&&stack11.at(-1)?.fn===fn)finish(fn,params)})
+ }
+ return {render}
 })()
 
 
