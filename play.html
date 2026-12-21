@@ -3831,7 +3831,7 @@ if(i===1||/cockatoo|corella|Galah/.test(birds[i])){rows[0]='            XXXXXX';
 function paint(r,y){[...r].forEach((v,x)=>{if(pal[v]){g.fillStyle='#'+pal[v];g.fillRect(x,y,1,1)}})}
 rows.forEach((r,y)=>paint(r,y+5));if(i===4)paint(' Xppp',19);if(i>=5)plumage(g,i);if(typeof advancedSprite==="function")advancedSprite(c,i,age)
 }
-sprite($('kr'),4)
+
 let s={i:1,f:0,v:[65,70,60,60,80,90],log:[],done:[],practice:0,decor:false},last=Date.now()
 // Each invitation has its own browser-local save, including after a reload.
 const inviteId='founding74'
@@ -4988,13 +4988,12 @@ async function restore(id,expected){
 function intro(){
  if(firstVisit21())return welcome21()
  view11(intro,arguments,'<div class=cover><small>HOME SWEET NEST</small><h1>Little Wing Lane</h1><canvas id=mascot></canvas><p>Every little wing has a story.</p><button class=go onclick="pop.close()">'+(s.name?'Continue':'Choose your bird')+'</button> </div>')
- sprite($('mascot'),4);pop.querySelector('.exit11')?.remove()
+ kricket89($('mascot'));pop.querySelector('.exit11')?.remove()
 }
-function tour(j=0,delta){
+function tour(j=0){
  if(!s.name)return welcome21()
  const b=birdNow(),done=balance58.paid()%5
- const title=!delta?'How to play':delta.hearts>0?'You earned '+delta.hearts+' hearts!':'Snack time with '+s.name
- view11(tour,[0],'<section class="lesson86 tips86"><h2>'+safe(title)+'</h2><div class="balance86" id="money86"></div><div class="track86"><div id="pips86" aria-hidden="true"></div><b id="count86"></b></div><div class="choices86" id="tryGuide86"></div><details class="details27"><summary>How rewards work</summary><p>Earn 3 hearts each time you care for your bird. After the first 8 activities, switch to another activity or wait 3 minutes to earn hearts for the same one again.</p><p>Try Feed, Drink, Bond, Bath and Nap. Earn hearts from all five for a one-time bonus of 12 hearts.</p><p>Arcade wins and deluxe snacks can earn a feather, too. Earn up to 20 feathers every 3 hours. Check My wallet for the timer.</p></details><button class="go" id="done86">Back to my flock</button></section>')
+ view11(tour,[0],'<section class="lesson86 tips86"><h2 id="how89" tabindex="-1" autofocus>How to play</h2><div class="balance86" id="money86"></div><div class="track86"><div id="pips86" aria-hidden="true"></div><b id="count86"></b></div><div class="choices86" id="tryGuide86"></div><details class="details27"><summary>How rewards work</summary><p>Earn 3 hearts each time you care for your bird. After the first 8 activities, switch to another activity or wait 3 minutes to earn hearts for the same one again.</p><p>Try Feed, Drink, Bond, Bath and Nap. Earn hearts from all five for a one-time bonus of 12 hearts.</p><p>Arcade wins and deluxe snacks can earn a feather, too. Earn up to 20 feathers every 3 hours. Check My wallet for the timer.</p></details><button class="go" id="done86">Back to my flock</button></section>')
  $('money86').innerHTML='<span><canvas aria-hidden="true"></canvas>'+s.hearts+' hearts</span><span><canvas aria-hidden="true"></canvas>'+s.f+' feathers</span>'
  const icons=$('money86').querySelectorAll('canvas')
  token24(icons[0],8);storeArt27(icons[1],'feather',0)
@@ -5004,7 +5003,7 @@ function tour(j=0,delta){
   $('pips86').append(mark)
  }
  const left=5-done
- $('count86').textContent=budget().earned>=20?'Feather limit reached · Check My wallet':(delta?.feathers>0?'+'+delta.feathers+' feather · ':'')+left+' more rewarded '+(left===1?'activity':'activities')+' for a feather'
+ $('count86').textContent=budget().earned>=20?'Feather limit reached · Check My wallet':left+' more rewarded '+(left===1?'activity':'activities')+' for a feather'
  const grid=$('tryGuide86')
  const action=(label,tip,kind,run)=>{
   const item=button14('',()=>{if(item.isConnected&&pop.open)run()})
@@ -5016,8 +5015,7 @@ function tour(j=0,delta){
   else if(!lane50.tile(c,kind))storeArt27(c,kind)
   grid.append(item)
  }
- if(!delta)action('Care · Feed','Feed free for hearts. Favorites give double trust.','food',()=>here()?snackMenu(undefined,true):residents())
- else action('Care · Drink','Try a new activity to earn 3 more hearts.','care',()=>section16('Care'))
+ action('Care · Feed','Feed free for hearts. Favorites give double trust.','food',()=>here()?snackMenu(undefined,true):residents())
  action('Play · Goals','Tap Collect for 3 hearts and 2 feathers per goal.','Goals',()=>tasks14())
  action('Flock · Hatchery','Breed unrelated adults of the same species or invite a mate.','Hatchery',hatchery)
  action('Flock · Collection','Discover '+roster.length+' species with '+coats.length+' colors each.','Collection',album13)
@@ -5028,6 +5026,8 @@ function tour(j=0,delta){
  const more=document.createElement('details'),summary=document.createElement('summary')
  more.className='details27';summary.textContent='Training, adoption & rooms';more.append(summary)
  more.append(button14('Teach a trick',()=>training14()),button14('Adopt a bird',()=>guidebook()),button14('Explore the rooms',()=>property()))
+ $('money86').before(button14('Replay Kricket’s tutorial',()=>welcome21(true)))
+ firstCare86.top($('how89'))
  $('done86').before(more);$('done86').onclick=()=>pop.close()
 }
 
@@ -7782,6 +7782,7 @@ function goBack11(){
  }finally{returning11=false}
 }
 function modal(html,routed=false){
+ $('result89')?.remove()
  if(typeof tips87!=='undefined')tips87.hide()
  bond43.stop()
  $('again25')?.remove()
@@ -9932,7 +9933,7 @@ function giftHint72(){
  const {d,jobs,count,claimed}=goalSet72('today')
  const total=jobs.filter(g=>!claimed(g)&&count(g)>=g.need).length
  if(total)return total+' ready to collect'
- if(!d.gift)return 'A gift from your bird'
+ if(!d.gift)return morning81.firstDay()?'First gift tomorrow':'A gift from your bird'
  const q=daily()
  if(!q.claimed&&q.done.length===3)return 'Wishes ready'
  const weekly=goalSet72('week')
@@ -9963,13 +9964,15 @@ function tasks14(period25='today',message=''){
   if(d.refunded25&&!message)message='Your play quest fee was returned. Play is free!'
   const prize=W.morning81,n=W.visits||0,next=n+30-n%30
   const note=document.createElement('small')
-  note.textContent='Day '+n+' · Next mega prize on day '+next+'. Missed days never erase progress.'
+  const waiting=!d.gift&&morning81.firstDay()
+  note.textContent=waiting?'Your bird will bring you a gift when you visit tomorrow.':
+   n+' '+(n===1?'gift':'gifts')+' collected · Gift '+next+' is a mega prize. Missed days never erase progress.'
   $('gift25').append(note)
   if(d.gift){
    const info=document.createElement('p')
    info.textContent=prize?.date===localISO(Date.now())?prize.bird+' brought you '+morning81.contents(prize).join(' · ')+'. See Wallet › Morning gifts.':'Today’s gift is already yours. Check back tomorrow.'
    $('gift25').append(info)
-  }else $('gift25').append(button14('Check on your bird',()=>{
+  }else if(!waiting)$('gift25').append(button14('Check on your bird',()=>{
    if(!here())return residents()
    pop.close()
   },true))
@@ -10849,6 +10852,7 @@ function collectionMenus27(title){
 function firstVisit21(){return !s.name&&!s.welcome21}
 pop.addEventListener('cancel',e=>{
  if(firstVisit21()){e.preventDefault();e.stopImmediatePropagation()}
+ else if(pop.querySelector('#intro86')){e.preventDefault();e.stopImmediatePropagation();$('skip86').click()}
 },true)
 let step21=0
 window.addEventListener('keydown',e=>{
@@ -10861,6 +10865,24 @@ pop.addEventListener('close',()=>{
 // source of payouts, including when a keeper revisits the lesson.
 const firstCare86=(()=>{
  let guide=true,pending=null
+ // Only reset help state. A transferred flock carries this revision with it.
+ function boot(){
+  if(s.tutorial89===true)return
+  s.seenTips87={}
+  s.options.hideTips87=false
+  s.skipIntro86=false
+  if(!s.name)s.welcome21=false
+  welcome21(true)
+ }
+ // Native dialogs may scroll to a summary or button during initial focus.
+ // Anchor the heading as the content is attached, never on a Back restoration.
+ function top(el){
+  if(returning11)return
+  el.tabIndex=-1
+  el.focus({preventScroll:true})
+  pop.scrollTop=0
+  requestAnimationFrame(()=>{if(el.isConnected&&pop.open&&document.activeElement===el)pop.scrollTop=0})
+ }
  function start(){
   if(s.skipIntro86||!guide||!s.name||!here()||pop.open||busy)return
   snackMenu(undefined,true)
@@ -10872,7 +10894,24 @@ const firstCare86=(()=>{
   const before=pending
   pending=null
   if(!before||before.bird!==birdNow()||pop.open||document.hidden)return
-  tour(0,{hearts:s.hearts-before.hearts,feathers:s.f-before.feathers})
+  // Stay in the room. The full help menu only opens at the player's request.
+  const hearts=s.hearts-before.hearts,feathers=s.f-before.feathers
+  const left=5-balance58.paid()%5
+  const box=document.createElement('div')
+  box.id='result89'
+  box.innerHTML='<div class="row89"><canvas aria-hidden="true"></canvas><div role="status"><small>KRICKET’S TUTORIAL · COMPLETE</small><strong id="reward89"></strong><span id="progress89"></span></div></div><div class="buttons89"><button id="learn89">How to play</button><button id="done89" class="go">Got it</button></div>'
+  $('guide').before(box)
+  kricket89(box.querySelector('canvas'))
+  $('reward89').textContent=hearts>0?'+'+hearts+' hearts for feeding '+before.bird.name+(feathers>0?' · +'+feathers+' feather':''):before.bird.name+' had a snack!'
+  const tip=hearts===0?'Feed is resting. Try another care activity.':hearts===15?'That includes 12 bonus hearts for trying all five!':'Try Drink in Care next.'
+  $('progress89').textContent=tip+' '+(budget().earned>=20?'Check My wallet for the feather timer.':left+' more rewarded '+(left===1?'activity':'activities')+' for a feather.')
+  $('learn89').onclick=()=>{if(box.isConnected){box.remove();tour(0)}}
+  $('done89').onclick=()=>{
+   if(!box.isConnected)return
+   box.remove()
+   if(typeof morning81!=='undefined')setTimeout(morning81.check,500)
+   checkFriend21()
+  }
  }
  function picture(c,bird){
   // A garden perch made from our bird sprites, with a flowering hedge.
@@ -10900,40 +10939,49 @@ const firstCare86=(()=>{
   const sprite=document.createElement('canvas')
   const cast=bird?[bird]:[1,4,3].map(i=>({i,xp:0,genes:['Aa','Bb',0]}))
   cast.forEach((b,k)=>{
-   animateCompanion(sprite,b,{})
+   if(!bird&&k===1)kricket89(sprite)
+   else animateCompanion(sprite,b,{})
    g.save();g.translate(bird?93:45+58*k,67);g.scale(k===2?-1:1,1)
    g.drawImage(sprite,-32,-55,64,55);g.restore()
   })
   if(bird){bite26(sprite,bird.snack??0);g.drawImage(sprite,124,40,27,26)}
  }
- return {start,begin,finish,picture,choose:on=>{guide=on}}
+ return {boot,top,start,begin,finish,picture,choose:on=>{guide=on}}
 })()
-function welcome21(){
- if(s.name)return tour(0)
+function welcome21(replay=false){
+ if(s.name&&replay!==true)return tour(0)
+ const keeper=!!s.name
  step21=0
  if(typeof beta74!=='undefined')beta74.note('Tutorial')
  pop.setAttribute('closedby','none')
  stack11=[]
- modal('<section class="guide21 lesson86" id="intro86"><small>LITTLE WING LANE</small><h2>Breed your own flock</h2><canvas id="guideBird21" role="img" aria-label="Three little birds on a sunny garden perch"></canvas><div class="census86"><b>'+roster.length+' species</b><span></span><b>'+coats.length+' colors each</b></div><p>Raise your chick, pair up adults in the Hatchery and discover which colors their chicks inherit.</p><div class="coins86"><div><canvas id="heart86" aria-hidden="true"></canvas><b>+3 hearts</b><span>Feed a free snack or give a drink.</span></div><div><canvas id="feather86" aria-hidden="true"></canvas><b>+1 feather</b><span>Every 5 rewarded activities.</span></div></div><p>Spend either one in the Store. See your balance in My wallet.</p><button class="go" id="guideNext21">Choose my free chick</button><div class="quick86" id="quick86"><button id="skip86">Skip tutorial</button></div></section>')
+ modal('<section class="guide21 lesson86" id="intro86"><small id="head89" tabindex="-1" autofocus>KRICKET’S TUTORIAL · 1 OF 2</small><h2>Breed your own flock</h2><canvas id="guideBird21" role="img" aria-label="Kricket, the turquoise bird in the gold scarf, between two friends"></canvas><div class="census86"><b>'+roster.length+' species</b><span></span><b>'+coats.length+' colors each</b></div><p>I’m Kricket, the one in the gold scarf! Pair two unrelated adults of the same species in the Hatchery to discover new colors.</p><div class="coins86"><div><canvas id="heart86" aria-hidden="true"></canvas><b>+3 hearts</b><span>Feed a free snack or give a drink.</span></div><div><canvas id="feather86" aria-hidden="true"></canvas><b>+1 feather</b><span>Every 5 rewarded activities.</span></div></div><p>Spend either in the Store. Let’s try a free snack together!</p><button class="go" id="guideNext21">Choose my free chick</button><div class="quick86" id="quick86"><button id="skip86">Skip tutorial</button></div></section>')
  pop.lastChild.hidden=true
  $('intro86').prepend(speaker32.button('introSound32'))
  firstCare86.picture($('guideBird21'))
  token24($('heart86'),8);storeArt27($('feather86'),'feather',0)
  const next=$('guideNext21')
+ if(keeper)next.textContent=here()?'Feed '+s.name:'Choose a bird to feed'
  function leave(guide){
   if(!pop.open||!next.isConnected)return
   firstCare86.choose(guide)
   pop.removeAttribute('closedby');stack11=[]
-  if(!s.welcome21||!!s.skipIntro86===guide){s.welcome21=true;s.skipIntro86=!guide;save()}
+  if(!s.tutorial89||!s.welcome21||!!s.skipIntro86===guide){
+   s.tutorial89=true;s.welcome21=true;s.skipIntro86=!guide;save()
+  }
   pop.close()
+  if(keeper&&guide){
+   if(here())firstCare86.start()
+   else residents()
+  }
  }
  next.onclick=()=>leave(true)
  $('skip86').onclick=()=>leave(false)
- if(!test14){
+ if(!test14&&!keeper){
   const bring=button14('Restore my flock',()=>transfer69.open())
   $('quick86').append(bring);save60.offerRecovery(bring)
  }
- next.focus({preventScroll:true})
+ firstCare86.top($('head89'))
 }
 // A growth treat can finish inside a shop. Wait for the room and the molt.
 let inviteTimer21
@@ -10943,7 +10991,7 @@ function checkFriend21(){
  if(b.xp>=24||!freeFriend()){s.friend21=true;return}
  clearTimeout(inviteTimer21)
  inviteTimer21=setTimeout(()=>{
-  if(pop.open||document.hidden)return
+  if(pop.open||document.hidden||document.getElementById("result89"))return
   if(busy||arranging||selected!==null||drag){checkFriend21();return}
   if(!freeFriend()||s.friend21||s.flock[0]!==b||!live13(b)||b.xp<8||b.xp>=24)return
   const sex=b.sex==='Female'?'Male':'Female'
@@ -11899,18 +11947,24 @@ function snackMenu(pick,guide=false){
  if(!here())return residents()
  const b=birdNow()
  let index=Number.isInteger(pick)&&snacks[pick]?pick:b.snack
- view11(snackMenu,[index,guide],'<section id="pantry26"><h2>Snack time</h2><small>Tap a snack to see what it does.</small><div id="menu"></div><div class="note26" id="serving26" aria-live="polite"></div><div id="serve26"></div><details class="explain26"><summary>What do the bonuses mean?</summary>Trust unlocks bonding activities. Favorite foods give double trust. Food fills up to 100. Deluxe earns one feather, which also counts as the bonus on every fifth rewarded activity. You can earn 20 feathers every three hours.</details></section>')
+ view11(snackMenu,[index,guide],'<section id="pantry26"><h2>Snack time</h2><small'+(guide?' tabindex="-1" autofocus':'')+'>Tap a snack to see what it does.</small><div id="menu"></div><div class="note26" id="serving26" aria-live="polite"></div><div id="serve26"></div><details class="explain26"><summary>What do the bonuses mean?</summary>Trust unlocks bonding activities. Favorite foods give double trust. Food fills up to 100. Deluxe earns one feather, which also counts as the bonus on every fifth rewarded activity. You can earn 20 feathers every three hours.</details></section>')
  if(guide){
-  const tray=$('pantry26'),intro=tray.querySelector('small')
-  tray.querySelector('h2').textContent='Feed '+b.name
+  const tray=$('pantry26'),intro=tray.querySelector('small'),title=tray.querySelector('h2')
+  tray.classList.add('lesson89')
+  title.textContent='Feed '+b.name
   intro.className='showMe86'
-  intro.textContent='Care · Feed    /    '+s.hearts+' hearts · '+s.f+' feathers'
+  intro.textContent='KRICKET’S TUTORIAL · 2 OF 2'
+  tray.prepend(intro)
   const art=document.createElement('canvas')
   art.className='snackScene86';art.setAttribute('aria-hidden','true')
   firstCare86.picture(art,b)
   const tip=document.createElement('p')
-  tip.className='taste86';tip.textContent=balance58.ready(0)?'Pick a snack, then tap Feed free to earn 3 hearts. The favorite gives double trust.':'Pick a snack for trust. Hearts are resting, so try another care activity to earn more.'
-  intro.after(art,tip)
+  tip.className='taste86'
+  tip.innerHTML=balance58.ready(0)?'Pick a snack, then tap <b>Feed free</b> to earn 3 hearts.':'Pick a snack and tap <b>Feed free</b> for trust. Hearts are resting.'
+  title.after(art,tip)
+  tray.querySelector('.explain26').hidden=true
+  if(pop.querySelector('.exit11'))pop.querySelector('.exit11 button').textContent='Skip tutorial'
+  firstCare86.top(intro)
  }
  if(!guide&&!b.paused&&life40.phase(b)<4&&life40.left(b)&&!b.life40.meal)$('serve26').after(life40.link(b))
  const menu=$('menu')
@@ -11923,9 +11977,9 @@ function snackMenu(pick,guide=false){
   const title=snacks[i]+(regular.favorite?' · '+b.name+'’s favorite':'')
   const roomLeft=Math.max(0,100-s.v[0])
   display.innerHTML='<b>'+safe(title)+'</b><span>+'+regular.trust+' trust · '+(balance58.ready(0)?'+3 hearts':'Free care · hearts resting')+'</span><small>Fullness '+s.v[0]+'/100'+(!roomLeft?' · Already full':'')+'</small>'
-  if(owned&&!capped&&roomLeft<=regular.food)display.insertAdjacentHTML('beforeend','<small>Both servings add the same fullness now. You can save deluxe for later.</small>')
-  if(regular.feather&&!capped&&owned)display.insertAdjacentHTML('beforeend','<small>The fifth care bonus gives a feather with either serving.</small>')
-  if(capped)display.insertAdjacentHTML('beforeend','<small>Feather limit reached.'+(owned?' You can save deluxe for later.':'')+'</small>')
+  if(!guide&&owned&&!capped&&roomLeft<=regular.food)display.insertAdjacentHTML('beforeend','<small>Both servings add the same fullness now. You can save deluxe for later.</small>')
+  if(!guide&&regular.feather&&!capped&&owned)display.insertAdjacentHTML('beforeend','<small>The fifth care bonus gives a feather with either serving.</small>')
+  if(capped&&!guide)display.insertAdjacentHTML('beforeend','<small>Feather limit reached.'+(owned?' You can save deluxe for later.':'')+'</small>')
   const option=(p,deluxe)=>{
    const use=button14('',()=>{
     if(!use.isConnected||busy||!pop.open||birdNow()!==b)return
@@ -25147,6 +25201,13 @@ beta74.mount()
 </style><script>
 // One visit per local calendar date, shared across birds. No missed-day penalty.
 const morning81=(()=>{
+ // The original chick stays in slot zero, even after rehoming. Compare local
+ // dates so a late adoption needn't wait 24 hours, and a new bird never restarts the wait.
+ function firstDay(day=localISO(Date.now())){
+  if(W.visits>0||W.morning81)return false // Older flocks may only just have received an adoption timestamp.
+  const adopted=s.flock?.[0]?.adopted
+  return Number.isFinite(adopted)&&Number.isFinite(+new Date(adopted))&&localISO(adopted)>=day
+ }
  // Version 83 credited its tester bonus before showing the animation. A pending
  // bonus was already paid, even if the game closed before the thank-you.
  function received(day=localISO(Date.now())){
@@ -25170,7 +25231,7 @@ const morning81=(()=>{
  function claim(){
   if(!s.name||!here()||!save60.fresh()||save60.damaged)return
   const day=localISO(Date.now())
-  if(received(day))return
+  if(firstDay(day)||received(day))return
   const d=day14()
   if(d.gift)return
   const b=birdNow(),n=(W.visits||0)+1,p=reward(n)
@@ -25234,15 +25295,20 @@ const morning81=(()=>{
    const older=gifts.findIndex(g=>g.date<W.betaGift83.date)
    gifts.splice(older<0?gifts.length:older,0,W.betaGift83)
   }
-  if(!gifts.length)return
+  if(!gifts.length&&!firstDay())return
   const panel=document.createElement('section')
   panel.className='gifts83'
   const h=document.createElement('h3')
   h.textContent='Morning gifts';panel.append(h)
+  if(!gifts.length){
+   const note=document.createElement('small')
+   note.textContent='Check on your flock tomorrow for your first gift.'
+   panel.append(note)
+  }
   for(const [i,g] of gifts.entries()){
    const el=document.createElement('details'),title=document.createElement('summary')
    el.open=i===0||g.bonus&&g.date===localISO(Date.now())
-   title.textContent=(g.date===localISO(Date.now())?'Today':g.date)+' · '+g.bird+(g.bonus?' · Beta thank-you':' · Day '+g.n)
+   title.textContent=(g.date===localISO(Date.now())?'Today':g.date)+' · '+g.bird+(g.bonus?' · Beta thank-you':' · Gift '+g.n)
    el.append(title,receipt(g))
    if(where(g)){
     const note=document.createElement('small')
@@ -25260,7 +25326,7 @@ const morning81=(()=>{
   const box=document.createElement('dialog')
   box.id='morning81'
   box.innerHTML='<small></small><h2></h2><div class="flight81"><div><canvas></canvas><i aria-hidden="true"></i></div></div><p></p>'
-  box.querySelector('small').textContent=(replay?'REPLAY · ':'')+(g.bonus?'BETA THANK-YOU':'DAY '+g.n+' · '+(g.mega?'MEGA PRIZE':'MORNING SURPRISE'))
+  box.querySelector('small').textContent=(replay?'REPLAY · ':'')+(g.bonus?'BETA THANK-YOU':'GIFT '+g.n+' · '+(g.mega?'MEGA PRIZE':'MORNING SURPRISE'))
   box.querySelector('h2').textContent=g.bird+' brought you a gift!'
   const info=box.querySelector('p')
   info.textContent=replay?'Already collected':'Today’s gift is yours!'
@@ -25270,7 +25336,7 @@ const morning81=(()=>{
   if(!g.bonus){
    const progress=document.createElement('progress'),next=document.createElement('small')
    progress.max=30;progress.value=g.n%30||30
-   next.textContent='Next mega prize on day '+(g.n+30-g.n%30)+'. Missed days never erase progress.'
+   next.textContent='Gift '+(g.n+30-g.n%30)+' is a mega prize. Missed days never erase progress.'
    box.append(progress,next)
   }
   const canvas=box.querySelector('canvas')
@@ -25292,7 +25358,7 @@ const morning81=(()=>{
   document.body.append(box);box.showModal()
  }
  function check(){
-  if(document.hidden||!s.name||busy||arranging||selected!==null||document.querySelector('dialog[open]')||!here())return
+  if(document.hidden||!s.name||busy||arranging||selected!==null||document.getElementById('result89')||document.querySelector('dialog[open]')||!here())return
   const g=claim()
   if(g)show(g)
  }
@@ -25305,7 +25371,7 @@ const morning81=(()=>{
   document.addEventListener('visibilitychange',()=>setTimeout(check,500))
   pop.addEventListener('close',()=>setTimeout(check,350))
  }
- return {reward,start,claim,history,receipts,contents,received}
+ return {reward,start,check,claim,history,receipts,contents,received,firstDay}
 })()
 
 
@@ -25937,7 +26003,7 @@ const tips87=(()=>{
    r(x,y,2,48-y,'#74963a');r(x-2,y-1,6,2,'#fffce1');r(x,y-3,2,6,'#fffce1');r(x,y-1,2,2,'#ffaf4c')
   }
   const bird=make('canvas')
-  animateCompanion(bird,birdNow()||s.flock[0],{})
+  kricket89(bird)
   g.drawImage(bird,33,4,53,45)
   const item=art(kind),scale=Math.min(54/item.width,39/item.height),w=Math.round(item.width*scale),h=Math.round(item.height*scale)
   g.drawImage(item,122-Math.round(w/2),49-h,w,h)
@@ -25964,7 +26030,7 @@ const tips87=(()=>{
   const dialog=make('dialog','tips87')
   dialog.setAttribute('aria-labelledby','title87')
   const heading=make('h2','',title)
-  heading.id='title87'
+  heading.id='title87';heading.tabIndex=-1;heading.autofocus=true
   dialog.append(illustration(kind),make('div','label87',label),heading)
   for(const [icon,copy] of [[first,one],[second,two]]){
    const line=make('div','step87')
@@ -25972,7 +26038,7 @@ const tips87=(()=>{
    dialog.append(line)
   }
   const done=make('button','go','Got it')
-  done.type='button';done.autofocus=true
+  done.type='button'
   const option=make('label','auto87'),toggle=make('input')
   toggle.type='checkbox';toggle.checked=!s.options.hideTips87
   option.append(toggle,make('span','','Show tips in new menus'))
@@ -26006,6 +26072,174 @@ const tips87=(()=>{
  }
  return {topic,render,hide}
 })()
+
+
+</script><style>
+/* tutorial89.css */
+/* Two short lessons. Keep the room and normal game controls available after feeding. */
+#pop :is(#head89,.showMe86,#how89):focus,.tips87 #title87:focus{outline:none}
+#pop #intro86 #head89,#pop #pantry26.lesson89>.showMe86{
+ color:#215244;letter-spacing:.09em;font:800 clamp(11px,3.1vw,14px)/1.3 system-ui;text-wrap:balance
+}
+#pop #pantry26.lesson89>.showMe86{display:block;margin:auto}
+#pop #pantry26.lesson89{padding:0;text-align:center}
+#pop #pantry26.lesson89 h2{
+ font:bold clamp(21px,6.1vw,27px)/1.13 Georgia,serif;margin:5px auto 7px;
+ overflow-wrap:anywhere;background:none;border:0;box-shadow:none;padding:0
+}
+#pop #pantry26.lesson89 h2::before{display:none}
+#pop #pantry26.lesson89 .snackScene86{width:100%;max-width:300px;margin:6px auto}
+#pop #pantry26.lesson89 p.taste86{margin:8px auto;font-size:15px;max-width:34ch;text-wrap:balance}
+#pop #pantry26.lesson89 #menu{gap:8px 6px;margin:8px 0 10px}
+#pop #pantry26.lesson89 #menu button{padding:4px 1px}
+#pop #pantry26.lesson89 #menu button canvas{height:clamp(38px,6.7dvh,56px);margin-bottom:3px}
+#pop #pantry26.lesson89 #menu button small{font-weight:650}
+#pop #pantry26.lesson89 .note26{margin:8px 0 5px;padding:7px 4px;overflow-wrap:anywhere}
+#pop #pantry26.lesson89 #serve26 button{margin:3px 0;padding:5px 2px;font-size:17px}
+#pop #pantry26.lesson89 .explain26[hidden],#result89+#guide{display:none}
+#pop #pantry26.lesson89+.exit11{margin:4px auto 0}
+#pop #pantry26.lesson89+.exit11 button,#pop #how89+button{
+ border:0;background:none;color:#305442;box-shadow:none;margin:0 auto;min-height:44px;
+ font:700 15px/1.3 system-ui;padding:4px 9px;text-decoration:underline;text-underline-offset:3px
+}
+#guide #kr{width:49px;image-rendering:pixelated}
+#result89{
+ background:linear-gradient(150deg,#fff9de 16%,#ffedb8);
+ border-block:2px solid #985634;box-shadow:inset 0 3px #fffce9;
+ color:#442a1e;padding:9px clamp(7px,3vw,14px) 10px;
+ font:600 14px/1.3 system-ui;overflow-wrap:anywhere;
+}
+#result89 .row89{display:grid;align-items:center;grid-template-columns:23% minmax(0,1fr);gap:10px}
+#result89 canvas{display:block;width:100%;max-width:95px;margin:auto;image-rendering:pixelated}
+#result89 small{display:block;font:850 11px/1.35 system-ui;letter-spacing:.045em;color:#285545}
+#result89 strong{display:block;font:bold clamp(18px,5vw,23px)/1.12 Georgia;margin:3px 0 4px}
+#result89 span{font:inherit}
+#result89 .buttons89{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+#result89 button{margin:0;padding:6px 3px;font:750 15px system-ui;min-height:44px}
+.large #result89,.large #pop #pantry26.lesson89 p.taste86{font-size:17px}
+@media(max-height:760px){
+ #pop #intro86 #guideBird21{max-width:273px}
+ #pop #intro86 p{margin:7px auto}
+ #pop #intro86 .coins86{margin:5px auto}
+ #pop #intro86 .coins86 canvas{height:32px;width:32px}
+ #pop #pantry26.lesson89 .snackScene86{max-width:219px}
+}
+@media(max-height:660px){
+ #pop #pantry26.lesson89 .snackScene86{max-width:163px}
+ #pop #pantry26.lesson89 #menu button canvas{height:33px}
+ #pop #pantry26.lesson89 #menu button small:not([hidden]){font-size:11px}
+ #pop #pantry26.lesson89 #menu button{font-size:12px}
+ #pop #pantry26.lesson89 p.taste86{font-size:14px;margin:5px auto}
+ #pop #pantry26.lesson89 .note26{padding:4px}
+ #pop #pantry26.lesson89 #menu{margin:6px auto}
+}
+@media(orientation:landscape) and (max-height:550px){#result89{grid-column:1}}
+
+</style><script>
+// Kricket faces right, feet on the last row. Draw at native resolution for sharp edges.
+function kricket89(c){
+ c.width=64;c.height=55
+ const g=c.getContext('2d'),ink='#292131',deep='#3c3543',charcoal='#504a54',glint='#716872',
+  aqua='#30bcb2',mint='#9df3db',jade='#138b8f',petrol='#195568',cream='#fff8e4',
+  saffron='#ffbc29',sun='#ffe563',honey='#c76b27',wine='#862f49',blush='#ffad82'
+ const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+ const line=(x,y,u,v,col,w=1)=>{
+  const n=Math.max(1,Math.abs(u-x),Math.abs(v-y))
+  for(let i=0;i<=n;i++)r(Math.round(x+i*(u-x)/n),Math.round(y+i*(v-y)/n),w,w,col)
+ }
+ function shape(points,col,edge){
+  const ys=points.filter((_,i)=>i%2)
+  for(let y=Math.min(...ys);y<Math.max(...ys);y++){
+   const hits=[]
+   for(let i=0;i<points.length;i+=2){
+    const j=(i+2)%points.length,a=points[i+1],b=points[j+1]
+    if(y<Math.min(a,b)||y>=Math.max(a,b))continue
+    hits.push(Math.round(points[i]+(y-a)*(points[j]-points[i])/(b-a)))
+   }
+   hits.sort((a,b)=>a-b)
+   for(let i=0;i<hits.length;i+=2)r(hits[i],y,hits[i+1]-hits[i]+1,1,col)
+  }
+  if(edge)for(let i=0;i<points.length;i+=2){
+   const j=(i+2)%points.length
+   line(points[i],points[i+1],points[j],points[j+1],edge)
+  }
+ }
+ function oval(x,y,w,h,col){
+  for(let i=-h;i<=h;i++){
+   const span=Math.round(w*Math.sqrt(1-i*i/(h*h)))
+   r(x-span,y+i,2*span+1,1,col)
+  }
+ }
+ // Burgundy rectrices and deep blue primaries, behind both feet.
+ shape([1,47,19,32,29,39,11,53,1,53],wine,ink)
+ shape([2,48,21,34,18,40,5,51,2,51],'#bd4459')
+ line(3,50,13,42,'#ee7172')
+ line(8,52,19,44,'#5c253f')
+ shape([3,46,20,32,26,36,12,47,3,47],'#29476a',ink)
+ for(const x of [29,40]){
+  r(x-2,44,5,9,ink);r(x-1,46,3,6,'#b8615d')
+  r(x-4,50,11,5,ink);r(x-3,51,9,3,blush)
+  r(x-2,51,3,1,'#ffdbb1');r(x+2,52,1,2,'#b66156')
+  r(x+5,53,1,1,'#e18465')
+ }
+ // Sea-glass belly with a scalloped bib.
+ shape([17,36,22,25,30,19,42,21,49,29,49,37,46,43,41,47,35,49,29,48,24,46,18,42],petrol,ink)
+ shape([23,36,29,21,42,23,48,29,48,38,44,44,39,47,32,48,25,44],'#6bbba6')
+ shape([29,34,35,26,47,31,47,39,42,44,36,46,30,43],'#a4e6cc')
+ shape([34,42,39,40,46,40,43,44,37,45],'#e3f1cd')
+ for(const [x,y] of [[32,35],[38,36],[44,36],[35,39],[41,40]]){
+  r(x,y,1,1,'#448f88');r(x+1,y+1,3,1,'#448f88');r(x+4,y,1,1,'#448f88')
+  r(x+1,y,3,1,'#d9fae3')
+ }
+ // Crown, side-swept tuft and teal cheeks.
+ oval(42,16,14,13,ink);oval(42,16,13,12,deep)
+ oval(42,14,12,10,charcoal)
+ shape([31,11,35,6,42,4,48,6,39,7],glint)
+ shape([36,7,30,3,35,3,39,5,37,1,42,2,46,5],charcoal,ink)
+ line(35,5,37,6,glint);line(39,2,42,4,glint)
+ r(37,5,8,3,charcoal);r(38,5,4,1,glint)
+ line(31,12,36,9,glint);r(33,13,2,1,glint)
+ shape([31,18,35,20,42,19,47,22,51,22,48,26,39,28,33,25],jade)
+ shape([32,19,37,20,41,19,45,22,40,25,36,25],aqua)
+ line(34,21,36,22,mint);r(38,22,2,1,mint)
+ // A short lower beak and the slate hook above it.
+ shape([50,21,58,22,55,28,51,27],deep,ink)
+ r(52,24,3,2,'#e8796e')
+ shape([52,18,55,16,59,17,62,21,62,25,59,28,58,24,54,23,52,22],deep,ink)
+ shape([53,19,56,17,59,18,61,22,57,21,54,22],glint)
+ r(55,18,3,1,'#b3a5a0');r(55,20,1,1,ink)
+ // Bare white eye ring with warm iris and square catchlights.
+ const ring=(spans,col)=>spans.forEach((w,i)=>{r(46-w,15+i,2*w+1,1,col);r(46-w,15-i,2*w+1,1,col)})
+ ring([7,7,7,6,6,5,4,2],ink);ring([6,6,6,5,4,3,2],cream)
+ ring([5,5,4,4,3,1],ink);oval(46,15,4,4,'#171929')
+ r(44,17,2,1,'#87565c');r(45,18,4,1,'#b5775b')
+ r(47,12,2,3,'#fff');r(46,13,4,1,'#fff')
+ r(44,15,1,1,'#fff');r(48,17,1,1,'#95e7df')
+ // Two scarf tails trail behind the knot. The gold band follows the neck.
+ shape([31,24,25,20,18,20,21,23,17,25,24,27,30,26],saffron,ink)
+ shape([27,25,21,25,14,30,20,30,20,33,29,29],honey,ink)
+ line(18,29,24,26,sun);r(21,21,4,1,sun)
+ shape([27,20,30,20,36,25,44,27,51,25,50,31,44,36,30,31,25,25],honey,ink)
+ shape([27,21,30,21,37,26,44,28,50,26,49,30,43,34,32,30,26,24],saffron)
+ line(28,21,35,26,sun,2);line(36,27,43,29,sun)
+ r(29,22,2,1,cream)
+ // Folded wing. Dark tips show through the overlapping turquoise coverts.
+ shape([8,45,17,29,24,26,32,33,26,39,15,45],petrol,ink)
+ line(12,43,22,33,'#337ba8',2);line(16,43,25,35,'#2b91af')
+ shape([13,40,18,30,23,25,29,24,34,27,35,31,31,36,21,40],jade,ink)
+ shape([16,37,20,29,25,25,30,25,34,29,30,33,24,36],aqua)
+ line(20,30,24,27,'#67ddc8',2);r(25,26,5,1,mint);r(31,28,2,1,'#76e6ce')
+ for(const [x,y] of [[24,30],[29,30],[21,33],[26,33],[18,36],[23,36],[29,34]]){
+  r(x,y,1,1,petrol);r(x+1,y+1,2,1,petrol);r(x+3,y,1,1,petrol)
+  r(x+1,y,2,1,'#64dfc6')
+ }
+ // Enamel heart on the point of his scarf.
+ const pin=['.###.###.','#rrr#rrr#','#rwwrrrr#','#rrrrrrr#','.#rrrrr#.','..#rrr#..','...#r#...','....#....']
+ pin.forEach((row,y)=>[...row].forEach((p,x)=>{
+  if(p!=='.')r(38+x,28+y,1,1,p==='#'?'#722f33':p==='w'?cream:y<4?'#ff5451':'#db324b')
+ }))
+ return c
+}
 
 
 </script><script>
@@ -26049,7 +26283,7 @@ function move(x,y,instant=false,fly=false){
 function perch(){move(...landing(),true)}
 function draw(){pet.innerHTML='<canvas></canvas>';size();renderItems();perch()}
 const needs=['Fullness','Hydration','Affection','Enrichment','Energy','Health'],actions=['Feed','Water','Bond','Play','Nap','Clinic']
-function home(){routines63.stop();syncBird();profileInit();newcomers();track14();life40.onboard();week();countGoals();showFriends();scenery();save();size();compact();roomControls();checkFriend21();if(location.hash)setTimeout(social39.arrival,0);
+function home(){$('result89')?.remove();routines63.stop();syncBird();profileInit();newcomers();track14();life40.onboard();week();countGoals();showFriends();scenery();save();size();compact();roomControls();checkFriend21();if(location.hash)setTimeout(social39.arrival,0);
 
 }
 function earn(key,amount,social=false,bondPoints=1,mash=false,result58=null){
@@ -26144,7 +26378,10 @@ setInterval(()=>{
  c.animate(poses.map(transform=>({transform,transformOrigin:'bottom'})),{duration:650,easing:'steps(6)'})
  }
 },1700)
-if(!save60.recovery()&&firstVisit21())welcome21()
+kricket89($('kr'))
+$('kr').setAttribute('role','img')
+$('kr').setAttribute('aria-label','Kricket, your guide')
+if(!save60.recovery()&&!new URLSearchParams(location.search).has('restore'))firstCare86.boot()
 lane50.start()
 setInterval(()=>{if(!document.hidden&&here()&&$('age'))$('age').textContent=life40.status(birdNow())},15000)
 // Install ambient callbacks after room, resident and care systems are ready.
