@@ -7590,7 +7590,7 @@ function featherPost(){
   const keep=m.choices.filter(i=>!s.unlocked.includes(i))
   m.choices=[...new Set([...keep,...postChoices()])].slice(0,3);save()
  }
- view11(featherPost,arguments,'<small>FEATHER POST · '+postCount13()+' / 47</small><h2>'+(complete?'All letters collected!':m.pick!=null?'Welcome, '+birds[m.pick]+'!':m.steps>=stamps28(m)?'A letter for you!':'Collect '+limit+' stamps')+'</h2><div class=stamps>'+[1,2,3].slice(0,limit).map(i=>'<span class="'+(i<=m.steps?'ready':'')+'">'+(i<=m.steps?'✓':i)+'</span>').join('')+'</div><p>'+(complete?'You’ve met every Feather Post visitor.':m.pick!=null?'You can now adopt this species and raise a breeding pair. Come back tomorrow for another letter.':m.steps>=stamps28(m)?'Pick a visitor to keep in your field guide. The others can visit again.':'Complete '+limit+' care or play activities today.')+'</p>'+'<div class=postcards id=letters></div><p><small>One new species a day. Miss a day? Your progress stays put.</small></p><button onclick="guidebook()">Open field guide</button>')
+ view11(featherPost,arguments,'<small>FEATHER POST · '+postCount13()+' / 47</small><h2>'+(complete?'All letters collected!':m.pick!=null?'Welcome, '+birds[m.pick]+'!':m.steps>=stamps28(m)?'A letter for you!':'Collect '+limit+' stamps')+'</h2><div class=stamps>'+[1,2,3].slice(0,limit).map(i=>'<span class="'+(i<=m.steps?'ready':'')+'">'+(i<=m.steps?'✓':i)+'</span>').join('')+'</div><p>'+(complete?'You’ve met every Feather Post visitor.':m.pick!=null?'You can now adopt this species and raise a breeding pair. Come back tomorrow for another letter.':m.steps>=stamps28(m)?'Pick a visitor to keep in your field guide. The others can visit again.':'Complete '+limit+' care or play activities today.')+'</p>'+'<div class=postcards id=letters></div><p><small>One new species a day. Miss a day? Your progress stays put.</small></p><button onclick="guidebook(&quot;all&quot;)">Browse all species</button>')
  for(let i of m.pick!=null?[m.pick]:m.choices){
  let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+birds[i]+'<small>'+(m.pick!=null?'Adopt':'Unlock')+'</small>';sprite(b.firstChild,i)
  b.onclick=()=>{if(i===162||m!==mail())return featherPost();if(m.pick!=null)return adoption(i);if(s.unlocked.includes(i))return;m.pick=i;s.unlocked.push(i);s.log.push('Discovered '+birds[i]);home();featherPost()}
@@ -8011,7 +8011,7 @@ function firstNest72(){
   invite.replaceChildren(invite.firstChild)
   card.append(invite)
  }else if(b){
-  note.textContent='Raise '+b.name+' to adulthood, then invite a mate. One bird is enough!'
+  note.textContent='When '+b.name+' is an adult, you can invite a mate here. Tap Growth to see how long it takes.'
   card.append(life40.link(b))
  }else if(reserve==null){
   note.textContent='Bring a baby or adult into a room.'
@@ -8023,16 +8023,29 @@ function firstNest72(){
   card.append(button14('Find '+name+' in Reserve',()=>reserve13(reserve)))
  }
 }
+// v101. Use existing sets and item IDs so placed furniture never changes.
+function clubSet101(date=new Date()){
+ return [212,50,200,236,134,248,224,74,98,260,62,272][date.getMonth()]
+}
 function hatchery(){
- view11(hatchery,arguments,'<small>FLOCK · '+s.eggs.length+' OF '+slots14()+' INCUBATORS</small><h2>Hatchery</h2><div id=pair13></div><div id=incubators></div><p id=note></p><details class=more12><summary>Egg guide</summary><p><small>Eggs grow while you’re away. Tap one when it’s ready.</small></p><div class=grades11>'+shellTypes.map(([name,min,base])=>'<span><i style="background:'+base+'"></i>'+name+' · '+min+' min</span>').join('')+'</div></details>')
+ view11(hatchery,arguments,'<small>'+s.eggs.length+' OF '+slots14()+' INCUBATORS IN USE</small><h2>Hatchery</h2><div id=pair13></div><div id=incubators></div><p id=note></p><details class=more12><summary>Egg guide</summary><p><small>Eggs grow while you’re away. Tap one when it’s ready.</small></p><div class=grades11>'+shellTypes.map(([name,min,base])=>'<span><i style="background:'+base+'"></i>'+name+' · '+min+' min</span>').join('')+'</div></details>')
  slots13();firstNest72()
  const panel=$('incubators'),note=$('note')
  // When a clutch is incubating, keep it above the pairing and lab controls.
  if(s.eggs.length)$('pair13').before(panel,note)
  eggTools14()
+ const club=club14(),capacity=slots14()
+ if(club)panel.before(Object.assign(document.createElement('p'),{className:'month101',textContent:'Kricket’s Flock · 2 extra nests included. New eggs hatch 25% sooner.'}))
+ panel.after(button14('Hatchery supplies',hatchShop86))
  for(let i=0;i<Math.max(slots14(),s.eggs.length);i++){
  let e=s.eggs[i],card=document.createElement(e?'button':'div');panel.append(card)
- if(!e){card.className='vacant11';card.innerHTML='<canvas></canvas><small>Empty nest</small>';drawNest(card.firstChild,0);continue}
+ if(club&&i>=capacity-2&&i<capacity)card.classList.add('flock101')
+ if(!e){card.classList.add('vacant11');card.innerHTML='<canvas></canvas><small>Empty nest</small>';drawNest(card.firstChild,0)
+ if(card.classList.contains('flock101')){
+  const g=card.firstChild.getContext('2d')
+  for(const [x,y,w,h,c] of [[40,4,12,4,'#784b26'],[30,8,32,4,'#784b26'],[24,12,44,4,'#784b26'],[20,16,52,9,'#784b26'],[24,16,44,9,'#8ed9cf'],[30,12,32,6,'#8ed9cf'],[40,8,12,5,'#8ed9cf'],[32,14,6,4,'#fffbe3'],[28,18,4,4,'#fffbe3'],[16,24,60,3,'#f8c96b'],[27,34,38,4,'#784b26'],[32,34,28,2,'#f8c96b']]){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ }
+ continue}
  card.innerHTML='<strong></strong><canvas></canvas><b>'+shellTypes[e.shell][0]+'</b><progress></progress><small>'+birds[e.i]+'</small>'
  eggArt(card.querySelector('canvas'),e)
  card.onclick=()=>{
@@ -8695,7 +8708,7 @@ function pages13(i){return s.flock.filter(b=>b.i===i)}
 function count13(i){return count14(i)}
 function album13(){
  let total=roster.reduce((n,i)=>n+count13(i),0),complete=roster.filter(i=>count13(i)===coats.length).length
- view11(album13,arguments,'<small>'+total+' / '+roster.length*coats.length+' · '+Math.floor(total*100/(roster.length*coats.length))+'% PORTRAITS · '+complete+' COMPLETE</small><h2>Species & colors</h2><button onclick="rewards13()">Collection rewards ★</button><p>Tap a species for its 31 colors and mystery journal.</p><button onclick="lane93.journal()">✦ Mystery colors</button><div class=book13 id=pages13></div>')
+ view11(album13,arguments,'<small>'+total+' / '+roster.length*coats.length+' · '+(total>0&&total*100<roster.length*coats.length?'&lt;1':Math.floor(total*100/(roster.length*coats.length)))+'% FOUND · '+complete+' SPECIES COMPLETE</small><h2>Species & colors</h2><button onclick="rewards13()">Collection rewards ★</button><p>Tap a species for its 31 colors and mystery journal.</p><button onclick="lane93.journal()">✦ Mystery colors</button><div class=book13 id=pages13></div>')
  lane95.tabs98(pop.querySelector('h2'))
  $('pages13').before(lane50.guides())
  let counts=new Map(roster.map(i=>[i,count13(i)]));for(let i of [...roster].sort((a,b)=>counts.get(b)-counts.get(a))){
@@ -10009,7 +10022,7 @@ function rank14(){return ['Bird Enthusiast','Bird Keeper','Aviculturist','Expert
 function journal14(){
  let l=level(),a=roster.filter(completePage52).length
  let goals=[['First hatch',amount('hatches')],['Rare plumage',s.flock.some(b=>rarity14(b)>=2)],['Golden plumage',s.flock.some(b=>rarity14(b)>=4)],['First complete page',a],['Collector',a>=3],['A lifetime',s.flock.some(b=>b.retired&&b.parents?.length||ageOf(b)===3&&(b.first14??b.xp)<8)],['Sixteen personalities',new Set(s.flock.map(b=>b.nature)).size>=16],['Trainer',s.flock.some(b=>badges14(b).length)],['Three generations',s.flock.some((b,j)=>gen14(j)>=3)],['Show winner',amount('wins14')],['Best friends',Object.values(s.bonds).includes(10)],['Interior artist',sets.some((_,j)=>models.every((_,k)=>s.items[50+j*12+k]))],['Photographer',s.photos.length>=5],['Encore',s.flock.some(b=>b.encore)],['Courage',s.flock.some(b=>b.brave)],...[2,5,10,20,35,50,75,100].map(n=>['Level '+n,l>=n])]
- page14(journal14,arguments,rank14(),'<progress value="'+(l===100?15:xp14()%15)+'" max=15></progress><p>Level '+l+' / 100 · '+(l===100?'Maximum':(15-xp14()%15)+' XP to go')+'</p><button onclick="lane95.archive()">Kricket’s Keeper’s Journal</button><div id=goals14 class=grid14></div><div id=records50></div>',[['Awards',trophyMenu],['Cup ribbons',shelf23]],'KEEPER JOURNAL')
+ page14(journal14,arguments,rank14(),'<progress value="'+(l===100?15:xp14()%15)+'" max=15></progress><p>Level '+l+' / 100 · '+(l===100?'Maximum':(15-xp14()%15)+' XP to go')+'</p><button onclick="lane95.archive()">Kricket’s Journal</button><div id=goals14 class=grid14></div><div id=records50></div>',[['Awards',trophyMenu],['Cup ribbons',shelf23]],'KEEPER JOURNAL')
  let grid=$('goals14')
  grid.before(balance58.card())
  lane50.journal($('records50'),goals)
@@ -10355,10 +10368,10 @@ const bonusThemes14=['Cherry Blossom Garden','Winter Wonderland','Desert Oasis',
 for(let name of bonusThemes14)models.forEach((m,k)=>{goods.push([name+' '+m,16]);widths.push(widths[k+50])})
 const catalog14=[...([100,550,1200,2600,7000,15000].map((n,k)=>[n+' gold feathers',[.99,4.99,9.99,19.99,49.99,99.99][k],n+' feathers · consumable',()=>s.f+=n])),...packs14,
  null, // Reserve retired product 11 so existing test receipts keep their IDs.
- ['Kricket’s Flock',7.99,'No ads while active. 600 Gold Feathers, 6 Mutation Charms, 4 Growth Potions and 12 blue furnishings each term. Claim 15 Gold Feathers and 50 hearts daily. Two extra incubators and 25% less time for new eggs. Includes Club Moonrise, Moonlight paper, a tiara and a seasonal pin while available. Each test term lasts 30 days.',()=>{
+ ['Kricket’s Flock',7.99,'No ads while active. 600 Gold Feathers, 6 Mutation Charms, 4 Growth Potions and 12 themed furnishings each month. Claim 15 Gold Feathers and 50 hearts daily. Two extra incubators and 25% less time for new eggs. Includes Club Moonrise, Moonlight paper, a tiara and a seasonal pin while available. Each test term lasts 30 days.',()=>{
   s.f+=600;bag14('new',6);bag14('potion',4);boutique38.grantTerm();W.club=Math.max(W.club||0,Date.now())+30*day13
   if(!W.wear.includes(6))W.wear.push(6)
-  for(let id=122;id<134;id++)storeGift13(id)
+  const first=clubSet101();for(let id=first;id<first+12;id++)storeGift13(id)
  }],
  ...[...sets,...bonusThemes14].map((name,j)=>[name,2.99,'All 12 coordinated pieces in this room · one time',()=>{for(let k=0;k<12;k++)storeGift13((j<8?50:200)+12*(j%8)+k)}])]
 function preview14(){navigation27.show()}
@@ -11130,7 +11143,7 @@ function welcome21(replay=false){
  if(typeof beta74!=='undefined')beta74.note?.('Tutorial')
  pop.setAttribute('closedby','none')
  stack11=[]
- modal('<section class="guide21 lesson86" id="intro86"><small id="head89" tabindex="-1" autofocus>KRICKET’S TUTORIAL · 1 OF 2</small><h2>Breed your own flock</h2><canvas id="guideBird21" role="img" aria-label="Kricket, the turquoise bird in the gold scarf, between two friends"></canvas><div class="census86"><b>'+roster.length+' species</b><span></span><b>'+coats.length+' colors each</b></div><p>I’m Kricket, the one in the gold scarf! Pair two unrelated adults of the same species in the Hatchery to discover new colors.</p><div class="coins86"><div><canvas id="heart86" aria-hidden="true"></canvas><b>+3 hearts</b><span>Feed a free snack or give a drink.</span></div><div><canvas id="feather86" aria-hidden="true"></canvas><b>+1 feather</b><span>Every 5 rewarded activities.</span></div></div><p>Spend either in the Store. Let’s try a free snack together!</p><button class="go" id="guideNext21">Choose my free chick</button><div class="quick86" id="quick86"><button id="skip86">Skip tutorial</button></div></section>')
+ modal('<section class="guide21 lesson86" id="intro86"><small id="head89" tabindex="-1" autofocus>KRICKET’S TUTORIAL · 1 OF 2</small><h2>Care for your flock</h2><canvas id="guideBird21" role="img" aria-label="Kricket, the turquoise bird in the gold scarf, between two friends"></canvas><div class="census86"><b>'+roster.length+' species</b><span></span><b>'+coats.length+' colors each</b></div><p>I’m Kricket, in the gold scarf! First, let’s feed a bird together. Later, you can pair adult birds in the Hatchery to discover new colors.</p><div class="coins86"><div><canvas id="heart86" aria-hidden="true"></canvas><b>+3 hearts</b><span>Feed a free snack or give a drink.</span></div><div><canvas id="feather86" aria-hidden="true"></canvas><b>+1 feather</b><span>Every 5 rewarded activities.</span></div></div><p>Use hearts and feathers in the Store. Your first snack is free.</p><button class="go" id="guideNext21">Choose my free chick</button><div class="quick86" id="quick86"><button id="skip86">Skip tutorial</button></div></section>')
  pop.lastChild.hidden=true
  $('intro86').prepend(speaker32.button('introSound32'))
  firstCare86.picture($('guideBird21'))
@@ -12182,7 +12195,7 @@ const supplyInfo26={potion:'Grow a baby or juvenile into an adult. Your stored p
  growth:'Feed in Care → Growth to shorten the timer once per stage.',
  boost:'Cuts the remaining wait for one egg in half. Pick an egg in the Hatchery.',
  instant:'Finish the timer on one egg and hatch it now. Pick an egg in the Hatchery.',
- new:'Hatch a color missing from your collection, chosen from this pair’s possible colors. Choose a pair or visiting mate in the Hatchery.',
+ new:'A Mutation Charm gives your next chick a color you haven’t collected for its species. In the Hatchery, choose a pair or invite a mate, then select Mutation charm before nesting. If the pair has no new colors left, try another pair.',
  gold:'Hatch a rare or higher pattern from this pair. The color can be one you own. Choose a pair or visiting mate in the Hatchery.',
  double:'Two eggs in one nest. Keep two incubators free.',
  refresh:'End one pair’s rest period so they can nest again now. Select that pair in the Hatchery.',
@@ -12805,7 +12818,7 @@ const navigation27=(()=>{
  // The items here match the IDs granted by packs14. Inspection is read-only.
  function contents86(i){
   const line=(title,kind,hint)=>({title,kind,hint})
-  const supply=(key,noun)=>line(noun,hatchGoods86[key].icon,hatchGoods86[key].hint+'.')
+  const supply=(key,noun)=>line(noun,hatchGoods86[key].icon,key==='new'?supplyInfo26.new:hatchGoods86[key].hint+'.')
   const group=(title,members)=>({title,members})
   const feathers=n=>line(n.toLocaleString('en-US')+' feathers','feather','Spend on décor, upgrades or treats.')
   const pieces=(base,count=12)=>Array.from({length:count},(_,j)=>base+j)
@@ -12820,7 +12833,7 @@ const navigation27=(()=>{
    case 9:return [collection('12 purple furnishings',110),group('2 toys',home(24,31)),group('Star pin & daisy',[accessory(5),accessory(2)])]
    case 10:return [feathers(2000),line('20 reserve spaces','house','Room for 20 more birds in the reserve.'),collection('12 rose furnishings',50),group('4 toys',home(...pieces(24,4))),group('Crown & bow',[accessory(3),accessory(1)])]
 
-   case 12:return [line('No ads','adfree','Claim optional rewards instantly while your membership is active. Daily limits apply.'),line('600 Gold Feathers','feather','At the start of each month.'),line('15 Gold Feathers + 50 hearts','heart','Claim once each day while active.'),line('2 extra incubators','nest','New eggs take 25% less time. Eggs keep their timers if membership ends.'),supply('new','6 Mutation Charms each month'),line('4 Growth Potions each month','growth','Grow a baby or juvenile into an adult.'),collection('12 blue furnishings each month',122),group('Storybook & outfits',[line('Club Moonrise','album','A matching cover and portrait frame.'),line('Moonlight paper','album','A new paper style for your storybooks.'),accessory(6),line('Collectible pin','coach','One per term while new pins remain.')])]
+   case 12:return [line('No ads','adfree','Claim optional rewards instantly while your membership is active. Daily limits apply.'),line('600 Gold Feathers','feather','At the start of each month.'),line('15 Gold Feathers + 50 hearts','heart','Claim once each day while active.'),line('2 extra incubators','nest','Two extra nests appear in Flock → Hatchery while you’re a member. New eggs hatch 25% sooner. Eggs keep their timers if membership ends.'),supply('new','6 Mutation Charms each month'),line('4 Growth Potions each month','growth','Grow a baby or juvenile into an adult.'),collection('12 themed furnishings each month',clubSet101()),group('Storybook & outfits',[line('Club Moonrise','album','A matching cover and portrait frame.'),line('Moonlight paper','album','A new paper style for your storybooks.'),accessory(6),line('Collectible pin','coach','One per term while new pins remain.')])]
    default:return [collection('12 matching pieces',packBase(i))]
   }
  }
@@ -12836,6 +12849,7 @@ const navigation27=(()=>{
   const part=contents86(i)[j]
   const root=page(inspect86,[i,j],part.title,'shelf27')
   root.append(node('small','notice27',productTitle(i)+' · Preview only'))
+  if(i===12&&part.members?.length===12)root.append(node('p','month101','This month’s set is '+goods[clubSet101()][0].replace(/ settee$/i,'')+'. The theme changes each month.'))
   const grid=node('div',part.members?'offers27 inside86':'single86')
   for(const p of part.members||[part]){
    const row=node('div','offer27 part86'),art=node('div','artwell27'),copy=node('div','caption27')
@@ -12844,7 +12858,9 @@ const navigation27=(()=>{
    copy.append(node('small','',p.hint))
    row.append(art,copy);grid.append(row)
   }
-  root.append(grid,btn('Back to '+productTitle(i),goBack11,'go'))
+  root.append(grid)
+  if(part.kind==='charm'||(i===12&&part.title==='2 extra incubators'))root.append(btn('Visit Hatchery',hatchery,'visit101'))
+  root.append(btn('Back to '+productTitle(i),goBack11,'go'))
  }
  function packingList86(root,i){
   root.append(node('small','open86','Tap to see what’s inside'))
@@ -12854,7 +12870,7 @@ const navigation27=(()=>{
    const members=part.members||[part],art=node('span','swatch86')
    art.append(perkPic86(members[0]))
    caption.append(node('b','',part.title))
-   const hint=part.members?(members.length>2?'See all '+members.length+' pieces':members.map(m=>m.title).join(' & ')):part.hint
+   const hint=part.kind==='charm'?'How to hatch a new color':part.members?(members.length>2?'See all '+members.length+' pieces':members.map(m=>m.title).join(' & ')):part.hint
    if(hint.toLowerCase()!==part.title.toLowerCase())caption.append(node('small','',hint))
    const arrow=node('strong','','›');arrow.setAttribute('aria-hidden','true')
    el.append(art,caption,arrow);list.append(el)
@@ -13030,7 +13046,7 @@ const navigation27=(()=>{
   }else if(key==='Home'){
    add('Rooms','Visit, unlock & move birds','house',property)
    add('Decorate','Arrange your room',4,()=>catalog())
-   add('Kricket’s Keeper’s Journal','Valley stories','tales96',lane95.archive)
+   add('Kricket’s Journal','Valley stories','tales96',lane95.archive)
    add('Village',lane95.villageHint(),'village40',()=>village37.open())
    add('Progress','Levels & awards',42,journal14);add('How to play','Care & breeding','map',()=>tour(0))
    links(root,[['Settings',preferences]])
@@ -26303,7 +26319,7 @@ const tips87=(()=>{
   }
   const done=make('button','go','Got it')
   done.type='button'
-  dialog.append(make('small','auto87','Tap Tips in any menu for help.'),done)
+  dialog.append(make('small','auto87','Look for Tips at the top of a menu.'),done)
   done.onclick=()=>hide(true)
   dialog.addEventListener('cancel',e=>{e.preventDefault();hide(true)})
   document.body.append(dialog)
@@ -27062,7 +27078,7 @@ function quest(){
  if(awake()){
   el(r,'p','Prism’s light reaches the valley again. Ember Roost is on your map.')
   btn(r,'Visit Ember Roost',property)
-  btn(r,s.flock.some(b=>b.i===162)?'Open field guide':'Welcome Prism for free',()=>s.flock.some(b=>b.i===162)?guidebook():adoption(162),'',true)
+  btn(r,s.flock.some(b=>b.i===162)?'Browse all species':'Welcome Prism for free',()=>s.flock.some(b=>b.i===162)?guidebook('all'):adoption(162),'',true)
  }else{
   el(r,'p','The Phoenix sleeps beneath Ember Roost. Restore all ten buildings and discover five different special colors to bring warmth back to the valley.')
   if(ready())btn(r,'Wake Prism',()=>{
@@ -27079,7 +27095,7 @@ function quest(){
  if(awake()||ready())btn(r,'Read the legend',()=>chapter(3))
 }
 function archive(){
- const r=page(archive,[],'Kricket’s Keeper’s Journal','Little Wing Lane')
+ const r=page(archive,[],'Kricket’s Journal','Little Wing Lane')
  scene(r,11,1)
  books.forEach(([name,...pages],i)=>{
   if(unsealed(i))btn(r,name,()=>chapter(i),state().pages[i]===pages.length?'Read again':pages.length+' pages')
@@ -27089,7 +27105,7 @@ function archive(){
 
 }
 function chapter(i,n=0){
- const [title,...pages]=books[i],r=page(chapter,[i,n],title,'Kricket’s Keeper’s Journal · '+(n+1)+' / '+pages.length)
+ const [title,...pages]=books[i],r=page(chapter,[i,n],title,'Kricket’s Journal · '+(n+1)+' / '+pages.length)
  scene(r,10+i,n)
  el(r,'p',pages[n])
  if(n===pages.length-1){
@@ -27173,7 +27189,7 @@ function whenNext(r){
  el(r,'div','Today’s trip is complete. Your flock can go again '+new Date(d.next).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+'.','wait95')
  btn(r,'Practice adventures',()=>adventures(true),'Try any path without rewards',true);keepsakeLink98(r)
   if(d.extra99!==d.next&&Object.keys(d.paths).length<24)btn(r,'One extra trip · 15 feathers',()=>lux99.buy('Extra adventure',15,'One more rewarded trip today. Each ending gives its collectible once.',()=>waiting()&&d.extra99!==d.next,()=>{d.extra99=d.next;d.next=0},()=>adventures()),'Once per day · Use before midnight')
- btn(r,'Kricket’s Keeper’s Journal',archive)
+ btn(r,'Kricket’s Journal',archive)
  setTimeout(()=>{if(r.isConnected&&pop.open)adventures()},Math.max(100,Math.min(2147483647,d.next-Date.now()+100)))
 }
 function adventures(practice=false){ practice=practice===true
@@ -27974,14 +27990,14 @@ function welcome97(){
   if(busy||arranging||document.querySelector('dialog[open]'))return setTimeout(offer,1300)
   if(!commit(()=>s.journal97=true))return
   pop.removeEventListener('close',schedule);document.removeEventListener('visibilitychange',schedule)
-  const r=page(welcomeCard,[],'Kricket’s Keeper’s Journal','Found at the Aviary')
+  const r=page(welcomeCard,[],'Kricket’s Journal','Found at the Aviary')
   function welcomeCard(){archive()}
   r.classList.add('welcome97');pop.lastChild.hidden=true
   const hero=scene(r,11,1);r.prepend(hero)
   const book=el(r,'div','','seal97');hero.after(book);const cover=el(book,'canvas');lane50.tile(cover,'Keeper journal')
   el(r,'p','“I saved this for you!” Kricket lifts a turquoise feather from a worn little book.')
   el(r,'p','Discover why the valley fell quiet, who raised Kricket and what happened to the Phoenix. More stories unfold as you restore the village.')
-  el(r,'small','Read anytime in Home → Kricket’s Keeper’s Journal.')
+  el(r,'small','Read anytime in Home → Kricket’s Journal.')
   btn(r,'Open the journal',()=>{stack11=[];archive()},'',true)
   btn(r,'Read later',()=>pop.close())
  }
@@ -29779,4 +29795,16 @@ if(!save60.damaged&&new URLSearchParams(location.search).has('restore')){
 #pop .extras100 summary{font-weight:bold;cursor:pointer}
 #pop .extras100 button{width:100%;margin-top:9px}
 #pop .extras100 small{display:block}
+</style><style>
+#pop #incubators .flock101{background:linear-gradient(#fff5cf,#c1ebe2);border:2px solid #976421;color:#214839}
+#pop #incubators .flock101:after{display:block;content:'★ Club';font:750 14px/1.4 system-ui;color:#225644}
+#pop #incubators .flock101.ready11{background:#d9edb2;border-color:#446438}
+#pop #incubators{margin-bottom:13px}#pop #incubators .flock101:nth-child(4):nth-last-child(2),#pop #incubators .flock101:nth-child(5):last-child{transform:translateX(calc(50% + 3px))}
+#pop button.visit101{display:block;margin:12px auto}
+#pop .month101{background:#e0efdc;color:#254c39;padding:9px;border-radius:12px;font:650 15px/1.4 system-ui}
+#pop .market84 #tiles16>button small,#pop #tiles16>button small,#pop .market84 button.premium100 small,#pop .caption27 small,#pop .packing86 button small,#pop .notice27,#pop .notice84,#pop .shelves84 .info84 small{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#pop .market84 #tiles16>button,#pop .packing86 button,#pop .caption27{height:auto;min-width:0;overflow-wrap:anywhere}
+#pop .crumb11 button,#pop .close27 button,#pop .tabs27 button,#pop .tabs27 span,#pop .exit11 button{min-height:44px;min-width:44px}
+#pop button:focus-visible,#pop summary:focus-visible{outline:3px solid #196452;outline-offset:1px}
+@media(max-width:355px){#pop .packing86 button{padding-inline:5px}#pop .offers27.inside86{grid-template-columns:1fr}}
 </style></html>
