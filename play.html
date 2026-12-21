@@ -4622,12 +4622,13 @@ function showFriends(){
  clearLanding19(parseFloat(pet.style.left),parseFloat(pet.style.top))
 }
 function birdCard(preferred=s.invited){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Play together','Who would you like to play with?',()=>birdCard(preferred))
  const ids=friendList(),b=birdNow()
- if(!ids.length)return page14(birdCard,[],'Play together',face13(s.active)+'<p>'+safe(b.name)+' needs a playmate in this room.</p>',[['Move a bird here',residents,true],[freeFriend()?'Adopt a free baby':'Adopt a bird',guidebook]])
+ if(!ids.length)return page14(birdCard,[],'Play together',face13(s.active)+'<p>'+safe(b.name)+' needs a playmate in this room.</p>',[['View friendships',()=>friends90.open()],['Move a bird here',residents,true],[freeFriend()?'Adopt a free baby':'Adopt a bird',guidebook]])
  let j=ids.includes(preferred)?preferred:ids[0]
  view11(birdCard,[j],'<small>PLAY TOGETHER</small><h2 id="pairNames22"></h2><div class="duo22">'+face13(s.active)+'<b>♥</b><canvas id="pal22"></canvas></div><div id="choose22"></div><p id="bond22"></p><div class="grid14" id="dates22"></div><p><button id="snap22">Take a photo together</button></p>')
  draw13()
+ $('snap22').after(button14('View friendships',()=>friends90.open(s.active,j)))
  if(ids.length>1){
   let pick=document.createElement('select')
   pick.setAttribute('aria-label','Choose a playmate')
@@ -4642,7 +4643,7 @@ function birdCard(preferred=s.invited){
   $('bond22').textContent=relation14(j)+' · Friendship '+love+'/10'
   row.replaceChildren()
   function activity(name,need,go){
-   const btn=button14(name+(love<need?' · Level '+need:''),go,false,love<need)
+   const btn=button14(name+(love<need?' · Needs '+need+' friendship points':''),go,false,love<need)
    row.append(btn)
   }
   activity('Pass the ball',0,()=>socialize(j,false,false,'ball'))
@@ -4799,7 +4800,7 @@ function todayMenu(){
    row.append(checked)
   }else row.append(button14(here()?label:'Choose bird',()=>{
    if(q!==daily())return todayMenu()
-   if(!here())return residents()
+   if(!here())return chooseShopBird90('Wishes','Who would you like to visit?',()=>q===daily()?start():todayMenu())
    start()
   }))
   $('wishRows25').append(row)
@@ -4906,7 +4907,7 @@ s.stats??={};s.ribbons??=[];s.links??=[];s.wishes??=[];s.stock??={};s.options??=
 const tickStat=(k,n=1)=>s.stats[k]=(s.stats[k]||0)+n
 const amount=k=>s.stats[k]||0
 const datePart=d=>new Date(d).toDateString().slice(4,10)
-const bondNames=['Stranger','Familiar','Trusting','Friendly','Affectionate','Best friend','Soulmate']
+const bondNames=['Just met','Warming up','Trusting','Friendly','Affectionate','Best friend','Soulmate']
 const trust=b=>[2,5,9,14,20,28].filter(n=>(b.trust||0)>=n).length
 function newcomers(){
  for(let [i,b] of s.flock.entries()){
@@ -4914,9 +4915,9 @@ function newcomers(){
  b.adopted??=Date.now();if(!b.birth){b.approx=true;b.birth=b.adopted}
  }
 }
-function careBond(points=1){
+function careBond(points=1,announce=true){
  let b=birdNow(),p=trust(b);b.trust+=points;tickStat('care')
- if(p!==trust(b)){s.log.push(b.name+' · '+bondNames[trust(b)]);say(b.name+' reached '+bondNames[trust(b)]+'! Open Bond for a new interaction.')}
+ if(p!==trust(b)){s.log.push(b.name+' · '+bondNames[trust(b)]);if(announce)say(b.name+' trusts you more! Try something new in Bond.')}
 }
 const acts=['Sit together','Offer a snack','Step up','Call for attention','Head scratches','Special greeting','Heart dance']
 function bondMenu(){return bond43.menu()}
@@ -5015,14 +5016,14 @@ function tour(j=0){
   else if(!lane50.tile(c,kind))storeArt27(c,kind)
   grid.append(item)
  }
- action('Care · Feed','Feed free for hearts. Favorites give double trust.','food',()=>here()?snackMenu(undefined,true):residents())
+ action('Care · Feed','Feed free for hearts. Favorites give double trust.','food',()=>here()?snackMenu(undefined,true):chooseShopBird90('Feed','Who gets a snack?',()=>snackMenu(undefined,true)))
  action('Play · Goals','Tap Collect for 3 hearts and 2 feathers per goal.','Goals',()=>tasks14())
  action('Flock · Hatchery','Breed unrelated adults of the same species or invite a mate.','Hatchery',hatchery)
  action('Flock · Collection','Discover '+roster.length+' species with '+coats.length+' colors each.','Collection',album13)
  action('Play · Games','Win a mini-game. Earn more with new stars.','play',arcade)
  action('Store','Pay with hearts or feathers. You choose.','shop',market14)
  action('Home · Decorate','Place toys and furniture you own.',296,()=>catalog())
- action('Care · Growth','Try free berry mash to grow faster.','growth',()=>here()?life40.open():residents())
+ action('Care · Growth','Check the timer and choose when to molt.','growth',()=>here()?life40.open():chooseShopBird90('Growth','Whose growth would you like to see?',()=>life40.open()))
  const more=document.createElement('details'),summary=document.createElement('summary')
  more.className='details27';summary.textContent='Training, adoption & rooms';more.append(summary)
  more.append(button14('Teach a trick',()=>training14()),button14('Adopt a bird',()=>guidebook()),button14('Explore the rooms',()=>property()))
@@ -7216,7 +7217,7 @@ function bathe(){
  let start=performance.now()
  function splash(now){
  let t=now-start
- if(t>3350){c.hidden=true;pet.firstChild.style.translate='';busy=false;panel.inert=false;paintBird();tickStat('baths');s.v[3]=100;earn(3,6);say('All fluffed up! · '+receipt());return}
+ if(t>3350){c.hidden=true;pet.firstChild.style.translate='';busy=false;panel.inert=false;paintBird();tickStat('baths');s.v[3]=100;earn(3,6,false,1,false,null,{bath:true});return}
  c.getContext('2d').clearRect(0,0,60,52);r(10,44,40,7,sea,1);r(8,42,44,3,'#98edff',1)
  if(t>780){let p=Math.abs(Math.sin(t/160));paintBird(t);pet.firstChild.style.translate='0 '+(10*p)+'%'
  for(let k=0;k<12;k++)r(30+Math.cos(k*3)*p*26,39-p*(6+k*2),2,2,'#bcefff')}
@@ -7395,7 +7396,7 @@ function flyPlay(i,obj,j,auto){
 }
 
 function agesPreview(i,v=0){
- view11(agesPreview,arguments,'<small>GROWTH GUIDE</small><h2>'+birds[i]+'</h2><select aria-label="Species" id=ageSpecies>'+roster.filter(n=>n!==163||s.unlocked.includes(n)).map(n=>'<option value="'+n+'" '+(n===i?'selected':'')+'>'+birds[n]+'</option>').join('')+'</select><div id=growth9></div><strong>'+safe(label14(i,v))+'</strong><p>Time continues offline. Care and berry mash help you grow sooner. Both adult stages can breed. Choose the senior molt when ready.</p><button onclick="guidebook()">Field guide</button>')
+ view11(agesPreview,arguments,'<small>GROWTH GUIDE</small><h2>'+birds[i]+'</h2><select aria-label="Species" id=ageSpecies>'+roster.filter(n=>n!==163||s.unlocked.includes(n)).map(n=>'<option value="'+n+'" '+(n===i?'selected':'')+'>'+birds[n]+'</option>').join('')+'</select><div id=growth9></div><strong>'+safe(label14(i,v))+'</strong><p>The timer runs while you’re away. Open Care, then Growth, to choose when to molt. Both adult stages can breed.</p><button onclick="guidebook()">Field guide</button>')
  $('ageSpecies').onchange=e=>agesPreview(+e.target.value,v)
  $('growth9').classList.add('five40')
  ;['Baby','Young','Adult','Mature','Senior'].forEach((a,k)=>{
@@ -7420,7 +7421,7 @@ function pay(n){
  refreshBar()
  return gained
 }
-function receipt(){return balance58.receipt()+(gained?' · +'+gained+' 🪶':budget().earned>=20?' · Feather limit reached':'')}
+function receipt(){return balance58.receipt()+(gained?' and '+gained+(gained===1?' feather':' feathers'):'')}
 function clock(){
  let w=budget()
  if(!w.until)return '20 available'
@@ -8016,6 +8017,11 @@ function id12(j=s.active){
  const cover=passport12(b,j),tabs=document.createElement('div')
  tabs.className='chapters86'
  tabs.append(chapter86('Memories',()=>story35.open(j)),chapter86('Family tree',()=>lineage(j)))
+ if(!b.guest28&&(!b.away||b.away==='reserve')){
+  const compare=button14('Friendships',()=>friends90.open(j))
+  compare.className='link90'
+  tabs.append(compare)
+ }
  cover.querySelector('dl').before(tabs)
  $('badge12').append(cover)
  lane50.nameplate($('badge12'),b)
@@ -9665,7 +9671,7 @@ function perform14(c,i){
  requestAnimationFrame(tick)
 }
 function training14(){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Training','Who would you like to train?',training14)
  let b=birdNow()
  page14(training14,arguments,'Train '+b.name,'<div class="intro84">'+face13(s.active)+'<span><b>Favorite trick · '+skills14[skill14(b)]+'</b>Master a trick at 9/9.</span></div><p id="theater21"></p>',skills14.map((k,i)=>[k+' · '+((b.tricks[k]||0)>=9?'★':(b.tricks[k]||0)+'/9'+(practice15(b,i)>1?' ♥':'')),()=>lesson14(i)]))
  let cards=skills14.filter(k=>b.tricks[k]>0)
@@ -9973,7 +9979,7 @@ function tasks14(period25='today',message=''){
    info.textContent=prize?.date===localISO(Date.now())?prize.bird+' brought you '+morning81.contents(prize).join(' · ')+'. See Wallet › Morning gifts.':'Today’s gift is already yours. Check back tomorrow.'
    $('gift25').append(info)
   }else if(!waiting)$('gift25').append(button14('Check on your bird',()=>{
-   if(!here())return residents()
+   if(!here())return chooseShopBird90('Morning gift','Who would you like to visit?',()=>pop.close())
    pop.close()
   },true))
  }
@@ -10075,8 +10081,33 @@ function wear14(g,n,x,y,crest,radius){
  else if(n===4){r(a,b,10,5,'#317891');r(a-2,b+4,14,2,'#8ddde5');r(a,b+2,10,2,'#edc458')}
  else{let col=n===6?'#eebfff':'#ffcd44';r(a,b+3,11,4,'#9e601b');r(a,b+2,11,3,col);for(let k of [0,4,8])r(a+k,b,3,3,col);r(a+4,b+2,3,2,'#e94874')}
 }
+// Enter a bird-specific department without moving any birds to the empty room.
+// This one-time choice isn't part of the return path to the store.
+function chooseShopBird90(department,question,open){
+ const candidates=ids13(b=>live13(b)&&s.houses[b.room]&&visible76(b.room))
+ view11(chooseShopBird90,arguments,'<small>'+safe(department)+'</small><h2>'+safe(question)+'</h2><p>'+safe(house().name)+' is empty. Visit a bird to continue.</p><div id="shopBird90" class="rows13"></div>')
+ const list=$('shopBird90')
+ if(!candidates.length){
+  list.append(button14('Adopt a bird',()=>guidebook()),button14('Visit the Reserve',()=>reserve13()))
+  return
+ }
+ for(const j of candidates){
+  const b=s.flock[j],loc=b.room
+  const pick=button14('',()=>{
+   if(!pop.open||!pick.isConnected||stack11.at(-1)?.fn!==chooseShopBird90)return
+   if(!live13(b)||s.flock[j]!==b||b.room!==loc||!s.houses[loc]||!visible76(loc))return chooseShopBird90(department,question,open)
+   enterRoom(loc,j,true)
+   if(!here()||s.active!==j)return chooseShopBird90(department,question,open)
+   stack11.pop()
+   open()
+  })
+  pick.innerHTML=face13(j)+'<span>Visit '+safe(b.name)+' <small>in '+named(loc)+'</small></span>'
+  list.append(pick)
+ }
+ draw13()
+}
 function closet14(n=birdNow()?.wear||0){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Outfits','Who would you like to dress up?',()=>closet14())
  let b=birdNow(),medal=b.dream40?.award?200+b.dream40.goal:null
  if(n>=200&&n!==medal)n=0
  let own=!n||n===medal||W.wear.includes(n)||n>=100&&b.tricks[skills14[n-100]]>=9,heart=n<3,price=heart?5:14
@@ -10107,7 +10138,7 @@ function upgrades14(){
   sale('Care helper',6,true,()=>W.auto=Math.max(W.auto||0,Date.now())+1800000,'Keep the active bird’s needs at 90 or better for 30 minutes. Care follows you when you switch birds.',stillHere)
   if((b.tricks[k]||0)<8)sale('Coaching',2,true,()=>b.tricks[k]=Math.min(8,(b.tricks[k]||0)+2),'Practice '+k+' up to 8/9. Earn mastery in Training.',()=>stillHere()&&(b.tricks[k]||0)<8)
  }
- page14(upgrades14,arguments,'Sanctuary upgrades','<div class="intro84"><span><b>'+named(s.loc)+' · '+locals().length+'/'+cap14(s.loc)+' birds</b>'+slots14()+' incubators · '+(1+(W.nests||0))+' breeding nest'+(W.nests?'s':'')+'</span></div>',[['Hatchery',()=>hatchShop86()],['Destinations',trips14],...rows])
+ page14(upgrades14,arguments,'Sanctuary upgrades','<div class="intro84"><span><b>'+named(s.loc)+' · '+locals().length+'/'+cap14(s.loc)+' birds</b>'+slots14()+' incubators · '+(1+(W.nests||0))+' breeding nest'+(W.nests?'s':'')+'</span></div>',[['Hatchery',()=>hatchShop86()],['Destinations',()=>W.trip||here()?trips14():chooseShopBird90('Destinations','Who’s going exploring?',()=>trips14())],...rows])
  const featured=document.createElement('div')
  featured.id='boosts53'
  featured.append(upgrades53.potionButton(),upgrades53.roomButton(s.loc))
@@ -10118,7 +10149,7 @@ function repeatItem71(i){
   ?' You already own '+goods[i][0]+'. Buy another copy?':''
 }
 function treats14(){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Treats','Who gets a treat?',()=>treats14())
  let b=birdNow(),add=(k,n)=>s.v[k]=Math.min(100,s.v[k]+n)
  const hungry=()=>s.v[0]<100||s.v[2]<100
  let offers=[
@@ -10538,7 +10569,7 @@ function scene15(c,b,i,round,t,total){
  g.save();g.translate(Math.round(x),Math.round(y));g.scale(dir*stretch,1);g.rotate(angle);g.drawImage(sprite,-28,-48);g.restore();after()
 }
 function lesson14(i){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Training','Who would you like to train?',()=>lesson14(i))
  let b=birdNow(),name=skills14[i],score=b.tricks[name]||0,steps=3+Math.floor(Math.min(score,8)/3),goal=0,locked=false,bonus=practice15(b,i)
  page14(lesson14,arguments,name,'<canvas width=192 height=104 id=studio15></canvas><p id=cue14></p><progress id=lessonBar max='+steps+' value=0></progress><div id=targets14></div>',[['All tricks',training14]],b.name+' · '+score+'/9 mastery')
  let c=$('studio15'),row=$('targets14'),label=$('cue14')
@@ -10830,7 +10861,7 @@ function collectionMenus27(title){
  let groups={
  Games:[['Mini-games','Skill challenges',31,arcade],['Play ball','Play with your bird',26,()=>{pop.close();care(3)}]],
  Camera:[['Room photo','Capture this moment',49,()=>photo()],['Portraits','One bird or a group',14,()=>lane50.studio()],['Photo album','Saved pictures',42,()=>album()]],
- Flock:[['My birds','Storybooks & family',47,flock],['Adopt','Meet new arrivals',43,guidebook],['Hatchery','Eggs and genetics',45,hatchery],['Collection','Species and colors',42,album13],['Reserve',saved13().length?saved13().length+' in the grove':'Visit the falls',1,reserve13],['Sanctuary','Seniors and mentors',7,sanctuary]]
+ Flock:[['My birds','Storybooks & family',47,flock],['Adopt','Meet new arrivals',43,guidebook],['Friendships','Compare two birds',0,()=>friends90.open()],['Hatchery','Eggs and genetics',45,hatchery],['Collection','Species and colors',42,album13],['Reserve',saved13().length?saved13().length+' in the grove':'Visit the falls',1,reserve13],['Sanctuary','Seniors and mentors',7,sanctuary]]
  }
  let b=birdNow()||s.flock[0]
  let hint=title==='Camera'?'Photographs':title==='Flock'?s.flock.filter(live13).length+' at home':account14()
@@ -10840,7 +10871,8 @@ function collectionMenus27(title){
  el.innerHTML='<canvas aria-hidden=true></canvas><b>'+name+'</b><small>'+safe(sub)+'</small>'
  if(name==='Hatchery')el.lastChild.id='egg11'
  $('tiles16').append(el)
- if(name==='My birds'||name==='Storybooks')animateCompanion(el.firstChild,b,{})
+ if(name==='Friendships'){el.classList.add('friendTile90');friends90.scene(el.firstChild)}
+ else if(name==='My birds'||name==='Storybooks')animateCompanion(el.firstChild,b,{})
  else if(!lane50.tile(el.firstChild,name))object(el.firstChild,id)
  }
  eggNotice()
@@ -10952,7 +10984,7 @@ function welcome21(replay=false){
  if(s.name&&replay!==true)return tour(0)
  const keeper=!!s.name
  step21=0
- if(typeof beta74!=='undefined')beta74.note('Tutorial')
+ if(typeof beta74!=='undefined')beta74.note?.('Tutorial')
  pop.setAttribute('closedby','none')
  stack11=[]
  modal('<section class="guide21 lesson86" id="intro86"><small id="head89" tabindex="-1" autofocus>KRICKET’S TUTORIAL · 1 OF 2</small><h2>Breed your own flock</h2><canvas id="guideBird21" role="img" aria-label="Kricket, the turquoise bird in the gold scarf, between two friends"></canvas><div class="census86"><b>'+roster.length+' species</b><span></span><b>'+coats.length+' colors each</b></div><p>I’m Kricket, the one in the gold scarf! Pair two unrelated adults of the same species in the Hatchery to discover new colors.</p><div class="coins86"><div><canvas id="heart86" aria-hidden="true"></canvas><b>+3 hearts</b><span>Feed a free snack or give a drink.</span></div><div><canvas id="feather86" aria-hidden="true"></canvas><b>+1 feather</b><span>Every 5 rewarded activities.</span></div></div><p>Spend either in the Store. Let’s try a free snack together!</p><button class="go" id="guideNext21">Choose my free chick</button><div class="quick86" id="quick86"><button id="skip86">Skip tutorial</button></div></section>')
@@ -10972,7 +11004,7 @@ function welcome21(replay=false){
   pop.close()
   if(keeper&&guide){
    if(here())firstCare86.start()
-   else residents()
+   else chooseShopBird90('Tutorial','Who gets a snack?',()=>{pop.close();firstCare86.start()})
   }
  }
  next.onclick=()=>leave(true)
@@ -11073,7 +11105,7 @@ function prep22(b,i){
  return Math.min(5,Math.floor(values[i]))
 }
 function show14(chosenClass=1){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Exhibitions','Who will take the stage?',()=>show14(chosenClass))
  const b=birdNow(),known=badges14(b)
  if(!Number.isInteger(chosenClass)||!classes22[chosenClass])chosenClass=1
  view11(show14,[chosenClass],'<small>WEEKLY EXHIBITIONS</small><h2>Lantern Cup</h2><div class="duo22">'+face13(s.active)+'<div><b>'+safe(b.name)+'</b><br>'+known.length+' mastered</div></div><div id="lobby22"></div>')
@@ -11697,7 +11729,7 @@ function clock24(ms){
 }
 function trips14(){
  if(W.trip)return flight24(W.trip.i)
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Expeditions','Who is going on a trip?',trips14)
  const b=birdNow()
  view11(trips14,[],'<small>'+safe(b.name)+' · '+new Set(W.shots).size+' / 8 souvenirs</small><h2>Expeditions</h2><p>Choose a trip to see its possible finds.</p><div id="atlas24"></div><div class="row"><button onclick="souvenirs24()">My souvenirs</button>'+(W.lastTrip26?'<button onclick="lastTrip26()">Last finds</button>':'')+'</div>')
  fieldLink28($('atlas24'))
@@ -11944,7 +11976,7 @@ function bite26(c,i){
  }
 }
 function snackMenu(pick,guide=false){
- if(!here())return residents()
+ if(!here())return chooseShopBird90('Snack time','Who gets a snack?',()=>snackMenu(pick,guide))
  const b=birdNow()
  let index=Number.isInteger(pick)&&snacks[pick]?pick:b.snack
  view11(snackMenu,[index,guide],'<section id="pantry26"><h2>Snack time</h2><small'+(guide?' tabindex="-1" autofocus':'')+'>Tap a snack to see what it does.</small><div id="menu"></div><div class="note26" id="serving26" aria-live="polite"></div><div id="serve26"></div><details class="explain26"><summary>What do the bonuses mean?</summary>Trust unlocks bonding activities. Favorite foods give double trust. Food fills up to 100. Deluxe earns one feather, which also counts as the bonus on every fifth rewarded activity. You can earn 20 feathers every three hours.</details></section>')
@@ -12025,10 +12057,10 @@ function supplies26(){
  }
  entry('Lab sample',W.researchPoints,supplyInfo26.analysis,'Genetics lab',()=>lab14())
  for(const [key,title] of Object.entries(supply14)){
-  const [section,open]=key==='growth'?['Use in Growth',()=>here()?life40.open():residents()]:key==='analysis'?['Genetics lab',()=>lab14()]:['Hatchery',hatchery]
+  const [section,open]=key==='growth'?['Use in Growth',()=>here()?life40.open():chooseShopBird90('Growth','Who needs a growth treat?',()=>life40.open())]:key==='analysis'?['Genetics lab',()=>lab14()]:['Hatchery',hatchery]
   entry(title,W.bag[key],supplyInfo26[key],section,open)
  }
- snacks.forEach((name,k)=>entry('Deluxe '+name,s.stock[k],snackInfo26(k,true),'Snack time',()=>snackMenu(k)))
+ snacks.forEach((name,k)=>entry('Deluxe '+name,s.stock[k],snackInfo26(k,true),'Snack time',()=>here()?snackMenu(k):chooseShopBird90('Snack time','Who gets a snack?',()=>snackMenu(k))))
  if(!bag.childElementCount)bag.textContent='Your supplies bag is empty. Food and everyday care are free.'
  else bag.insertAdjacentHTML('afterbegin','<small>Tap an item to see how to use it.</small>')
 }
@@ -12783,7 +12815,7 @@ const navigation27=(()=>{
   for(const line of W.events)records.append(node('p','',line))
   if(!W.events.length)records.append(node('small','','No purchases yet.'))
  }
- function useBird(fn){return ()=>here()?fn():residents()}
+ function useBird(fn){return ()=>here()?fn():chooseShopBird90('Care','Who would you like to visit?',fn)}
  const roomAction=fn=>useBird(()=>{pop.close();fn()})
  function direct27(key){
   if(key==='Birds')return flock()
@@ -12805,7 +12837,10 @@ const navigation27=(()=>{
   }
   const {root,add}=hall(key)
   if(key==='Care'){
-   if(here())root.insertBefore(node('small','careFor72','Caring for '+s.name),$('tiles16'))
+   if(here()){
+    const caption=node('small','careFor72',s.name+' · '+(birdNow().trust||0)+(birdNow().trust===1?' trust point with you':' trust points with you'))
+    root.insertBefore(caption,$('tiles16'))
+   }
    root.classList.add('care75')
    function need(label,meter,index,icon,action,level=0){
     const full=here()&&s.v[index]>=100
@@ -12820,6 +12855,8 @@ const navigation27=(()=>{
    need('Bond','Love',2,'heart',useBird(bondMenu))
    need('Vet clinic','Health',5,'sample',useBird(clinic))
    if(here()){root.append(life40.link(birdNow()));const next=tales46.teaser(s.active);if(next)root.append(next)}
+   const recent=here()&&careNote90.history?.get(birdNow())
+   if(recent){const summary=button14('Last care details',()=>careDetails90(recent));summary.className='lastCare90';root.append(summary)}
    const more=sub(root,'More ways to care')
    more.append(btn('Play together',useBird(()=>birdCard())),btn('Teach a word',roomAction(teach)))
    const b=birdNow()
@@ -13589,6 +13626,7 @@ function bestMatch29(ranking,goal,hint,lab=false){
   return box
  }
  const {owner,mate,score,rest,source,p}=best,b=s.flock[owner]
+ const origin=source==='Friend'&&!W.friends28?.includes(mate.id28)?'Last visitor':source
  const title=tied>1?'Tied for best':'Best match'
  const action=button14('',()=>openMatch29(best,goal))
  action.id=lab&&p?'pair26':'review29'
@@ -13596,7 +13634,7 @@ function bestMatch29(ranking,goal,hint,lab=false){
  const left=lab?'<canvas></canvas>':''
  const name=lab?b.name+' + '+mate.name:mate.name
  action.className='pickMatch29'+(lab?' labPair29':'')
- action.innerHTML=left+'<span><small>'+title+' · '+source+'</small><b>'+safe(name)+'</b>'+
+ action.innerHTML=left+'<span><small>' +title+' · '+origin+'</small><b>'+safe(name)+'</b>'+
   '<strong>'+safe(pct14(score))+' per chick</strong><small>'+status+'</small></span><canvas></canvas>'
  if(lab)animateCompanion(action.firstChild,b,{})
  animateCompanion(action.lastChild,mate,{})
@@ -17277,7 +17315,7 @@ const legacy34=(()=>{
    const pose=expression(k,t)
    if(k===3&&t>.5&&!echo){flockAudio31.call('whistle',b);echo=true}
    if(k===1)c.style.rotate=Math.round(180*arc)+'deg'
-   if(k===4)c.style.translate=Math.round(6*Math.sin(t*6*Math.PI))+'% -'+Math.round(17*pulse)+'%'
+   if(k===4)c.style.translate=Math.round(6*Math.sin(t*6*Math.PI))+'% -'+Math.round(17*Math.sin(t*3*Math.PI)**2)+'%'
    prop.style.opacity=k===0?1-t:arc
    prop.style.translate=k===0?(-t*30)+'% '+t*90+'%':'0 -'+t*80+'%'
    animate(c,b,pose);requestAnimationFrame(frame)
@@ -17918,7 +17956,7 @@ const village37=(()=>{
   ['Pond',39,160,440,'Willow Pond',()=>sanctuary()],
   ['Market',120,160,590,'the market',()=>market14()],
   ['Cup hall',201,160,770,'the Lantern Cup',()=>show14()],
-  ['Studio',56,218,975,'the portrait studio',()=>here()?lane50.studio():residents()],
+  ['Studio',56,218,975,'the portrait studio',()=>here()?lane50.studio():chooseShopBird90('Studio','Who is sitting for a portrait?',()=>lane50.studio())],
   ['Docks',184,218,1200,'expeditions',()=>trips14()]
  ]
  const projects=['Paint the cottage','Build a nesting loft','Glaze the greenhouse','Hang carnival lights','Raise the school bell','Plant water lilies','Open the flower stall','Gild the stage','Restore the studio','Launch the sailboat']
@@ -18256,7 +18294,7 @@ const village37=(()=>{
  // Five voluntary flights. No penalty for waiting for the next pass. Results
  // use the last displayed position so slower screens see the same hit window.
  function festival(){
-  if(!here())return residents()
+  if(!here())return chooseShopBird90('Firefly fair','Who will fly through the lanterns?',festival)
   const b=birdNow(),v=state(),easy=s.options.easy,still=s.options.motion
   view11(festival,[],'<div class="v37"><h2>Firefly fair</h2><p id="how37"></p><canvas id="fair37" width="224" height="134" aria-label="A bird waiting below a lantern arch"></canvas><div id="score37" aria-live="polite"></div><div id="fly37"></div></div>')
   const c=$('fair37'),score=$('score37'),pad=$('fly37'),how=$('how37')
@@ -18765,7 +18803,6 @@ const life40=(()=>{
  const name=b=>names[phase(b)]
  const steps=b=>[0,8,24,40,limit14(b)]
  const lengths=b=>[24,72,336,b.youth?504:336,0]
- const careNames=['Feed','Drink','Bond or Play together','Bath, toy or game','Nap','Teach a word']
  const dreams=[
   ['Champion','Win five Lantern Cup rounds',5,show14,'Compete'],
   ['Explorer','Explore all eight destinations',8,trips14,'Explore'],
@@ -18784,7 +18821,7 @@ const life40=(()=>{
    const thresholds=steps(b),old=b.life40
    const proportion=p===4?0:Math.max(0,(b.xp-thresholds[p])/(thresholds[p+1]-thresholds[p]))
    const now=Date.now(),remaining=Math.round(span*(1-proportion))
-   b.life40={phase:p,span,until:now+remaining,pausedLeft:b.paused?remaining:null,care:0,meal:false}
+   b.life40={phase:p,span,until:now+remaining,pausedLeft:b.paused?remaining:null,meal:false}
    if(!old)b.firstPhase40=p
   }
   if(!b.dream40)b.dream40={goal:Math.floor(Math.random()*dreams.length),wins:0,places:[],treasures:0,puzzles:0}
@@ -18804,7 +18841,7 @@ const life40=(()=>{
   if(!b)return ''
   const p=phase(b)
   if(p===4)return 'Senior · Mentor'
-  return name(b)+' · '+(b.paused?'Paused':left(b)?'Molt in '+format(left(b)).trim():'Molt ready')
+  return name(b)+' · '+(b.paused?'Paused':left(b)?'Molt ready in '+format(left(b)).trim():'Molt ready')
  }
  function toggle(b){
   if(b!==birdNow())return
@@ -18894,23 +18931,19 @@ const life40=(()=>{
   else boost(b,n*hour*treatHours[phase(b)])
   size();paintBird()
  }
- const units=b=>[2,6,12,12,0][phase(b)]
+ // Older saves can keep their elapsed time and care flags. Only a player who
+ // chose the free growth boost gets time off. Ordinary care never causes a molt.
  const mash=b=>[8,24,48,48,0][phase(b)]
  function credit(key,special){
-  const b=birdNow(),t=init(b),p=t.phase
-  if(key==='clinic'||b.paused||p===4)return ''
-  if(p<3&&!left(b)){advance(b);return ''}
-  const k=key==='word'||key==='learn'?5:Number(key)
-  let hours=0
-  if(k>=0&&k<6&&!(t.care&(1<<k))){
-   t.care|=1<<k;hours+=units(b)
-  }
-  if(special&&!t.meal){
-   t.meal=true;hours+=mash(b);remember14(b,'First berry mash as a '+name(b).toLowerCase())
-  }
-  const cut=boost(b,hours*hour)
-  if(!left(b))return ' · Ready to molt in Growth'
-  return cut?' · '+format(cut).trim()+' saved':''
+  if(key!==0||special!==true)return null
+  const b=birdNow()
+  if(!here()||b.paused||phase(b)===4||!left(b))return null
+  const t=init(b)
+  if(t.meal)return null
+  t.meal=true
+  remember14(b,'First berry mash as a '+name(b).toLowerCase())
+  const cut=boost(b,mash(b)*hour)
+  return {ready:!left(b),cut}
  }
  function feed(b){
   if(!here()||b!==birdNow()||busy||phase(b)===4||b.paused||!left(b)||init(b).meal)return
@@ -18972,7 +19005,7 @@ const life40=(()=>{
  }
  function pace(b){
   const p=phase(b)
-  return p===4?'Senior · Can mentor':b.paused?'Paused':names[p+1]+(left(b)?' in '+format(left(b)).trim():' · Ready to molt')
+  return p===4?'Senior · Can mentor':b.paused?'Paused':(left(b)?'Ready in '+format(left(b)).trim():'Ready to molt')
  }
  function advanceOffer(b,skip){
   const p=phase(b),j=s.active
@@ -18984,11 +19017,23 @@ const life40=(()=>{
    ()=>s.active===j&&b===birdNow()&&!b.paused&&p===phase(b)&&left(b)>0&&!busy,
    skip?'Advance '+b.name+' by one stage. Dream progress stays.':'Save up to '+treatSaving(b)+'. You can always wait for free.')
  }
- // A three-perch journey is offered once per young stage, after berry mash.
+ // A new journey offers a boost the player can choose now or later. An old
+ // completed journey already paid out, so t.tried alone never grants one.
+ function perchOffer(b,t,j){
+  const hours=t.phase===1?3:1
+  const button=button14('Use '+hours+'-hour growth boost',()=>{
+   if(!button.isConnected||!pop.open||busy||!here()||b!==birdNow()||b.life40!==t||t.phase>1||b.paused||!t.perchBoost90||!left(b))return
+   delete t.perchBoost90
+   boost(b,hours*hour)
+   home();open(j)
+  })
+  button.id='perchBoost90'
+  return button
+ }
  function fledge(j){
   const b=s.flock[j],t=b?.life40
-  if(!here()||b!==birdNow()||!t?.meal||t.tried||t.phase>1||b.paused||!left(b))return open(j)
-  const fly=t.phase===1,bonus=fly?3:1
+  if(!here()||b!==birdNow()||!t||t.tried||t.phase>1||b.paused||!left(b))return open(j)
+  const fly=t.phase===1
   const points=fly?[[21,87],[68,68],[112,81],[159,52]]:[[21,88],[68,78],[112,70],[159,61]]
   view11(fledge,[j],'<section class="journey40"><small>'+safe(b.name)+'</small><h2>'+(fly?'First flight':'First hops')+'</h2><div class="meadow40"><canvas width="180" height="112"></canvas></div><strong id="call40" role="status"></strong><small id="cheer40">Tap the golden perch to guide '+safe(b.name)+'. Take your time.</small><div id="more40"></div></section>')
   const field=pop.querySelector('.meadow40'),g=field.firstChild.getContext('2d'),bird=document.createElement('canvas'),call=$('call40'),note=$('cheer40')
@@ -19031,11 +19076,12 @@ const life40=(()=>{
    if(n===3){
     if(t.tried||b!==birdNow()||b.life40!==t||b.paused||!here())return open(j)
     t.tried=true
-    const cut=boost(b,bonus*hour)
+    if(left(b))t.perchBoost90=true
     remember14(b,fly?'First flight across the meadow':'First hops from perch to perch')
     careBond();home()
     call.textContent=(fly?'First flight!':'Three little hops!')+' · +1 trust'
-    note.textContent='Saved in Storybook · Little firsts. '+(left(b)?format(cut).trim()+' closer to growing up.':'Ready to molt!')
+    note.textContent=t.perchBoost90?'You can use your boost now or save it for later in Growth.':'Saved in your Storybook.'
+    if(t.perchBoost90)$('more40').append(perchOffer(b,t,j))
     $('more40').append(button14('Back to growth',()=>open(j),true))
     flockAudio31.call('happy',b);return
    }
@@ -19086,17 +19132,13 @@ const life40=(()=>{
    else hint('This bird’s memories are always here.')
   }else if(b.paused)row('Resume growing',()=>{toggle(b);open(j)},true)
   else if(!left(b)){
-   hint(p===3?'You can keep breeding until you choose the senior molt.':'Molt now or at your next care activity.')
+   hint(p===3?'You can keep breeding until you choose the senior molt.':'Your bird is ready. You choose when to molt.')
    row('Molt into '+names[p+1].toLowerCase(),()=>ready(b),true)
   }else{
-   const remaining=careNames.filter((_,i)=>!(t.care&(1<<i)))
-   if(!t.meal)row('Free berry mash · −'+format(Math.min(left(b),(mash(b)+(t.care&1?0:units(b)))*hour)).trim(),()=>feed(b),true).id='mash40'
-   else if(p<2&&!t.tried)row((p?'First flight':'First hops')+' · −'+format(Math.min(left(b),(p?3:1)*hour)).trim(),()=>fledge(j),true).id='play40'
-   if(remaining.length){
-    hint('Free boosts left · Save up to '+units(b)+'h once per group this stage.')
-    hint(remaining.join(' • '))
-   }
-   else hint('All care boosts used for this stage. Growth continues while you’re away.')
+   hint('The timer runs while you’re away. Your bird waits for you to choose when to molt.')
+   if(p<2&&!t.tried)row(p?'First flight':'First hops',()=>fledge(j),true).id='play40'
+   if(p<2&&t.perchBoost90)a.append(perchOffer(b,t,j))
+   if(!t.meal)row('Use free berry mash to cut up to '+mash(b)+' hours',()=>feed(b)).id='mash40'
    const box=document.createElement('details')
    box.innerHTML='<summary>More growth options</summary><small>Waiting is free. A treat shortens the timer. A skip advances one stage.</small>'
    box.append(button14('Growth treat · −'+treatSaving(b)+' · '+(W.bag.growth?'Use stored':price16(2)),()=>advanceOffer(b,false)))
@@ -19430,7 +19472,7 @@ const bond43=(()=>{
   }
  }
  function menu(start,auto=false){
-  if(!here())return residents()
+  if(!here())return chooseShopBird90('Bond','Who would you like to visit?',()=>menu(start,auto))
   if(busy)return
   const b=birdNow(),l=trust(b),valid=a=>Number.isInteger(a)&&(a===5?heart55.available(b):levels[a]<=trust(b))
   const fav=favorite[b.nature]??0
@@ -19665,7 +19707,17 @@ const bond43=(()=>{
   }
   requestAnimationFrame(frame);return true
  }
- return {menu,act,greet,stop}
+ // Use the same menu order and the actual solo/paired names in the care recap.
+ function unlocks(b,prior){
+  const was={trust:prior},from=trust(was),to=trust(b)
+  if(to===from)return []
+  const paired=sidekicks().length>0
+  return order.filter(i=>i===5
+   ?!b.heart55&&heart55.available(b)&&!heart55.available({...b,trust:prior})
+   :levels[i]>from&&levels[i]<=to
+  ).map(i=>i===5?'Teach our hello':!paired&&solo[i]||labels[i])
+ }
+ return {menu,act,greet,stop,unlocks}
 })()
 
 
@@ -21901,7 +21953,7 @@ const lane50=(()=>{
   el.classList.add('trim50')
  }
  function style(n=birdNow()?.trim50||0){
-  if(!here())return residents()
+  if(!here())return chooseShopBird90('Bird themes','Whose storybook would you like to style?',()=>style())
   const b=birdNow(),i=s.active,theme=themes[n]
   view11(style,[n],'<section class="styling50"><h2>Bird themes</h2><p class="theme84">Match your bird’s portrait frame, nameplate, family crest and storybook cover.</p><select aria-label="Matching set"></select><div class="cover50"><span>Little Wing Lane</span><canvas></canvas><h3></h3></div><p>Unlock a theme once and use it on any bird.</p><div id="apply50"></div></section>')
   const root=pop.querySelector('.styling50'),sel=root.querySelector('select'),c=root.querySelector('canvas')
@@ -22468,6 +22520,10 @@ const reserve51=(()=>{
   save()
   reserve13(s.focus51)
  }
+ function about51(){
+    view11(about51,[],'<section class="directory51"><h2>Keep one bird at home</h2><p>Your last companion stays in a room. You can add another bird here after adopting or hatching one.</p><div id="choose51"></div></section>')
+    $('choose51').append(button14('Meet adoptable birds',()=>guidebook(),true))
+ }
  function roster(focus){
   const ids=saved13().reverse(),out=cohort()
   view11(roster,[focus],'<section class="directory51"><h2>Reserve birds</h2><p id="count51"></p><input id="find51" placeholder="Name, species or color" type="search" aria-label="Search reserve birds"><details><summary>Filters</summary><div id="filters51"></div></details><small id="match51" role="status"></small><div id="rows51"></div><div id="space51"></div></section>')
@@ -22485,8 +22541,7 @@ const reserve51=(()=>{
   function choose(j){
    if(!resident(j))return reserve13()
    if(out.length===limit&&!out.includes(j)){
-    view11(switchOut,[j],'<section class="directory51"><h2>Who takes a break?</h2><p id="explain51"></p><div id="swap51"></div></section>')
-    function switchOut(){choose(j)}
+    view11(choose,[j],'<section class="directory51"><h2>Who takes a break?</h2><p id="explain51"></p><div id="swap51"></div></section>')
     $('explain51').textContent='Pick a bird to rest while '+s.flock[j].name+' comes out. Everyone stays in the reserve.'
     for(const k of out){
      const btn=button14(s.flock[k].name,()=>{
@@ -22609,13 +22664,7 @@ const reserve51=(()=>{
    if(first)status(guest?'Meet Poppy! Try the swing or the pond.':'Tap a bird, then choose an activity.')
    else status(b.name+' · '+(b.grove51===7?'Butterfly friend':color12(b)))
   }
-  const add=button14('＋ Add birds',()=>{
-   if(ids13(live13).length===1){
-    view11(about51,[],'<section class="directory51"><h2>Keep one bird at home</h2><p>Your last companion stays in a room. You can add another bird here after adopting or hatching one.</p><div id="choose51"></div></section>')
-    function about51(){add.click()}
-    $('choose51').append(button14('Meet adoptable birds',()=>guidebook(),true))
-   }else addReserve16()
-  },true)
+  const add=button14('＋ Add birds',()=>ids13(live13).length===1?about51():addReserve16(),true)
   add.id='add51';$('actions51').append(add)
   if(!guest){
    const view=button14('All birds · '+ids.length,()=>roster(active.j))
@@ -23407,7 +23456,7 @@ const balance58=(()=>{
   const paidNow=game||deluxe||ready(k)
   if(!paidNow){
    book.replays++
-   receiptText='Try another activity for hearts'
+   receiptText='Try another activity to earn hearts.'
    return {paid:false,feathers:0}
   }
   if(!game)book.until[code(k)]=now+cooldown
@@ -23418,7 +23467,7 @@ const balance58=(()=>{
    if(!first&&result.stars<=result.best&&book.until[id]>now){
     book.replays++
     s.hearts++
-    receiptText='+1 ♥ · Earn another star or try a new level for more'
+    receiptText='1 heart for playing again.'
     return {paid:false,feathers:0}
    }
    book.until[id]=now+cooldown
@@ -23433,11 +23482,10 @@ const balance58=(()=>{
   if(Number.isInteger(k)&&k>=0&&k<5&&book.care80!==31){
    book.care80=(book.care80&31)|(1<<k)
    const left=missing80(book.care80)
-   if(!left.length){bonus+=12;note=' · All five! 12 bonus hearts'}
-   else note=' · Care '+(5-left.length)+'/5 · Try '+left[0]
+   if(!left.length){bonus+=12;note=' (includes 12 bonus hearts)'}
   }
   s.hearts+=3+bonus
-  receiptText='+'+(3+bonus)+' ♥'+(game&&!(result.best>0)?' · First win!':game&&bonus?' · New stars!':'')+note
+  receiptText=(3+bonus)+' hearts'+note+(game&&!(result.best>0)?' for your first win':game&&bonus?' with a star bonus':'')
   // Called just before adding this interaction to the lifetime care count.
   return {paid:true,feathers:Number(game||deluxe||(paid()+1)%5===0)}
  }
@@ -23461,7 +23509,7 @@ const balance58=(()=>{
   box.append(foot)
   return box
  }
- return {earnCare,discount,price,paid,ready,card,receipt:()=>receiptText}
+ return {earnCare,discount,price,paid,ready,card,remaining:()=>missing80(s.balance58?.care80),receipt:()=>receiptText}
 })()
 
 
@@ -23625,7 +23673,7 @@ const routines63=(()=>{
   if(!now)return
   showing=null
   clearTimeout(now.timer)
-  if(now.btn.isConnected)$('tip').textContent=now.prior
+  if(now.btn.isConnected)$('tip').replaceChildren(now.prior)
   for(const item of now.actors){
    const {canvas,b,face}=item
    if(!canvas.isConnected)continue
@@ -23655,7 +23703,7 @@ const routines63=(()=>{
    if(shy)x=x<50?28:72
    move(x,shy?88:94,false,true)
   }
-  const tip=$('tip'),prior=tip.textContent
+  const tip=$('tip'),prior=tip.querySelector('.careNote90')||tip.textContent
   const btn=button14('',()=>{
    if(!valid())return
    stop()
@@ -24551,7 +24599,7 @@ const festival67=(()=>{
   }
  }
  function open(attempt=0){
-  if(!here())return residents()
+  if(!here())return chooseShopBird90('Festival','Who will enter the festival?',()=>open(attempt))
   const b=birdNow(),f=now(),easy=!!s.options.easy,owned=()=>W.wear.includes(11+f.id)
   const courseData=course(f.week,f.id,easy,attempt)
   const race={...courseData,lane:1,row:0,total:0}
@@ -25397,12 +25445,12 @@ const morning81=(()=>{
  display:block;font:650 clamp(12px,3.5vw,14px)/1.22 system-ui;margin:0 4px;color:#674733
 }
 #pop #tiles16.cards85>button small.full75{color:#245734;background:#d8efc1;padding:1px 8px;border-radius:12px}
-#pop #tiles16.cards85>button:nth-child(odd):last-child,#pop #buttons14.lessons85>button:nth-child(odd):last-child{
+#pop #tiles16.cards85:not(:has(.friendTile90))>button:nth-child(odd):last-child,#pop #buttons14.lessons85>button:nth-child(odd):last-child{
  grid-column:1/-1;display:grid;grid-template-columns:46% 1fr;column-gap:5px;padding:0 5px 0 0;align-content:center;justify-items:center
 }
-#pop #tiles16.cards85>button:nth-child(odd):last-child canvas,#pop #buttons14.lessons85>button:nth-child(odd):last-child canvas{grid-row:1/4;height:100%;min-height:75px;margin:0;border:0}
-#pop #tiles16.cards85>button:nth-child(odd):last-child b{align-self:end;padding-top:6px}
-#pop #tiles16.cards85>button:nth-child(odd):last-child small{align-self:start}
+#pop #tiles16.cards85:not(:has(.friendTile90))>button:nth-child(odd):last-child canvas,#pop #buttons14.lessons85>button:nth-child(odd):last-child canvas{grid-row:1/4;height:100%;min-height:75px;margin:0;border:0}
+#pop #tiles16.cards85:not(:has(.friendTile90))>button:nth-child(odd):last-child b{align-self:end;padding-top:6px}
+#pop #tiles16.cards85:not(:has(.friendTile90))>button:nth-child(odd):last-child small{align-self:start}
 #pop #buttons14.lessons85>button canvas{aspect-ratio:192/104}
 #pop #buttons14.lessons85 progress{accent-color:#21806e;display:block;width:82%;margin:2px auto 0;height:9px}
 #pop #buttons14.lessons85 .master85{background:#ffefad;border-color:#af6928}
@@ -25553,7 +25601,7 @@ const menus85=(()=>{
   grid.classList.add('cards85')
   for(const [i,b] of Array.from(grid.children).entries()){
    const name=b.querySelector('b')?.textContent,c=b.querySelector('canvas')
-   if(!c)continue
+   if(!c||name==='Friendships')continue
    if(name==='Nap')animateCompanion(c,birdNow()||s.flock[0],{sleep:true,blink:true})
    if(name==='Bond')animateCompanion(c,birdNow()||s.flock[0],{chirping:true,tilt:3})
    if(name==='Vet clinic')storeArt27(c,'care')
@@ -25914,7 +25962,7 @@ const tips87=(()=>{
    'map','Tap Rooms to visit, unlock a room or move birds.',
    'furniture','Decorate lets you place your furniture and toys.'],
   Flock:['Flock','Raise a family','Adopt',
-   'Adopt','Adopt a bird or open My birds to see a Storybook.',
+   'Adopt','Choose Friendships to see how close two birds are.',
    'Hatchery','Breed adults in Hatchery. New colors fill your Collection.'],
   flock:['My birds','Visit your flock','Collection',
    'Adopt','Tap a bird to visit. Open Storybook for details and memories.',
@@ -26136,113 +26184,255 @@ const tips87=(()=>{
 @media(orientation:landscape) and (max-height:550px){#result89{grid-column:1}}
 
 </style><script>
-// Kricket faces right, feet on the last row. Draw at native resolution for sharp edges.
+// Use the same adult green-cheek conure as the flock. A small scarf marks the guide.
 function kricket89(c){
  c.width=64;c.height=55
- const g=c.getContext('2d'),ink='#292131',deep='#3c3543',charcoal='#504a54',glint='#716872',
-  aqua='#30bcb2',mint='#9df3db',jade='#138b8f',petrol='#195568',cream='#fff8e4',
-  saffron='#ffbc29',sun='#ffe563',honey='#c76b27',wine='#862f49',blush='#ffad82'
- const r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
- const line=(x,y,u,v,col,w=1)=>{
-  const n=Math.max(1,Math.abs(u-x),Math.abs(v-y))
-  for(let i=0;i<=n;i++)r(Math.round(x+i*(u-x)/n),Math.round(y+i*(v-y)/n),w,w,col)
+ const g=c.getContext('2d')
+ // A translated portrait surface also works with the mobile icon generator.
+ const surface={
+  setTransform(){},
+  fillRect(x,y,w,h){g.fillStyle=this.fillStyle;g.fillRect(4+x,7+y,w,h)}
  }
- function shape(points,col,edge){
-  const ys=points.filter((_,i)=>i%2)
-  for(let y=Math.min(...ys);y<Math.max(...ys);y++){
-   const hits=[]
-   for(let i=0;i<points.length;i+=2){
-    const j=(i+2)%points.length,a=points[i+1],b=points[j+1]
-    if(y<Math.min(a,b)||y>=Math.max(a,b))continue
-    hits.push(Math.round(points[i]+(y-a)*(points[j]-points[i])/(b-a)))
-   }
-   hits.sort((a,b)=>a-b)
-   for(let i=0;i<hits.length;i+=2)r(hits[i],y,hits[i+1]-hits[i]+1,1,col)
-  }
-  if(edge)for(let i=0;i<points.length;i+=2){
-   const j=(i+2)%points.length
-   line(points[i],points[i+1],points[j],points[j+1],edge)
-  }
- }
- function oval(x,y,w,h,col){
-  for(let i=-h;i<=h;i++){
-   const span=Math.round(w*Math.sqrt(1-i*i/(h*h)))
-   r(x-span,y+i,2*span+1,1,col)
-  }
- }
- // Burgundy rectrices and deep blue primaries, behind both feet.
- shape([1,47,19,32,29,39,11,53,1,53],wine,ink)
- shape([2,48,21,34,18,40,5,51,2,51],'#bd4459')
- line(3,50,13,42,'#ee7172')
- line(8,52,19,44,'#5c253f')
- shape([3,46,20,32,26,36,12,47,3,47],'#29476a',ink)
- for(const x of [29,40]){
-  r(x-2,44,5,9,ink);r(x-1,46,3,6,'#b8615d')
-  r(x-4,50,11,5,ink);r(x-3,51,9,3,blush)
-  r(x-2,51,3,1,'#ffdbb1');r(x+2,52,1,2,'#b66156')
-  r(x+5,53,1,1,'#e18465')
- }
- // Sea-glass belly with a scalloped bib.
- shape([17,36,22,25,30,19,42,21,49,29,49,37,46,43,41,47,35,49,29,48,24,46,18,42],petrol,ink)
- shape([23,36,29,21,42,23,48,29,48,38,44,44,39,47,32,48,25,44],'#6bbba6')
- shape([29,34,35,26,47,31,47,39,42,44,36,46,30,43],'#a4e6cc')
- shape([34,42,39,40,46,40,43,44,37,45],'#e3f1cd')
- for(const [x,y] of [[32,35],[38,36],[44,36],[35,39],[41,40]]){
-  r(x,y,1,1,'#448f88');r(x+1,y+1,3,1,'#448f88');r(x+4,y,1,1,'#448f88')
-  r(x+1,y,3,1,'#d9fae3')
- }
- // Crown, side-swept tuft and teal cheeks.
- oval(42,16,14,13,ink);oval(42,16,13,12,deep)
- oval(42,14,12,10,charcoal)
- shape([31,11,35,6,42,4,48,6,39,7],glint)
- shape([36,7,30,3,35,3,39,5,37,1,42,2,46,5],charcoal,ink)
- line(35,5,37,6,glint);line(39,2,42,4,glint)
- r(37,5,8,3,charcoal);r(38,5,4,1,glint)
- line(31,12,36,9,glint);r(33,13,2,1,glint)
- shape([31,18,35,20,42,19,47,22,51,22,48,26,39,28,33,25],jade)
- shape([32,19,37,20,41,19,45,22,40,25,36,25],aqua)
- line(34,21,36,22,mint);r(38,22,2,1,mint)
- // A short lower beak and the slate hook above it.
- shape([50,21,58,22,55,28,51,27],deep,ink)
- r(52,24,3,2,'#e8796e')
- shape([52,18,55,16,59,17,62,21,62,25,59,28,58,24,54,23,52,22],deep,ink)
- shape([53,19,56,17,59,18,61,22,57,21,54,22],glint)
- r(55,18,3,1,'#b3a5a0');r(55,20,1,1,ink)
- // Bare white eye ring with warm iris and square catchlights.
- const ring=(spans,col)=>spans.forEach((w,i)=>{r(46-w,15+i,2*w+1,1,col);r(46-w,15-i,2*w+1,1,col)})
- ring([7,7,7,6,6,5,4,2],ink);ring([6,6,6,5,4,3,2],cream)
- ring([5,5,4,4,3,1],ink);oval(46,15,4,4,'#171929')
- r(44,17,2,1,'#87565c');r(45,18,4,1,'#b5775b')
- r(47,12,2,3,'#fff');r(46,13,4,1,'#fff')
- r(44,15,1,1,'#fff');r(48,17,1,1,'#95e7df')
- // Two scarf tails trail behind the knot. The gold band follows the neck.
- shape([31,24,25,20,18,20,21,23,17,25,24,27,30,26],saffron,ink)
- shape([27,25,21,25,14,30,20,30,20,33,29,29],honey,ink)
- line(18,29,24,26,sun);r(21,21,4,1,sun)
- shape([27,20,30,20,36,25,44,27,51,25,50,31,44,36,30,31,25,25],honey,ink)
- shape([27,21,30,21,37,26,44,28,50,26,49,30,43,34,32,30,26,24],saffron)
- line(28,21,35,26,sun,2);line(36,27,43,29,sun)
- r(29,22,2,1,cream)
- // Folded wing. Dark tips show through the overlapping turquoise coverts.
- shape([8,45,17,29,24,26,32,33,26,39,15,45],petrol,ink)
- line(12,43,22,33,'#337ba8',2);line(16,43,25,35,'#2b91af')
- shape([13,40,18,30,23,25,29,24,34,27,35,31,31,36,21,40],jade,ink)
- shape([16,37,20,29,25,25,30,25,34,29,30,33,24,36],aqua)
- line(20,30,24,27,'#67ddc8',2);r(25,26,5,1,mint);r(31,28,2,1,'#76e6ce')
- for(const [x,y] of [[24,30],[29,30],[21,33],[26,33],[18,36],[23,36],[29,34]]){
-  r(x,y,1,1,petrol);r(x+1,y+1,2,1,petrol);r(x+3,y,1,1,petrol)
-  r(x+1,y,2,1,'#64dfc6')
- }
- // Enamel heart on the point of his scarf.
- const pin=['.###.###.','#rrr#rrr#','#rwwrrrr#','#rrrrrrr#','.#rrrrr#.','..#rrr#..','...#r#...','....#....']
- pin.forEach((row,y)=>[...row].forEach((p,x)=>{
-  if(p!=='.')r(38+x,28+y,1,1,p==='#'?'#722f33':p==='w'?cream:y<4?'#ff5451':'#db324b')
+ portrait({getContext:()=>surface},4,2)
+ const colors={b:'#653e2d',o:'#cd742c',y:'#ffc43b',l:'#ffe78b',r:'#c7393c',p:'#ff6960'}
+ const scarf=[
+  'b.........bb',
+  'obb.....bblb',
+  'oylbbbbblyob',
+  'boylyyyyyyob',
+  '.boypryrryob',
+  '..borrrrrob.',
+  '...byrrryb..',
+  '....byrob...',
+  '.....bbb....'
+ ]
+ scarf.forEach((row,y)=>[...row].forEach((pixel,x)=>{
+  if(colors[pixel]){surface.fillStyle=colors[pixel];surface.fillRect(30+x,24+y,1,1)}
  }))
  return c
 }
 
 
-</script><script>
+</script><style>
+/* friends90.css */
+#pop #tiles16.cards85>button.friendTile90{
+ display:grid;grid-column:1/-1;grid-template-columns:46% minmax(0,1fr);gap:2px 6px;
+ padding:0 6px 0 0;align-content:center;justify-items:center;background:#fff1ce
+}
+#pop #tiles16.cards85>button.friendTile90 canvas{
+ width:100%;height:100%;max-width:none;grid-row:1/3;min-height:70px;
+ image-rendering:pixelated;object-fit:cover;border:0;margin:0;border-radius:0
+}
+#pop #tiles16.cards85>button.friendTile90 b{align-self:end}
+#pop #tiles16.cards85>button.friendTile90 small{align-self:start}
+#pop .book86 .chapters86 .link90{grid-column:1/-1;min-height:44px;display:block;background:#fff4d2;color:#5a3626;font:bold 17px Georgia;padding:8px}
+#pop #friends90{margin:0 auto;max-width:490px;text-align:center;overflow-wrap:anywhere}
+#pop #friends90 h2{margin:6px auto 11px}
+#pop #friends90 canvas{display:block;border:0;margin:0 auto;image-rendering:pixelated;max-width:none;height:auto}
+#pop #friends90 .perch90{width:100%;border:2px solid #6c472d;border-radius:15px;box-sizing:border-box}
+#pop #friends90 .pair90{display:flex;gap:10px;margin:10px 0}
+#pop #friends90 .column90{flex:1;min-width:0}
+#pop #friends90 select{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:7px 5px;border:2px solid #805235;border-radius:12px;background-color:#fffae8;color:#51311e;font:750 16px system-ui;text-overflow:ellipsis}
+#pop #friends90 small{display:block;font:700 14px/1.25 system-ui;margin:0;color:#6e4731}
+#pop #friends90 .room90{padding:4px 0 7px}
+#pop #friends90 .trust90{padding:8px 2px;background:#deedd0;border:1px solid #94ae74;border-radius:12px}
+#pop #friends90 .trust90 small,#pop #friends90 .trust90 span{color:#32573d}
+#pop #friends90 .trust90 span{display:block;font:550 13px system-ui}
+#pop #friends90 b{display:block;color:#412c21;font:bold clamp(17px,5vw,21px)/1.18 Georgia;margin:2px auto}
+#pop #friends90 .progress90{padding:9px;background:#fff9e4;border:1px solid #c38b55;border-radius:12px}
+#pop #friends90 .progress90 canvas{width:80%;max-width:291px;margin:7px auto 2px}
+#pop #friends90 p{font:600 15px/1.32 system-ui;margin:10px auto;text-wrap:pretty;color:#513624}
+#pop #friends90 button{width:100%;margin:1px 0 6px}
+@media(max-height:680px){#pop #friends90 .perch90{max-height:105px;object-fit:cover;object-position:50% 75%}}
+#pop #tiles16.cards85:has(.friendTile90)>button:last-child:nth-child(odd){
+ grid-column:auto;flex-direction:column;gap:3px;min-height:0
+}
+#pop p:has(>#snap22){display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#pop p:has(>#snap22)>button{flex:1 1 125px}
+
+</style><script>
+// Reading a pair should never move a bird, change the current player or earn points.
+const friends90=(()=>{
+ const roster=()=>s.flock.flatMap((b,j)=>b&&!b.guest28&&(!b.away||b.away==='reserve')?[j]:[])
+ const score=(a,b)=>Math.max(0,Math.min(10,Number(s.bonds?.[pairId14(a,b)])||0))
+ const partner=a=>roster().filter(j=>j!==a).sort((j,k)=>score(a,k)-score(a,j))[0]
+ function node(tag,cls,text){
+  const el=document.createElement(tag)
+  if(cls)el.className=cls
+  if(text!=null)el.textContent=text
+  return el
+ }
+ function heart(r,x,y,full=true){
+  const map=['.##.##.','#++#++#','#+****#','.#***#.','..#*#..','...#...']
+  const shades=full?{'#':'#913e39','+':'#ffafa0','*':'#ed6154'}:{'#':'#b99976','+':'#fff6dc','*':'#fff6dc'}
+  map.forEach((row,j)=>[...row].forEach((k,i)=>{if(shades[k])r(x+i,y+j,1,1,shades[k])}))
+ }
+ function scene(c,a=s.active,b=partner(a)){
+  const r=pixel(c,164,66),g=c.getContext('2d')
+  g.imageSmoothingEnabled=false
+  r(0,0,164,66,'#a4ddda')
+  ;['#b9e5d7','#cdebd5','#e3efcd','#fff1bf'].forEach((color,i)=>r(0,23+7*i,164,30,color))
+  for(const [x,y] of [[-7,16],[119,10],[61,27]]){
+   r(x,y+4,49,4,'#fff6db');r(x+8,y+1,31,4,'#fff6db');r(x+16,y-2,13,3,'#fff6db')
+  }
+  for(let i=0;i<25;i++){
+   let x=i*7,y=47+(i*7)%9
+   r(x-3,y,13,16,'#91be78');r(x,y-2,7,7,'#91be78');r(x,y+4,11,12,'#659959')
+  }
+  r(0,55,164,5,'#653e36');r(0,56,164,2,'#e6ab68')
+  for(let i=0;i<9;i++)r(3+i*19,58,7,1,'#aa6947')
+  for(let side of [0,1]){
+   for(let k=0;k<6;k++){
+    const x=side?155-k*5:k*5,y=55+(k%3)*3
+    r(x,y,7,5,'#356744');r(x+1,y-1,5,4,'#5aa45b');r(x+1,y,3,1,'#a4d470')
+    if(k%2===0){r(x+2,y-4,3,5,'#fffcdb');r(x+1,y-3,5,3,'#fffcdb');r(x+3,y-2,1,1,'#f0a13e')}
+   }
+  }
+  function draw(id,x,flip){
+   const wing=node('canvas')
+   animateCompanion(wing,s.flock[id],{})
+   g.save();g.translate(x,9);if(flip)g.scale(-1,1);g.drawImage(wing,-28,0,56,48);g.restore()
+  }
+  if(a!=null&&s.flock[a])draw(a,b==null?82:51,false)
+  if(b!=null){draw(b,113,true);heart(r,79,14)}
+ }
+ function label(j){
+  const b=s.flock[j]
+  return b.retired?'Sanctuary':b.away==='reserve'?'Reserve':s.houses[b.room]?.name||'Home'
+ }
+ function trustLine(j){
+  const b=s.flock[j],rank=trust(b)
+  const panel=node('div','trust90')
+  panel.append(node('small',null,'Trust in you'),node('b',null,bondNames[rank]),node('span',null,(b.trust||0)+(b.trust===1?' trust point':' trust points')))
+  return panel
+ }
+ function open(a=s.active,b){
+  const list=roster()
+  if(!list.includes(a))a=list[0]
+  if(!list.includes(b)||b===a)b=partner(a)
+  view11(open,[a,b],'<section id="friends90"></section>')
+  const root=$('friends90')
+  const title=node('h2',null,'Friendships'),c=node('canvas','perch90')
+  c.setAttribute('aria-hidden','true')
+  root.append(title,c)
+  const area=node('div','pair90'),status=node('div','status90')
+  status.setAttribute('aria-live','polite')
+  root.append(area,status)
+  function column(j,first){
+   const col=node('div','column90'),select=node('select')
+   select.id=first?'first90':'second90'
+   select.setAttribute('aria-label',first?'Choose the first bird':'Choose the second bird')
+   for(const id of list){
+    if(!first&&id===a)continue
+    const bird=s.flock[id],duplicate=list.some(k=>id!==k&&s.flock[k].name===bird.name)
+    select.add(new Option(bird.name+(duplicate?' · '+birds[bird.i]+' #'+(id+1):''),id,false,id===j))
+   }
+   select.onchange=()=>{
+    const n=Number(select.value)
+    if(first){if(n===b)b=a;a=n}else b=n
+    paint()
+    $(select.id)?.focus?.({preventScroll:true})
+   }
+   col.append(select,node('small','room90',label(j)),trustLine(j))
+   area.append(col)
+  }
+  function action(text,id,fn){
+   const btn=button14(text,fn,true);btn.id=id;status.append(btn)
+  }
+  function paint(){
+   stack11.at(-1).params=[a,b]
+   scene(c,a,b)
+   area.replaceChildren();status.replaceChildren()
+   if(b==null){
+    if(a!=null){const col=node('div','column90');col.append(node('b',null,s.flock[a].name),trustLine(a));area.append(col)}
+    status.append(node('p',null,'Adopt another bird to see their friendship.'))
+    action('Meet another bird','adopt90',()=>guidebook());return
+   }
+   column(a,true);column(b,false)
+   const x=s.flock[a],y=s.flock[b],n=score(a,b),level=[2,5,10].filter(k=>k<=n).length
+   const progress=node('div','progress90'),caption=node('b',null,levels[level]+' · '+n+'/10'),bar=node('canvas')
+   caption.id='score90'
+   bar.setAttribute('aria-hidden','true')
+   const r=pixel(bar,97,6)
+   for(let i=0;i<10;i++)heart(r,i*10,0,i<n)
+   progress.append(node('small',null,'Their friendship'),caption,bar)
+   status.append(progress)
+   if(!live13(x)||!live13(y)){
+    status.append(node('p',null,'Birds can play together when they both live in the same room.'));return
+   }
+   if(x.room!==y.room){
+    status.append(node('p',null,'Move them into the same room so they can play together.'))
+    action('Assign birds','move90',()=>residents());return
+   }
+   const tip=['Play together to earn points. At 2, they can cuddle.','At 5 points they can nap together.','Play together to become best friends at 10 points.','They can cuddle, dance and nap together.'][level]
+   status.append(node('p',null,tip))
+   action(s.active===a&&here()?'Play together':'Visit & play together','play90',()=>{
+    if(busy)return
+    if(s.active!==a||!here())enterRoom(x.room,a,true)
+    if(s.active===a&&here())birdCard(b)
+   })
+  }
+  paint()
+ }
+ return {open,scene}
+})()
+
+
+</script><style>
+/* care90.css */
+/* Keep the short result in Kricket's existing guide strip. */
+#guide #tip .careNote90{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ column-gap:12px;row-gap:3px;padding:3px 0;text-align:left;overflow-wrap:anywhere
+}
+#guide .careNote90 strong{color:#442819;font:800 clamp(15px,3.6vw,17px)/1.24 system-ui;grid-column:1}
+#guide .careNote90 small{
+ color:#254f3d;font:650 clamp(14px,3.35vw,16px)/1.32 system-ui;grid-column:1;
+ text-wrap:pretty;max-width:56ch
+}
+#guide .careNote90 button{
+ grid-area:1 / 2 / 3 / 3;min-height:44px;margin:0;padding:5px 11px;
+ color:#244f3d;background:#fffbdf;border:1px solid #856037;border-radius:12px;
+ box-shadow:inset 0 2px #fff,0 2px #ab723c;font:750 15px/1.15 system-ui
+}
+#guide .careNote90 button:focus-visible{outline:3px solid #225d83;outline-offset:2px}
+#guide .careNote90 button:active{box-shadow:none;transform:translateY(2px)}
+.large #guide .careNote90 :is(strong,small){font-size:18px}
+#pop #care90{padding:0}
+#pop #care90 h2{margin:5px 0 14px}
+#pop #careRows90{display:grid;gap:9px;text-align:left;color:#45291e}
+#careRows90>div{
+ display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;
+ padding:11px 12px;background:#fffae9;border:1px solid #d7b37c;border-radius:14px;
+ overflow-wrap:anywhere
+}
+#careRows90>div:first-child{background:#e1f2d9;border-color:#89aa79}
+#careRows90 canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#careRows90 b{font:700 18px/1.18 Georgia,serif}
+#pop #careRows90 p{font:550 15px/1.35 system-ui;margin:4px 0 0}
+.large #pop #careRows90 p{font-size:18px}
+.contrast #careRows90>div{border:2px solid #58301c}
+@media(max-width:620px),(orientation:landscape) and (max-height:550px){
+ #guide:has(.careNote90){
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:6px;row-gap:4px;
+  padding:6px 9px 8px
+ }
+ #guide #tip:has(.careNote90),#guide #tip .careNote90{display:contents}
+ #guide:has(.careNote90) #kr{grid-area:1 / 1;width:41px}
+ #guide .careNote90 strong{grid-area:1 / 2}
+ #guide:has(.careNote90) .speaker32{grid-area:1 / 3}
+ #guide:has(.careNote90) :is(#photo27,#again25){grid-area:1 / 4}
+ #guide .careNote90 small{grid-area:2 / 1 / 3 / 3}
+ #guide .careNote90 button{grid-area:2 / 3 / 3 / 5;justify-self:stretch;padding-inline:4px}
+ #guide:has(.careNote90) #walk{grid-column:1 / -1;grid-row:3}
+}
+@media(max-width:360px){
+ #careRows90>div{grid-template-columns:37px minmax(0,1fr);gap:8px;padding:10px 8px}
+}
+
+#pop .care75 button.lastCare90{display:block;margin:10px auto 4px;min-height:44px}
+
+</style><script>
 function pick(i){s.i=i;s.starterNature=[0,1,5,2,4][i];draw();panel.innerHTML='<h2>Who’s coming home?</h2><div class=choices>'+birds.slice(0,5).map((b,j)=>'<button onclick="pick('+j+')" class="'+(j===i?'on':'')+'"><canvas></canvas>'+b+'</button>').join('')+'</div><button class=go onclick="nameBird()">Meet '+names[i]+'</button>';panel.querySelectorAll('canvas').forEach((c,j)=>sprite(c,j));say(names[i]+' · '+personalities[s.starterNature][0]+' '+birds[i].toLowerCase()+'. Your first chick is free.')
  if(!s.name&&s.welcome21)save60.offerRecovery(panel.lastElementChild)
  if(!s.name){
@@ -26286,17 +26476,88 @@ const needs=['Fullness','Hydration','Affection','Enrichment','Energy','Health'],
 function home(){$('result89')?.remove();routines63.stop();syncBird();profileInit();newcomers();track14();life40.onboard();week();countGoals();showFriends();scenery();save();size();compact();roomControls();checkFriend21();if(location.hash)setTimeout(social39.arrival,0);
 
 }
-function earn(key,amount,social=false,bondPoints=1,mash=false,result58=null){
- let old=stage(),previous=life40.phase(birdNow());const payout58=balance58.earnCare(key,amount,result58);careBond(bondPoints);flockAudio31.reward(key);let counter=({0:"snack",1:"drinks",4:"age",word:"words",learn:"words",clinic:"quiz"})[key];if(counter)tickStat(counter);if(!social)task(['treats','water','bond','play','nap'][key])
- if(payout58.paid)stamp();if(key!=='clinic'&&s.wild.guest==null)callWild();pay(payout58.feathers)
+function earn(key,amount,social=false,bondPoints=1,mash=false,result58=null,extra={}){
+ const b=birdNow(),prior=b.trust||0,before=s.hearts,hadBonus=s.balance58?.care80===31
+ const payout58=balance58.earnCare(key,amount,result58);careBond(bondPoints,false);flockAudio31.reward(key);let counter=({0:"snack",1:"drinks",4:"age",word:"words",learn:"words",clinic:"quiz"})[key];if(counter)tickStat(counter);if(!social)task(['treats','water','bond','play','nap'][key])
+ if(payout58.paid)stamp();if(key!=='clinic'&&s.wild.guest==null)callWild();const feathers=pay(payout58.feathers)
  if(key!=='clinic')lane50.event(birdNow(),'care',key)
  const benefit=life40.care(key,mash)
  beta40.event('Care')
  if(!s.done.includes(key)){s.done.push(key);s.log.push(key==='clinic'?'First clinic quiz':key==='learn'?'Learned “'+words[s.i]+'”':key==='word'?'First word practice':'First activity · '+actions[key])}
  home()
- say($('tip').textContent.split(' · +')[0]+' · '+receipt()+benefit)
- if(previous===life40.phase(birdNow()))react15(birdNow())
- else life40.celebrate(old)
+ react15(b)
+ careNote90({...extra,name:b.name,key,mash,word:words[s.i],game:result58,social,
+  hearts:s.hearts-before,feathers,paid:payout58.paid,limited:budget().earned>=20,untilFeather:5-balance58.paid()%5,
+  bonus:!hadBonus&&s.balance58?.care80===31,remaining:balance58.remaining(),
+  trustPoints:bondPoints,trustNow:b.trust,unlocks:bond43.unlocks(b,prior),benefit})
+}
+// This note is a snapshot. Reading it again never repeats care or pays out a reward.
+function careNote90(info){
+ // The guide strip can change when a bird starts playing. Keep the last
+ // receipt for each bird in this session without touching the save.
+ careNote90.history??=new WeakMap()
+ careNote90.history.set(birdNow(),info)
+ const {name,key,hearts,feathers,unlocks,snack,mash,favorite,benefit,word,bath,ball,game,social}=info
+ const news={
+  'Step up':'trusts you enough to step up!', 'Head scratches':'is ready for head scratches!',
+  'Call for attention':'can call for your attention!', 'Hop together':'is ready to hop with a friend!',
+  'Hop up the steps':'can hop up the steps!', 'Fluff feathers':'can fluff up those feathers!',
+  'Preen together':'is ready to preen with a friend!', 'Nap together':'can nap with a friend!',
+  'Cozy nap':'is ready for a cozy nap!'
+ }
+ const food=mash?'berry mash':snack?.toLowerCase()||'snack'
+ const reactions={
+  0:favorite&&!mash?'loves '+food+'!':'enjoyed the '+food+'!',
+  1:'took a nice cool sip.',2:social?'made time for a friend!':'loved spending time with you.',
+  3:bath?'fluffed up after a bath!':game?'celebrated your win!':ball?'caught the ball!':'had fun playing!',
+  4:'woke up feeling rested.',word:'is practicing “'+word+'.”',learn:'said “'+word+'!”',
+  clinic:'is feeling better!'
+ }
+ const line=name+' '+(news[unlocks[0]]||reactions[key]||'enjoyed your visit!')
+ const award=hearts?'You earned '+hearts+(hearts===1?' heart':' hearts')+(feathers?' and a feather':'')+'.':'Try another activity to earn hearts.'
+ const hours=benefit?.cut/3600000
+ const time=benefit?.ready?'Your bird is ready to molt.':hours?'Berry mash saved '+hours+' hours.':''
+ const note=document.createElement('span'),title=document.createElement('strong'),summary=document.createElement('small')
+ note.className='careNote90'
+ title.textContent=line
+ summary.textContent=award+(time?' '+time:'')
+ const more=button14('Details',()=>{
+  if(more.isConnected&&!pop.open&&!busy)careDetails90(info)
+ })
+ more.type='button'
+ more.setAttribute('aria-haspopup','dialog')
+ note.append(title,summary,more)
+ $('tip').replaceChildren(note)
+}
+function careDetails90(info){
+ const {name,hearts,feathers,fullness,favorite,bonus,remaining,trustPoints,trustNow,unlocks,benefit,limited,untilFeather,game,paid}=info
+ view11(careDetails90,[info],'<section id="care90"><h2>Care details</h2><div id="careRows90"></div></section>')
+ const rows=$('careRows90')
+ function row(kind,label,text){
+  const card=document.createElement('div'),art=document.createElement('canvas')
+  art.setAttribute('aria-hidden','true')
+  if(kind==='heart')token24(art,8)
+  else if(kind==='bird')animateCompanion(art,birdNow(),{})
+  else storeArt27(art,kind)
+  const copy=document.createElement('div'),title=document.createElement('b'),note=document.createElement('p')
+  title.textContent=label;note.textContent=text
+  copy.append(title,note);card.append(art,copy);rows.append(card)
+ }
+ const gameBonus=game&&paid?hearts-3-(bonus?12:0):0
+ const reward=!paid?(game?'Earn another star or try a new level for more hearts.':'Try a different activity or wait up to 3 minutes to earn hearts here again.'):
+  gameBonus?'You got 3 hearts for playing and '+gameBonus+' more for '+(game.best?'new stars.':'your first win and stars.'):
+  bonus?'You earned 3 for care and 12 for trying all five activities.':'These hearts are yours to spend in the Store.'
+ row('heart',hearts===1?'1 heart':hearts?hearts+' hearts':'Hearts are resting',reward)
+ row('feather',feathers?'1 feather earned':'Feathers',limited?'You reached the 20-feather limit. Check My wallet for the reset time.':
+  untilFeather+' more rewarded '+(untilFeather===1?'activity earns':'activities earn')+' you a feather.')
+ const list=names=>names.length<2?names[0]:names.slice(0,-1).join(', ')+' and '+names.at(-1)
+ const unlocked=unlocks.length?'Open Care, then Bond, to try '+list(unlocks)+'.':'Keep caring for '+name+' to build trust.'
+ const meal=fullness!=null?(favorite?'A favorite snack! ':'')+(fullness?'Fullness rose by '+fullness+'. ':'Already full. '):''
+ row('bird',name+' gained '+trustPoints+' trust',meal+'Trust is now '+trustNow+'. '+unlocked)
+ if(remaining.length)row('coach',(5-remaining.length)+' of 5 activities tried','Earn hearts from '+list(remaining)+' for a one-time bonus of 12 hearts.')
+ else if(bonus)row('coach','All five activities complete!','The 12 bonus hearts are included in your total above.')
+ if(benefit?.ready)row('growth','Ready to molt','Open Care, then Growth, when you’re ready for the next stage.')
+ else if(benefit?.cut)row('growth','Berry mash boost','You used your free growth boost for this stage. You still choose when to molt.')
 }
 function care(i,food=-1,useDeluxe=false,mash=false){
  if(i===0&&food<0)return snackMenu()
@@ -26330,14 +26591,13 @@ function care(i,food=-1,useDeluxe=false,mash=false){
    if(!birdNow().foundSnack){birdNow().foundSnack=true;remember14(birdNow(),'Found a favorite snack · '+snacks[food])}
    task('treat')
   }
-  say((mash?'Berry mash':snacks[food])+' · '+gain+' fullness · '+serving.trust+' trust')
-  earn(0,deluxe?12:5,false,serving.trust,mash)
+  earn(0,deluxe?12:5,false,serving.trust,mash,null,{snack:snacks[food],favorite:serving.favorite,fullness:gain})
   firstCare86.finish()
  }else{
   if(i===3&&food!==-2)tickStat('ball25')
   s.v[i]=(i===1||i===4)?100:Math.min(100,s.v[i]+25)
   say(['','A cool sip.','A happy cuddle.','Great catch!','Feeling rested.'][i])
-  if(food===-2)home();else earn(i,5)
+  if(food===-2)home();else earn(i,5,false,1,false,null,{ball:i===3})
  }
  return}
  fx.hidden=false;g.clearRect(0,0,60,52)
