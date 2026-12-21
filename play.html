@@ -18,6 +18,27 @@ body{align-content:center}
 
 #beta74 .survey77{display:block;padding:12px 8px;text-align:center;text-decoration:none;color:#fff8df;background:#325c46;border-radius:12px;font-weight:750;margin-top:12px}
 
+#pop .val95{max-width:440px;margin:auto;color:#382f29;text-align:center;padding:4px 5px 8px;line-height:1.35}
+#pop .val95 h2{font:700 clamp(21px,6vw,29px)/1.06 Georgia;margin:6px auto 12px;text-wrap:balance}
+#pop .val95 small{display:block;font:600 13px/1.35 system-ui;color:#48604f;margin:4px 0}
+#pop .val95 .cap95{letter-spacing:.09em;text-transform:uppercase;font-size:11px}
+#pop .val95 .art95{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:12px;margin:0 auto 12px;box-shadow:0 2px #6a4236}
+#pop .val95 p,#pop .fold95 p{font:17px/1.45 Georgia;text-align:left;margin:12px 2px;white-space:normal;color:#442f29}
+#pop .val95 button,#pop #story37 button{display:block;width:100%;margin:8px 0 0;padding:9px 10px;min-height:44px;white-space:normal;font:700 16px/1.2 system-ui;border-radius:13px}
+#pop .val95 button:not(.go),#pop #story37 button{background:#fff5d8;color:#394333;border:1px solid #c8a46b;box-shadow:0 2px #b49266}
+#pop .val95 button small{margin:3px 0 0;font-size:13px}
+#pop .val95 button canvas{float:left;width:45px;image-rendering:pixelated}
+#pop .val95 details,#pop .fold95{background:#fdf3d6;border-radius:10px;margin:7px auto;padding:4px 10px}
+#pop .val95 summary,#pop .fold95 summary{cursor:pointer;padding:10px 0;font:700 15px system-ui}
+#pop .val95 .pair95{display:flex;gap:8px}
+#pop .val95 .note95{font:15px/1.4 system-ui;text-align:center;margin:5px 0 14px}
+#pop .val95 .wait95{background:#e1efd2;border-radius:12px;padding:10px;font:600 15px/1.45 system-ui}
+#pop .val95 button:disabled{opacity:.79}
+#pop #next37 button:not(.go){min-width:45px;margin-left:6px}
+#pop .val95 button.go small{color:inherit}
+@media(max-height:650px){#pop .val95 .art95{max-width:270px}#pop .val95 p{font-size:16px}}
+
+
 </style>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#354b31 repeating-linear-gradient(45deg,#0000 0 14px,#ffffff06 14px 16px);color:#45291e;min-height:100dvh;display:grid;place-items:center;font: bold 17px Georgia,serif}main{width:min(100%,940px);background:#fff1cd;border:4px solid #482d20;box-shadow:0 8px #211b16;border-radius:14px;overflow:hidden}header,footer,.row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}header{padding:10px;background:#ffdf98;border-bottom:4px solid #774321;justify-content:space-between}h1{font-size:clamp(21px,4vw,32px);margin:0;text-shadow:1px 2px #fff4cd}h2,p{margin:8px 0}small,label,button,input,select,span{font: bold 16px system-ui}small{font-size:14px}button,input,select{color:inherit;border:2px solid #58301c;border-radius:9px;background:#fff8dc;padding:9px;min-height:44px;box-shadow:0 3px #a96934;max-width:100%}button{cursor:pointer;touch-action:manipulation}button:active{transform:translateY(2px)}.go{color:white;background:#416338;box-shadow:0 3px #243a22;padding-inline:22px}section{text-align:center;padding:12px}#room{position:relative;aspect-ratio:2.08;background:#adb870;overflow:hidden;cursor:pointer}canvas{image-rendering:pixelated;vertical-align:middle;width:66px}#pet{position:absolute;width:19%;transform:translate(-50%,-96%);transition:left .65s,top .65s;pointer-events:none}#pet canvas{width:100%;animation:breathe 3s steps(2) infinite;transform-origin:bottom}#pet.fly canvas{animation:hop .65s steps(9)}@keyframes breathe{50%{transform:scaleY(.965)}}@keyframes hop{50%{transform:translateY(-24%) rotate(-8deg)}}#guide{padding:4px 12px;background:#f6d89b;border-block:3px solid #905225;display:flex;align-items:center;gap:10px}#guide canvas{flex:none}#guide span{font-size:15px}.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px auto}.choices button{padding:4px;font-size:14px}.choices canvas{display:block;margin:auto;width:56px}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}meter{display:block;width:100%;height:17px;accent-color:#527d35}footer{margin-top:10px}dialog{background:#fff1cd;color:inherit;border:4px solid #5f351f;border-radius:12px;width:min(420px,94vw);text-align:center}dialog::backdrop{background:#17211899}#dec{position:absolute;bottom:10%;left:32%;font-size:clamp(24px,5vw,48px)}[hidden]{display:none!important}
@@ -3359,7 +3380,7 @@ function portrait(c,i,age=2,v=0,pose={}){
  if(age===3)tint=[210,213,232]
  return '#'+col.slice(1).match(/../g).map((v,j)=>Math.round(parseInt(v,16)*(1-a)+a*tint[j]).toString(16).padStart(2,'0')).join('')
  }
- const [head,chest,wing,bar,tip]=(v?coat52(i,v)[1].split(' ').map(q=>'#'+q):[cap,bib,mantle,flight,tail]).map(ageTone)
+ const [head,chest,wing,bar,tip]=(pose.plumage95|| (v?coat52(i,v)[1].split(' ').map(q=>'#'+q):[cap,bib,mantle,flight,tail])).map(ageTone)
  const edge='#28202a',ivory='#fff8de',dark=tone(wing,.64),light=tone(wing,1.24),red='#ee5232',yellow='#ffd349'
  c.width=56;c.height=48;c._bird=i;c._age=age
  const g=c.getContext('2d')
@@ -3693,6 +3714,7 @@ function settle(){
  })
 }
 function defaultName(i,g){
+ if(i===162)return 'Prism'
  let n=variant(g)
  if(n>10)return coat52(i,n)[0].split(/[ -]/)[0].slice(0,16)
  if(n)return ['','Lagoon','Apricot','Orchid','Rosie','Jade','Sapphire','Frost','Cinnamon','Lime','Cherry'][n]
@@ -4220,10 +4242,11 @@ function guidebook(tab='now'){
 function pages(p){
  let choices=roster.filter(i=>birds[i].toLowerCase().includes($('search').value.trim().toLowerCase()))
  $('library').dataset.page=p;$('library').replaceChildren()
- choices.slice(9*p,9*p+9).forEach(i=>{let btn=document.createElement('button');let open=s.unlocked.includes(i);btn.innerHTML='<canvas></canvas>'+(i===163&&!open?'Secret bird':birds[i])+(open?(s.flock.some(b=>b.i===i)?' ✓':''):i===163?'<small>Collection reward</small>':i===162?'<small>Mythic · 2% after 10</small>':'<small>Feather Post</small>');sprite(btn.firstChild,i);if(!open)btn.firstChild.style.filter=i===163?'brightness(0)':'saturate(.35)';btn.onclick=()=>open?adoption(i):i===163?album13():featherPost();$('library').append(btn)})
+ choices.slice(9*p,9*p+9).forEach(i=>{let btn=document.createElement('button');let open=s.unlocked.includes(i);btn.innerHTML='<canvas></canvas>'+(i===163&&!open?'Secret bird':birds[i])+(open?(s.flock.some(b=>b.i===i)?' ✓':''):i===163?'<small>Collection reward</small>':i===162?'<small>Restore the village · 5 special colors</small>':'<small>Feather Post</small>');sprite(btn.firstChild,i);if(!open)btn.firstChild.style.filter=i===163?'brightness(0)':'saturate(.35)';btn.onclick=()=>open?adoption(i):i===163?album13():i===162?lane95.quest():featherPost();$('library').append(btn)})
  $('pages').innerHTML=(p?'<button onclick="pages('+(p-1)+')">Previous page</button>':'')+(choices.length?p+1+' / '+Math.ceil(choices.length/9):'No matches')+(choices.length>(p+1)*9?'<button onclick="pages('+(p+1)+')">More</button>':'')
 }
 function adoption(i){
+ if(i===162&&!s.unlocked.includes(i))return lane95.quest()
  view11(adoption,arguments,'<h2>'+birds[i]+'</h2><p>'+account14()+'</p><label for="newname">Name</label><input aria-label="Name" id=newname maxlength=16 value="'+defaultName(i)+'"><p><label for=gender>Sex </label><select id=gender aria-label="Sex"><option>Female</option><option>Male</option></select></p><div class=row><button onclick="review12('+i+',0)">Baby · '+(freeFriend()?'Free':price16(adoption15(i,0)))+'</button><button onclick="review12('+i+',24)">Adult · '+price16(adoption15(i,24))+'</button></div><p id=note></p><button onclick="guidebook(&quot;all&quot;)">All birds</button>')
  adoptLooks52(i,false)
  if(freeFriend()){
@@ -4234,6 +4257,7 @@ function adoption(i){
  }
 }
 function addBird(i,xp,egg,confirmed,chosen){
+ if(i===162&&!s.unlocked.includes(i))return lane95.quest()
  if(!egg&&locals().length>=cap14(s.loc))return full13()
  if(!confirmed)return review12(i,xp,false,egg)
  if(!egg&&!s.unlocked.includes(i))return featherPost()
@@ -7366,7 +7390,7 @@ const additions=[
  ['Domestic canary','Buttercup','song','ffe342 fff697 ffcb15 e98925 ffa52d ffbc76','canary',0,1],
  ['Java sparrow','Ink','song','302b38 e5adb0 938eac 535470 352e44 f18594','java',-1,1],
  ['Diamond dove','Pearl','song','abc4cf f8dfd9 917d89 54425d 846878 524157','dove',0,2],
- ['Phoenix','Solstice','fire','ff8321 ffd434 e72d35 8b2251 fb541e ffca38','fire',0,1],
+ ['Phoenix','Prism','fire','ff8321 ffd434 e72d35 8b2251 fb541e ffca38','fire',0,1],
  ['Gouldian finch','Prism','song','e4384a a658c6 38bc72 197c76 ffd442 f8cc85','gould',0,1]
 ]
 additions.forEach(([name,nick,f,p,k,x,y],n)=>{
@@ -7376,7 +7400,7 @@ additions.forEach(([name,nick,f,p,k,x,y],n)=>{
 })
 function postChoices(){
  let pool=shuffle(roster.filter(i=>i!==162&&i!==163&&!s.unlocked.includes(i)))
- if(!s.unlocked.includes(162)&&(!pool.length||(postCount13()>=10&&Math.random()<.02)))pool.unshift(162)
+
  return pool.slice(0,3)
 }
 function molt(old){
@@ -7489,7 +7513,10 @@ function rollover71(parent,key,field,id,make,keep=7){
 }
 function mail(){
  const day=dateKey()
- return rollover71(s,'post','day',day,()=>({day,steps:0,choices:[]}))
+ const m=rollover71(s,'post','day',day,()=>({day,steps:0,choices:[]}))
+ if(m.pick===162)delete m.pick
+ if(m.choices?.includes(162))m.choices=m.choices.filter(i=>i!==162)
+ return m
 }
 function stamps28(m=mail()){
  if(!m.limit28)m.limit28=m.steps>=3?3:postCount13()<10?2:3
@@ -7497,26 +7524,26 @@ function stamps28(m=mail()){
 }
 function stamp(){
  let m=mail()
- if(m.pick!=null||m.choices.length||m.steps>=stamps28(m)||postCount13()>=48)return
+ if(m.pick!=null||m.choices.length||m.steps>=stamps28(m)||postCount13()>=47)return
  if(++m.steps>=stamps28(m)){m.choices=postChoices();s.log.push('Feather Post arrived!')}
 }
 function featherPost(){
- let m=mail(),complete=postCount13()===48,limit=stamps28(m)
+ let m=mail(),complete=postCount13()>=47,limit=stamps28(m)
  if(!complete&&m.pick==null&&m.steps>=limit&&(!m.choices.length||m.choices.some(i=>s.unlocked.includes(i)))){
   const keep=m.choices.filter(i=>!s.unlocked.includes(i))
   m.choices=[...new Set([...keep,...postChoices()])].slice(0,3);save()
  }
- view11(featherPost,arguments,'<small>FEATHER POST · '+postCount13()+' / 48</small><h2>'+(complete?'Every species discovered!':m.pick!=null?'Welcome, '+birds[m.pick]+'!':m.steps>=stamps28(m)?'A letter for you!':'Collect '+limit+' stamps')+'</h2><div class=stamps>'+[1,2,3].slice(0,limit).map(i=>'<span class="'+(i<=m.steps?'ready':'')+'">'+(i<=m.steps?'✓':i)+'</span>').join('')+'</div><p>'+(complete?'Your field guide is complete.':m.pick!=null?'You can now adopt this species and raise a breeding pair. Come back tomorrow for another letter.':m.steps>=stamps28(m)?'Pick a visitor to keep in your field guide. The others can visit again.':'Complete '+limit+' care or play activities today. After 10 discoveries, each letter has a 2% chance of bringing a Phoenix. If it’s the last species left, it’s guaranteed.')+'</p>'+(m.pick===162&&!s.houses[7]?'<p>Ember Roost is now on your map.</p><button onclick="property()">View sanctuary map</button>':'')+'<div class=postcards id=letters></div><p><small>One new species a day. Miss a day? Your progress stays put.</small></p><button onclick="guidebook()">Open field guide</button>')
+ view11(featherPost,arguments,'<small>FEATHER POST · '+postCount13()+' / 47</small><h2>'+(complete?'All letters collected!':m.pick!=null?'Welcome, '+birds[m.pick]+'!':m.steps>=stamps28(m)?'A letter for you!':'Collect '+limit+' stamps')+'</h2><div class=stamps>'+[1,2,3].slice(0,limit).map(i=>'<span class="'+(i<=m.steps?'ready':'')+'">'+(i<=m.steps?'✓':i)+'</span>').join('')+'</div><p>'+(complete?'You’ve met every Feather Post visitor.':m.pick!=null?'You can now adopt this species and raise a breeding pair. Come back tomorrow for another letter.':m.steps>=stamps28(m)?'Pick a visitor to keep in your field guide. The others can visit again.':'Complete '+limit+' care or play activities today.')+'</p>'+'<div class=postcards id=letters></div><p><small>One new species a day. Miss a day? Your progress stays put.</small></p><button onclick="guidebook()">Open field guide</button>')
  for(let i of m.pick!=null?[m.pick]:m.choices){
  let b=document.createElement('button');b.innerHTML='<canvas></canvas>'+birds[i]+'<small>'+(m.pick!=null?'Adopt':'Unlock')+'</small>';sprite(b.firstChild,i)
- b.onclick=()=>{if(m!==mail())return featherPost();if(m.pick!=null)return adoption(i);if(s.unlocked.includes(i))return;m.pick=i;s.unlocked.push(i);if(i===162)s.log.push('Ember Roost is now available on the sanctuary map.');s.log.push('Discovered '+birds[i]);home();featherPost()}
+ b.onclick=()=>{if(i===162||m!==mail())return featherPost();if(m.pick!=null)return adoption(i);if(s.unlocked.includes(i))return;m.pick=i;s.unlocked.push(i);s.log.push('Discovered '+birds[i]);home();featherPost()}
  $('letters').append(b)
  }
 }
 function refreshBar(){
  if(!s.name||!$('postLabel'))return
  let m=mail(),w=budget()
- $('postLabel').textContent=postCount13()===48?'48 / 48':m.pick!=null?'Delivered':m.steps>=stamps28(m)?'Open letter':m.steps+'/'+stamps28(m)+' stamps'
+ $('postLabel').textContent=postCount13()>=47?'47 / 47':m.pick!=null?'Delivered':m.steps>=stamps28(m)?'Open letter':m.steps+'/'+stamps28(m)+' stamps'
  $('postBtn').classList.toggle('ready',m.steps>=stamps28(m)&&m.pick==null)
  $('funds').textContent=s.f+' 🪶 · '+s.hearts+' ♥';$('timer').textContent=w.earned===20?'Resets in '+clock():W.waiting15?'Collect rewards':'My wallet'
 }
@@ -8252,7 +8279,7 @@ zones.push('Moonflower glade')
 natural12[163]='Ruby, violet & green'
 s.hearts??=0
 s.prizes??=[]
-const postCount13=()=>s.unlocked.filter(i=>i!==163).length
+const postCount13=()=>s.unlocked.filter(i=>i!==163&&i!==162).length
 const live13=b=>!!b&&!b.away&&!b.retired
 const ids13=fn=>s.flock.flatMap((b,j)=>fn(b,j)?[j]:[])
 const saved13=()=>ids13(b=>b.away==='reserve')
@@ -9757,7 +9784,7 @@ function matches26(ids){
 }
 function lab14(i=s.i){
  if(!roster.includes(i))i=roster.find(k=>s.unlocked.includes(k))??roster[0]
- const intro='<h2>Genetics lab</h2><p class="lead26">Pick a color to find the best pair.</p>'
+ const intro='<h2>Genetics lab</h2><button onclick="lane95.legend()">'+(W.valley95?.wins?.petal?'Moonberry · Lavender petal clue':'Moonberry legend')+'</button><p class="lead26">Pick a color to find the best pair.</p>'
  if(level()<2&&!amount('hatches')){
   view11(lab14,[i],'<div id="lab26">'+intro+'<div class="bench26"><canvas id="example26"></canvas><div><b>Unlock at keeper level 2</b><small>Earn '+(15-xp14())+' more XP or hatch your first egg.</small><progress value="'+xp14()+'" max="15"></progress></div></div><p>Earn XP through care. Compare pairs for free.</p><div id="open26"></div></div>')
   portrait($('example26'),i,0,0)
@@ -10777,7 +10804,7 @@ function react15(b){
  if(!s.options.motion&&!busy&&!pop.open)habit(pet.firstChild,b)
  say(b.name+' '+v+'. '+receipt())
 }
-const adoption15=(i,xp)=>(xp?[18,22,26][tier14(i)]:[9,12,15][tier14(i)])-balance58.discount()
+const adoption15=(i,xp)=>i===162&&!s.flock.some(b=>b.i===162)?0:(xp?[18,22,26][tier14(i)]:[9,12,15][tier14(i)])-balance58.discount()
 function prize15(n){
  let earned=pay(n)
  W.waiting15=(W.waiting15||0)+n-earned
@@ -11782,6 +11809,7 @@ function trips14(){
  if(!here())return chooseShopBird90('Expeditions','Who is going on a trip?',trips14)
  const b=birdNow()
  view11(trips14,[],'<small>'+safe(b.name)+' · '+new Set(W.shots).size+' / 8 souvenirs</small><h2>Expeditions</h2><p>Choose a trip to see its possible finds.</p><div id="atlas24"></div><div class="row"><button onclick="souvenirs24()">My souvenirs</button>'+(W.lastTrip26?'<button onclick="lastTrip26()">Last finds</button>':'')+'</div>')
+ $('atlas24').before(button14('Story adventures',lane95.adventures))
  fieldLink28($('atlas24'))
  places14.forEach((name,n)=>{
   const own=W.places.includes(n),btn=button14('',()=>flight24(n))
@@ -12925,7 +12953,7 @@ const navigation27=(()=>{
    add('Keeper journal','Progress & awards',42,journal14)
    add('Village','Restore & explore','village40',()=>village37.open())
    add('How to play','Care, rewards & breeding','map',()=>tour(0)).style.gridColumn='1 / -1'
-   links(root,[['Settings',preferences]])
+   links(root,[['Valley stories',lane95.hub],['Settings',preferences]])
   }else{
    root.classList.add('market84')
    const grid=$('tiles16')
@@ -13401,7 +13429,7 @@ function caravan28(){
  const homed=()=>trip.b.sold||s.flock.some(n=>n.source28===key)
  view11(caravan28,arguments,'<canvas id="van28" class="wideVan28"></canvas><h2>Mira’s caravan</h2><small>Visiting macaw · Wednesdays & Saturdays</small><div id="discover28"></div><div id="miraOffer28"></div><div id="requests28"></div><details><summary>How Mira works</summary><p>Mira the macaw brings one adult per visit. Color chances are 75% rare, 23% epic and 2% legendary. You can ask once for a bird with the same color and a recessive gene. Its offspring may inherit the gene, but the color is never guaranteed.</p></details><p>Only need a breeding partner?</p><button onclick="findMate28()">Find a mate</button><small>Visiting partners stay with their keepers.</small>')
  vanArt28($('van28'))
- if(unlock!=null){
+ if(unlock!=null&&unlock!==162){
   if(s.unlocked.includes(unlock))$('discover28').textContent=birds[unlock]+' is available in All species.'
   else if(!mail().choices.includes(unlock)){
    const discover=button14('',()=>{
@@ -18013,11 +18041,8 @@ const village37=(()=>{
  const projects=['Paint the cottage','Build a nesting loft','Glaze the greenhouse','Hang carnival lights','Raise the school bell','Plant water lilies','Open the flower stall','Gild the stage','Restore the studio','Launch the sailboat']
  const state=()=>s.village37??={made:0,best:0}
  const points=()=>Math.max(0,Math.floor(xp14()))
- // Keep completed projects from any earlier save. New work needs a rest
- // between projects even when the keeper already has all the required XP.
- const interval86=86400000
- const wait86=v=>Math.max(0,(v.nextBuild86||0)-Date.now())
- const available86=v=>v.made<places.length&&!wait86(v)&&points()>=places[v.made][3]
+ // Keep earlier repairs, including saves with a queued cooldown.
+ const available86=v=>v.made<places.length&&lane95.task(v.made).ready
  // The entire map is rendered in small integer dots, including its storefronts.
  const ink='#583839',gold='#f7bc52',sun='#fff1a4',cream='#fff4c9',wood='#b66c3d',bright='#edaa58',cherry='#cf5055',rose='#ff8e70',pine='#336650',leaf='#6c9f49',mint='#b8d865'
  function paint(c){
@@ -18213,7 +18238,7 @@ const village37=(()=>{
  function openVillage37(){
   const v=state(),made=v.made
   let ready=available86(v)
-  view11(openVillage37,[],'<div class="v37"><div class="vh37"><h2>Little Wing Village</h2><strong>'+made+'/10</strong></div><p id="travel37" role="status">Tap a building to go inside.</p><div id="map37"><canvas id="lane37" width="240" height="242" aria-hidden="true"></canvas></div><div id="next37"></div></div>')
+  view11(openVillage37,[],'<div class="v37"><div class="vh37"><h2>Little Wing Village</h2><strong>'+made+'/10</strong></div><p id="travel37" role="status">Tap a building to visit. Repair goals are below.</p><div id="map37"><canvas id="lane37" width="240" height="242" aria-hidden="true"></canvas></div><div id="next37"></div><div id="story37"></div></div>')
   const map=$('map37'),c=$('lane37'),base=landscape(made),g=c.getContext('2d'),bird=document.createElement('canvas')
   g.imageSmoothingEnabled=false
   const flyMs=460,landMs=155,enterMs=205,arrival=flyMs+landMs+enterMs
@@ -18303,44 +18328,35 @@ const village37=(()=>{
   function project86(){
    if(!active()||v.made!==made)return
    step.replaceChildren()
-   if(made===places.length){step.textContent='Village steward · All ten landmarks restored!';return}
+   if(made===places.length){step.textContent='All ten landmarks restored!';return}
    ready=available86(v)
-   const target=places[made][3],earned=points(),wait=wait86(v)
+   const {label,earned,target,go}=lane95.task(made)
    const heading=document.createElement('strong')
    heading.textContent=places[made][0]+' · '+projects[made]
    step.append(heading)
    if(ready){
     const action=button14('Restore '+places[made][0]+' · Free',()=>{
      if(trip!==-1||!action.isConnected||!pop.open||v.made!==made||!available86(v))return
-     action.disabled=true;v.made++
-     if(v.made===places.length){
-      delete v.nextBuild86
-      if(!W.awards.includes('Village steward'))W.awards.push('Village steward')
-     }else v.nextBuild86=Date.now()+interval86
-     save();flockAudio31.call('happy');openVillage37()
+     if(!lane95.commit(()=>{v.made++;delete v.nextBuild86
+      if(v.made===10&&!W.awards.includes('Village steward'))W.awards.push('Village steward')
+     }))return
+     flockAudio31.call('happy');openVillage37()
      const newPlace=$('map37').querySelectorAll('button')[made]
      if(!reduced)newPlace.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.16)'},{transform:'translateX(-50%) scale(1)'}],{duration:480})
      $('next37').prepend(Object.assign(document.createElement('small'),{textContent:places[made][0]+' restored!'}))
     },true)
     step.append(action)
-    if(made<places.length-1)step.append(Object.assign(document.createElement('small'),{textContent:'One restoration every 24 hours.'}))
+
     return
    }
    const progress=document.createElement('progress')
    progress.max=target;progress.value=Math.min(target,earned)
-   progress.setAttribute('aria-label','Keeper XP for '+places[made][0])
-   const label=earned>=target?'XP goal met ✓':earned+' / '+target+' keeper XP'
-   step.append(progress,document.createTextNode(label))
-   if(wait){
-    const mins=Math.ceil(wait/60000)
-    const hint=document.createElement('small')
-    hint.textContent='Next project in '+(mins>=60?Math.floor(mins/60)+'h ':'')+(mins%60)+'m'
-    step.append(hint)
-    setTimeout(project86,Math.min(60000,wait)+50)
-   }
-   if(earned<target)step.append(Object.assign(document.createElement('small'),{textContent:'Care for birds, train or explore to earn XP.'}))
+   progress.setAttribute('aria-label',label)
+   step.append(progress,document.createTextNode(label+' · '+Math.min(target,earned)+'/'+target))
+   if(go)step.append(button14('Go',go))
   }
   project86()
+  $('story37').append(button14(lane95.caption(),lane95.hub))
  }
  // Five voluntary flights. No penalty for waiting for the next pass. Results
  // use the last displayed position so slower screens see the same hit window.
@@ -26025,7 +26041,7 @@ const tips87=(()=>{
    'forage','Tap the scene to fly. At each stop, save time or search for a second find.'],
   openVillage37:['Village','Bring the village to life','house',
    'map','Tap a building to visit it, even before repairs.',
-   'Goals','Earn keeper XP to open projects. Restore one building every 24 hours.'],
+   'Goals','Each repair has its own goal below the map. Tap Go to get started.'],
   hub13:['Forever homes','Find a loving home','album',
    'Adopt','Tap a matching letter to meet an adopter. Keep at least one bird at home.',
    'refresh','Changed your mind? You have 24 hours to undo a visit here.'],
@@ -26528,6 +26544,442 @@ const friends90=(()=>{
 
 </style><script>
 // Garden and wardrobe data live with the flock. All times are absolute, including offline growth.
+// The Quiet Winter • Valley stories
+const lane95=(()=>{
+const palette=['aaaab4 878997 646575 454550 c93837','fff275 fff9c9 fff4b3 ffb343 efd05a','ff9435 ffda47 58b95e 347c85 4059a2','658dff 7ca3fc 344cac 253983 4570d1','ff9582 ffc5a4 61a94a 39844d 3e7796','91cf59 a9e784 63a854 478c62 2a8788','b19bff d9c9ff 876ad2 654591 584190','fffef2 f6f1e2 e4e0de bdc4ce ffedab'].map(s=>s.split(' ').map(c=>'#'+c))
+const bio=[
+['African Grey','Retired village geneticist & inventor','Methodical, absent-minded, quietly sentimental',
+'Plum used to run the Genetics Lab alongside the Last Keeper. When Prism disappeared during the Quiet Winter, Plum left behind his notes (and a wind-up brass acorn he built as a fidget toy) to search libraries across the continent for clues about dormant mutations.',
+'He is Luna’s mentor, gently bickers with Duchess over whether rare colors are “science or breeding prestige,” and holds a soft spot for Kricket, who used to steal pencils out of his wing feathers while he worked.',
+'He never actually lost hope that Prism would wake up. He’s secretly terrified that the village’s silence was caused by a calculation he got wrong.'],
+['Lutino Cockatiel','Baker & community optimist','Sunny, encouraging, delightfully stubborn',
+'Daisy grew up in the shadow of the old Wildflower Meadow and remembers the village at its happiest. When everyone packed up, she refused to accept that Little Wing Lane was finished. She just couldn’t afford to keep the bakery open alone.',
+'She secretly gets her rare flour and seed shipments thanks to Duchess, trades jam with Basil, and is Kricket’s #1 enabler (she always slips him an extra millet sprig behind the player’s back).',
+'Her cheerful smile hides a fear of being forgotten. Returning to the Secret Garden is her way of proving that good things don’t stay gone forever.'],
+['Sun Conure','Self-proclaimed sky-pirate & Expedition Dock navigator','Boisterous, fearless, overly dramatic',
+'Mango never settles in one place for long. He left Little Wing Lane to chart the Coastal Cliffs and Tropical Islands, chasing tall tales about a “glass-winged bird” living inside a volcano.',
+'Duchess’s chaotic younger brother, Basil’s favorite adventure storyteller, and Kricket’s rival in mischief. The two once accidentally locked the Last Keeper inside the Hatchery for an afternoon.',
+'He actually did find the message bottle from the Coastal Cliffs once, got scared of the crab guarding it, and pretended it was “too boring to pick up.”'],
+['Cobalt Parrotlet','Junior cartographer & shy tinkerer','Curious, nervous, unexpectedly brave when it counts',
+'Oliver is the youngest of the visitors. He was too small to remember the village before the Quiet Winter, and only knows Little Wing Lane from Poppy’s stories and Professor Plum’s old maps. He visits the Secret Garden because he wants to see if the legends are actually real.',
+'He looks up to Captain Mango like a superhero (even though Mango terrifies him half the time), apprentices under Basil to learn plant identification, and leans on Poppy for courage.',
+'He’s the one who spotted the faint golden shimmer rising from Ember Roost one night, and hasn’t told a soul yet because he’s worried nobody will believe him.'],
+['Peach-faced Lovebird','Village courier & melody keeper','Cheerful, empathetic, easily startled',
+'Poppy used to fly letters between Little Wing Lane and neighboring valleys. When the villagers scattered, she kept flying her old routes anyway, just in case anyone wanted to send a message back home.',
+'Best friends with Luna and fiercely protective of Oliver. She was the one who quietly tied the faded ribbon around the lost juvenile bird’s leg in the Bamboo Forest so someone kind would lead it home.',
+'She still carries a stack of undelivered letters from former villagers who promised they’d return someday, waiting for the right moment to open them.'],
+['Green Indian Ringneck','Herbalist, chef & tea blender','Warm, practical, gossipy in a wholesome way',
+'Basil ran the cozy tea cart outside the Botanical Gardens before the Quiet Winter forced the soil to stop producing herbs. He spent the last few years traveling inland markets, collecting rare tea leaves and listening for news of the valley.',
+'He acts like a patient uncle to Oliver and Poppy, swaps recipes with Daisy, and lets Captain Mango eat free snacks in exchange for tales from the sea caves.',
+'He knows the exact floral tea recipe that used to make Prism sing during summer solstices. He’s just waiting for the Botanical Gardens to bloom fully again before brewing it.'],
+['Lavender/Violet Budgie','Night-garden botanist & stargazer','Dreamy, perceptive, soft-spoken',
+'Luna was just a fledgling during the last meteor shower over Moonflower Glade, the night the very first Moonberry chick hatched. She remembers the strange, gentle hum of the glowing vines and has spent her life trying to recreate that exact soil blend.',
+'Professor Plum’s former apprentice and Poppy’s closest friend. She trusts Kricket deeply because he’s the only one who doesn’t fall asleep while she talks about constellations.',
+'She knows a piece of the Moonberry breeding clue that Plum missed. It wasn’t written in a lab journal, it was sung in a lullaby by the older birds at Willow Pond.'],
+['Umbrella Cockatoo','Former Exhibition Hall judge & high-society collector','Regal, theatrical, secretly lonely',
+'Before the village fell quiet, Duchess hosted the grandest shows in the Exhibition Hall. She left in a huff when the festivals ended, insisting she needed “proper acoustics and finer company.” In truth, she hated walking through an empty hall.',
+'She is Captain Mango’s exasperated older sister. She finds his pirate stories utterly beneath her, yet always packs him extra sunflower seeds when he leaves on a voyage. She also secretly funds Daisy’s seed supply.',
+'Despite her obsession with pedigree and flawless plumage, her favorite bird in the world is a scruffy, mixed-color budgie from her childhood.']]
+const books=[
+['The Quiet Winter','Long before the first stone path was laid, the valley was simply a quiet hollow where migratory birds stopped to rest out of the wind. One autumn, a small band of traveling botanists, astronomers, and bird keepers built a sanctuary here. They named it Little Wing Lane—a place where birds weren’t kept in cages, but lived alongside people as neighbors.',
+'For decades, the village thrived. The Hatchery hummed with warmth, the Genetics Lab charted dazzling feather colors, and the Botanical Gardens bloomed year-round.',
+'Then came the Quiet Winter. Over the course of a single season, the village’s legendary guardian bird—the Phoenix—vanished from the valley. Without its warmth, the rare flowers stopped blooming, the soil grew stubborn, and the vibrant mystery colors stopped appearing in newly hatched eggs.',
+'One by one, the villagers packed their bags to follow the migrating flocks elsewhere, promising to return “when the valley wakes up again.” Nobody came back—except one tiny, stubborn green-cheek conure who refused to leave.'],
+['Kricket’s vigil','Kricket wasn’t born in Little Wing Lane. He was hatched in the coastal cliffs far to the south and brought to the village as a clumsy, fearless chick by the Last Keeper—an elderly bird watcher who stayed behind after everyone else left.',
+'Kricket spent his early years riding on the Keeper’s shoulder, stealing buttons off his coat, and learning every loose floorboard in the village. He was cautious of strangers, fiercely stubborn, and deeply loyal.',
+'When the Keeper grew too old for the mountain winters and moved down to the valley town, he left a single turquoise feather on the porch of the old Aviary with a note. “Keep the lanterns lit. Someone who listens to birds will find this place.”',
+'Kricket didn’t understand what “find this place” meant, only that he hated the quiet. So he waited. He guarded the rusty gate, chased off nosy squirrels, and practiced his best “Step Up” pose on the welcome sign.',
+'When you finally walk down the dirt path, Kricket acts annoyed and suspicious at first—puffing up his cheeks and lecturing you on bird care—because he’s terrified you’ll leave, too. Once you prove you’re staying, he becomes your fiercest little shadow.'],
+['Moonberry','Lavender feather shimmer, midnight blooms. According to old journals found in the Genetics Lab, the very first Moonberry bird wasn’t bred in a nest. It was spotted during a meteor shower over Moonflower Glade.',
+'A pair of sleepy budgies had wandered away from the Aviary and built a nest beneath a rare night-blooming vine. When their single egg hatched at midnight, the chick’s feathers were soft silver-lavender, glowing faintly like crushed berries under moonlight.',
+'Village rumor says Moonberry feathers only appear when a bird carries both a quiet recessive line and a parent who has spent time near blooming night flowers. Luna, the Secret Garden visitor, claims she still remembers the hum the vines made that night.'],
+['The Phoenix & Prism','In the old village archives, there are two names written in the margins. The Phoenix and Prism. The truth is simple. Prism is the Phoenix’s true name.',
+'Prism isn’t a fire-breathing monster from a fairy tale. It is an ancient, star-fed bird whose feathers act like living glass. When Prism perches in Ember Roost, sunlight passes through its wings and scatters across the valley in invisible rays of light.',
+'That light is what woke up the dormant genes in the village’s eggs, creating the impossible mystery colors like Moonberry.',
+'During the Quiet Winter, Prism didn’t die. It grew exhausted. Without a bustling, loving community of birds and keepers to recharge the valley’s warmth, Prism curled up in a deep, ember-like slumber deep beneath Ember Roost.',
+'Restoring the village—and raising a thriving, happy flock—literally rebuilds the warmth needed to wake Prism up.']]
+const tales=[
+['The Whispering Bottle','Coastal Cliffs','Curious, Adventurous',[8],
+'Your bird glides down to a tucked-away sea cave at low tide. Nestled between tide pools is a cloudy glass bottle corked with red wax. Inside, something metallic glints—along with a rolled-up scrap of parchment.',
+'How does your bird investigate the bottle?',
+['Peck at the cork','Mischievous Energetic','The cork pops off with a plop! and rolls into the surf. Out tumbles a brass ring stamped with the old Little Wing Lane crest and a damp map.'],
+['Push it carefully to dry sand','Curious Shy','Your bird nudges it safely away from the rising tide. You get the parchment completely dry—it’s a recipe note for a rare sea-salt seed treat!'],
+'A bossy gull lands nearby, eyeing the shiny bottle.',
+['Do a flashy dance','Playful Spin Dance','The gull is so baffled and entertained by the performance that it drops a shiny piece of sea glass as an “applause tip” and flies off.'],
+['Puff up and give a warning chirp','Sassy Independent','The gull backs down immediately. Your bird claims the bottle in triumph and earns a boost of confidence!']],
+['The Lost Lullaby','Bamboo Forest','Musical, Friendly',[6,3],
+'Deep inside the tall green stalks, the wind whistles a strange, broken tune—three high notes, then silence. Perched on a mossy lantern is a shy, unnamed juvenile bird wearing a tiny faded ribbon around its leg. It looks lost.',
+'How does your bird approach?',
+['Whistle the missing fourth note','Musical','The shy bird perks up instantly and hops onto the lantern rail, chirping the rest of the song in delight.'],
+['Slowly offer a berry','Affectionate Friendly','The stranger hesitates, nibbles the berry, and cautiously tucks its head close to your bird.'],
+'As dusk settles, the path splits.',
+['Lead the bird toward the village lanterns','','The pair glides home safely together. The shy bird turns out to be a messenger from Poppy in the Secret Garden.'],
+['Follow the tune deeper into the bamboo','','They discover a forgotten stone birdbath carved with a Phoenix feather.']],
+['The Clockwork Acorn','Enchanted Garden','Playful, Mischievous',[4,10],
+'Beneath a canopy of glowing mushrooms, your bird spots something odd. An acorn that ticks like a pocket watch. Every ten seconds, it hops two inches to the left.',
+'What does your bird do?',
+['Chase it like a toy','Playful Energetic','The acorn zips around three glowing toadstools like a mini obstacle course! Your bird pins it down with one foot. A tiny spring pops out, revealing a hidden drawer holding a glowing lavender petal.'],
+['Stand completely still and watch','Sleepy Independent','Thinking the coast is clear, the acorn stops ticking and unfurls two tiny copper leaves. It’s a forgotten wind-up trinket dropped by Professor Plum years ago!'],
+'A gentle shimmer appears above the patch of moss.',
+['Bring the trinket straight home','','Your bird flies back proudly carrying the treasure.'],
+['Leave a single feather beside the moss','','A breeze swirls the feather upward, turning it momentarily gold before disappearing.']],
+['Echoes Above the Timberline','Mountain Peaks','Adventurous, Independent',[3,4],
+'Above the pine line, wind carves hollow flutes through jagged slate. Your bird spots a cairn of stacked stones—and wedged between two flat slabs is a gleaming Gold Feather caught in a tangle of silver lichen.',
+'A sudden gust sweeps across the ridge.',
+['Dive low behind the boulders','Independent Target','Your bird rides the updraft cleanly and lands beside the cairn without losing a single plume.'],
+['Ride the wind upward and loop back','Adventurous Energetic','Wild and thrilling—your bird pulls the feather free, though a stray pebble knocks a small journal loose from the cairn.'],
+'Inside the cairn’s shadow sits a frozen brass bell.',
+['Tap it once with a beak','','A clear chime echoes across three valleys. A distant mountain flock answers with a chorus.'],
+['Tuck it safely into the moss','','You preserve the spot for Professor Plum’s next survey.']],
+['The Pollinator’s Detour','Wildflower Meadow','Friendly, Sleepy',[1,8],
+'Waist-high clover sways like a green ocean. A clumsy bumblebee is tangled in a ribbon of morning glory right beside a patch of sun-warmed daisies.',
+'How does your bird help?',
+['Gently snip the vine','Friendly Curious','The bee tumbles free, dusts itself off, and leads your bird to a hidden clover patch bursting with nectar.'],
+['Nap beside the stem','Sleepy','The wind shifts, freeing the bee, and your bird wakes up completely refreshed.'],
+'A painted wooden marker pokes out of the grass.',
+['Bring a sprig of clover back to Daisy','','Daisy saves the clover for her next batch of meadow biscuits.'],
+['Plant a seed from the pod','','A patch of wildflowers starts to bloom in the meadow.']],
+['Lanterns of the Lagoon','Tropical Island','Musical, Playful',[5,9],
+'At dusk, bioluminescent ripples lap against a ring of driftwood. Floating near the shore is a woven basket holding dried hibiscus petals and a tiny glass prism that catches the twilight.',
+'How does your bird test the prism?',
+['Nudge it into a moonbeam','Curious Musical','It casts a tiny rainbow across the sand that makes your bird burst into a joyful Dance.'],
+['Stack smooth shells around the basket','Playful Stack','A pod of curious sea turtles surfaces briefly to watch before gliding away.'],
+'Before heading back to the docks, you notice a carved paddle.',
+['Carry a hibiscus petal home for Basil','','It adds a tropical note to his evening tea blend.'],
+['Leave the prism resting on the driftwood','','A faint warmth lingers on the water, as if Prism is listening from afar.']]]
+
+const state=()=>W.valley95??={wins:{},paths:{},pages:{}}
+const restored=()=>s.village37?.made||0,awake=()=>s.unlocked.includes(162)
+const found=()=>lane93.colors.flatMap(([name],j)=>roster.some(i=>found14(i,31+j))?[name]:[])
+const ready=()=>restored()===10&&found().length>=5
+const caption=()=>awake()?'Valley stories · Prism':ready()?'Wake Prism':'Valley stories · '+found().length+'/5 colors'
+function commit(fn){
+ if(!save60.fresh())return false
+ const undo=rollback71()
+ try{save60.atomic(fn);return true}catch(e){undo();notice14('Couldn’t save. Please try again.');return false}
+}
+function task(i){
+ const g=W.grove93,visits=Object.values(g?.visits||{}).reduce((a,b)=>a+b,0)
+ const [label,earned,target,go]=[
+ ['Care for a bird',amount('care'),1,()=>section16('Care')],
+ ['Hatch a chick',amount('hatches'),1,hatchery],
+ ['Welcome a garden visitor',visits,1,garden],
+ ['Light 3 lanterns in one fair game',s.village37?.wins||0,1,village37.festival],
+ ['Practice tricks',amount('train14'),3,training14],
+ ['Earn trust with one bird',Math.max(0,...s.flock.map(b=>b.trust||0)),10,()=>section16('Care')],
+ ['Finish different story adventures',new Set(Object.keys(state().paths).map(k=>k[0])).size,2,adventures],
+ ['Enter the Lantern Cup',amount('entries25'),1,()=>show14()],
+ ['Save a photo',amount('photo'),1,()=>here()?lane50.studio():chooseShopBird90('Studio','Choose a bird',()=>lane50.studio())],
+ ['Collect trip rewards',amount('trips14'),3,trips14]][i]
+ return {label,earned,target,go:()=>go(),ready:earned>=target}
+}
+function el(r,t,x='',cl=''){const a=document.createElement(t);a.textContent=x;a.className=cl;r.append(a);return a}
+function page(fn,args,title,kicker){
+ view11(fn,args,'<section class="val95"></section>')
+ const r=pop.querySelector('.val95')
+ el(r,'small',kicker,'cap95');el(r,'h2',title);pop.scrollTop=0
+ return r
+}
+function btn(r,label,go,hint='',main=false){
+ const b=button14(label,()=>{if(b.isConnected&&pop.open)go()},main)
+ if(hint)el(b,'small',hint)
+ r.append(b);return b
+}
+function hub(){
+ const r=page(hub,[],'Valley stories','Little Wing Lane')
+ scene(r,10)
+ btn(r,awake()?'Prism at Ember Roost':ready()?'Wake Prism':'The sleeping Phoenix',quest,restored()+'/10 repairs · '+found().length+'/5 special colors',ready()&&!awake())
+ btn(r,'Bird adventures',adventures,waiting()?'Next adventure at midnight':'One journey today · Six choices')
+ btn(r,'Village archives',archive,'Kricket, the Quiet Winter & legends')
+ btn(r,'Meet the neighbors',neighbors,'Eight visitor stories')
+ btn(r,'My discoveries',notes,Object.keys(state().wins).length+' finds')
+}
+function quest(){
+ const r=page(quest,[],awake()?'Prism has returned':'Wake the Phoenix','Ember Roost')
+ scene(r,13,awake()?6:0)
+ if(awake()){
+  el(r,'p','Prism’s light reaches the valley again. Ember Roost is on your map.')
+  btn(r,'Visit Ember Roost',property)
+  btn(r,s.flock.some(b=>b.i===162)?'Open field guide':'Welcome Prism for free',()=>s.flock.some(b=>b.i===162)?guidebook():adoption(162),'',true)
+ }else{
+  el(r,'p','The Phoenix sleeps beneath Ember Roost. Restore all ten buildings and discover five different special colors to bring warmth back to the valley.')
+  if(ready())btn(r,'Wake Prism',()=>{
+   if(awake()||!ready())return quest()
+   if(commit(()=>{s.unlocked.push(162);s.log.push('Prism awoke · Ember Roost is on your map.');W.awards.push('Guardian of the valley')})){
+    flockAudio31.call('happy');quest()
+   }
+  },'',true)
+  btn(r,'Village · '+restored()+'/10',village37.open,restored()<10?task(restored()).label:'Restored')
+  const colors=found()
+  btn(r,'Special colors · '+colors.length+'/5',()=>lane93.journal(),colors.join(', ')||'Open Mystery colors')
+  el(r,'small','Hatch mystery or visitor colors. Each color name counts once, even across species.')
+ }
+ btn(r,'Read the legend',()=>chapter(3))
+}
+function archive(){
+ const r=page(archive,[],'Village archives','The Last Keeper')
+ books.forEach(([name,...pages],i)=>btn(r,name,()=>chapter(i),state().pages[i]===pages.length?'Read again':pages.length+' pages'))
+}
+function chapter(i,n=0){
+ const [title,...pages]=books[i],r=page(chapter,[i,n],title,'Village archives · '+(n+1)+' / '+pages.length)
+ scene(r,10+i,n)
+ el(r,'p',pages[n])
+ if(n===pages.length-1){
+  if(state().pages[i]!==pages.length){state().pages[i]=pages.length;save()}
+  if(i===2&&state().wins.petal)el(r,'p',rewards.petal[1],'note95')
+  if(i===2)btn(r,'See the breeding goal',()=>lane93.journal(birdNow()?.i||0,31))
+  if(i===3)btn(r,'Check village progress',quest)
+ }
+ const bar=el(r,'div','','pair95')
+ if(n)btn(bar,'Previous',()=>chapter(i,n-1))
+ btn(bar,n+1===pages.length?'Archives':'Next',()=>n+1===pages.length?archive():chapter(i,n+1),'',true)
+}
+function neighbors(){
+ const r=page(neighbors,[],'Meet the neighbors','Secret Garden')
+ bio.forEach(([species],j)=>{const b=btn(r,lane93.guests[j][0],()=>person(j),species);const c=el(b,'canvas');lane93.guest(c,j);b.prepend(c)})
+}
+const talks={0:'“My brass acorn! I wondered where it had wound up. Did you find the little drawer?”',5:'“Hibiscus from the lagoon! Smell that? A little summer in every cup.”'}
+const talked=j=>j===0?state().wins.plum:j===5?state().wins.tea:false
+function profileLink(r,j){
+ const d=el(r,'details','','fold95');el(d,'summary',talked(j)?'New conversation & story':'Read '+lane93.guests[j][0]+'’s story')
+ if(talked(j))el(d,'p',talks[j])
+ el(d,'p',bio[j][3]);btn(d,'Full story',()=>person(j))
+}
+function person(j){
+ const [species,job,nature,story,relations,secret]=bio[j],g=lane93.guests[j],r=page(person,[j],g[0],species)
+ scene(r,20+j)
+ el(r,'strong',job);el(r,'small',nature)
+ if(talked(j))el(r,'p',talks[j],'note95')
+ el(r,'p',story)
+ for(const [label,info] of [['Friends & family',relations],['A secret',secret]]){
+  const d=el(r,'details');el(d,'summary',label);el(d,'p',info)
+ }
+ btn(r,'Grow '+g[2],()=>lane93.profile(j),'Favorite flower · '+g[3]+' hours')
+}
+function moon(r){
+ btn(r,'Moonberry legend',()=>chapter(2),state().wins.petal?'Lavender petal · Pair base + Lagoon with 5 friendship hearts.':'')
+}
+function waiting(){
+ const d=state(),now=new Date()
+ return d.next>now.getTime()
+}
+function whenNext(r){
+ const d=state()
+ el(r,'div','Today’s trip is complete. Your flock can go again '+new Date(d.next).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+'.','wait95')
+ btn(r,'My discoveries',notes)
+ btn(r,'Read village stories',archive)
+ setTimeout(()=>{if(r.isConnected&&pop.open)adventures()},Math.max(100,Math.min(2147483647,d.next-Date.now()+100)))
+}
+function adventures(){
+ if(!here())return chooseShopBird90('Valley stories','Who will explore?',adventures)
+ const r=page(adventures,[],'Bird adventures',birdNow().name+' · '+personalities[birdNow().nature][0])
+ if(waiting())return whenNext(r)
+ el(r,'small','One adventure a day for the whole flock. Only finishing uses your turn. Each find pays once.')
+ tales.forEach(([title,place],i)=>{
+  const n=Object.keys(state().paths).filter(k=>+k[0]===i).length
+  btn(r,title,()=>story(i),place+(n?' · '+n+'/4 paths':''))
+ })
+ btn(r,'My discoveries',notes)
+}
+const rewards={
+ map:['Dry Map & Brass Crest','The old crest marks the Expedition Docks. Restore the sailboat by collecting rewards from three trips.',25],
+ salt:['Sea-salt seed treat','Recipe note · Fold toasted seeds into the sea-salt dough. A keepsake from the cliffs.'],
+ glass:['Sea Glass Tip','Rare decoration · Sea glass (Teal wall print). +10 trust.'],
+ brave:['Triumphant Stand-Off','Your bird feels fearless. +1 trust and a small chance of a Gold Feather.'],
+ home:['Safe Return','Poppy recognizes the ribbon. +1 friendship visit with Poppy.',30],
+ bath:['The Hidden Birdbath','Phoenix journal · A carved feather marks the stone where the wind finishes the lullaby. Chance of a rare seed.'],
+ plum:['Professor Plum’s Trinket','A new conversation with Professor Plum.',40],
+ petal:['Lavender Petal Clue','Moonberry · Use a plain nest, a base color and Lagoon, and 5 hearts of friendship. Follow the Friendship mystery.'],
+ breeze:['The Golden Breeze','1 Gold Feather · Sparkling mood for 30 minutes.'],
+ echo:['Skyward Chime','Mountain Echo · A flock across three valleys remembers the brass bell. 1 Gold Feather.'],
+ survey:['Surveyor’s Find','Glacier clue · Try Lagoon and Orchid parents with 10 hearts of friendship.',35],
+ meadow:['Meadow Truce','A rare seed packet and a 6-hour wildflower bloom. Plant flowers at half the usual growing time during the bloom.',20],
+ bake:['Baker’s Bouquet','Clover for Daisy · Mix clover nectar with seeds for meadow biscuits. +1 friendship visit with Daisy and +15 trust.'],
+ spectrum:['Lagoon Spectrum','Prism clue · The light in the water still carries warmth from Ember Roost.',45],
+ tea:['Hibiscus Steep','1 Gold Feather · A new conversation with Basil.']}
+function paths(i,a,b){
+ return [[a?'salt':'map',b?'brave':'glass'],[b?'bath':'home'],[a?'plum':'petal',...(b?['breeze']:a?[]:['plum'])],[b?'survey':'echo'],[b?'meadow':'bake'],[b?'spectrum':'tea']][i]
+}
+const blooming=()=>state().bloom>Date.now()
+const sparkling=b=>b?.spark95>Date.now()
+function notes(){
+ const r=page(notes,[],'My discoveries','Valley journal'),d=state()
+ if(!Object.keys(d.wins).length)el(r,'p','Bring back a find from a story adventure to keep it here.')
+ if(sparkling(birdNow()))el(r,'p','Sparkling mood · '+Math.ceil((birdNow().spark95-Date.now())/60000)+' minutes left')
+ if(blooming())el(r,'p','Meadow bloom · '+Math.ceil((d.bloom-Date.now())/60000)+' minutes left')
+ for(const k of Object.keys(d.wins).reverse()){
+  const [title,desc,coins]=rewards[k],row=el(r,'details');el(row,'summary',title)
+  el(row,'p',desc+(coins?' +'+coins+' Heart Coins.':'')+' '+d.wins[k])
+  if(k==='plum'||k==='tea'||k==='home'||k==='bake')btn(row,'Visit friend',()=>person(({plum:0,tea:5,home:4,bake:1})[k]))
+  if(k==='petal'||k==='survey')btn(row,'Mystery colors',()=>lane93.journal(birdNow()?.i||0,k==='petal'?31:36))
+ }
+ btn(r,'Bird adventures',adventures)
+}
+function grant(k,b){
+ const d=state(),g=lane93.data(),coins=rewards[k][2]||0
+ s.hearts+=coins
+ let bonus=''
+ if(k==='glass'){storeGift13(85);b.trust=(b.trust||0)+10}
+ if(k==='brave')b.trust=(b.trust||0)+1
+ if(k==='bake')b.trust=(b.trust||0)+15
+ if(k==='home'||k==='bake')lane93.credit(k==='home'?4:1)
+ if(k==='meadow'){g.seeds++;d.bloom=Date.now()+21600000}
+ if(k==='bath'&&Math.random()<.35){g.seeds++;bonus='Found a rare seed!'}
+ if(k==='breeze'){b.spark95=Date.now()+1800000;s.v[3]=Math.min(100,s.v[3]+25);b.v[3]=s.v[3]}
+ if(['tea','breeze','echo'].includes(k))s.f++
+ if(k==='brave'&&Math.random()<.1){s.f++;bonus='Found 1 Gold Feather!'}
+ d.wins[k]=bonus||'✓'
+}
+function story(i,a=-1,b=-1,j=s.active){
+ if(j!==s.active||!here()||b<0&&waiting())return adventures()
+ const bird=birdNow(),t=tales[i],phase=a<0?0:b<0?1:2,trait=personalities[bird.nature][0]
+ const r=page(story,[i,a,b,j],t[0],t[1]+' · '+bird.name)
+ scene(r,i,phase,a,b)
+ if(phase<2){
+  el(r,'p',phase?t[6+a][2]:t[4])
+  el(r,'strong',t[phase?8:5])
+  for(let n=0;n<2;n++){
+   const [choice,match]=t[(phase?9:6)+n],keys=match.split(' ')
+   const fit=keys.includes(trait)||skills14.some(x=>keys.includes(x.split(' ')[0])&&bird.tricks?.[x])
+   const seen=phase?state().paths[''+i+a+n]:[0,1].every(last=>state().paths[''+i+n+last])
+   const empty=phase&&paths(i,a,n).every(k=>state().wins[k])
+   btn(r,choice,()=>phase?finish(i,a,n,j):story(i,n,-1,j),empty?'Rewards collected · Uses today’s turn':seen?'Explored':fit?'A natural fit for '+bird.name:'')
+  }
+  if(!phase)el(r,'small','Best with '+t[2].replace(', ',' or ')+' · Bonus trust for '+t[3].map(n=>skills14[n]).join(' or '))
+ }else{
+  el(r,'p',t[9+b][2])
+  const log=state().paths[''+i+a+b]
+  for(const k of paths(i,a,b)){
+   const [name,desc,coins]=rewards[k]
+   el(r,'strong',name+(coins?' · +'+coins+' ♥':''))
+   el(r,'p',desc+' '+(state().wins[k]==='✓'?'':state().wins[k]),'note95')
+  }
+  el(r,'small',log+' · Next trip at midnight.')
+  btn(r,'Valley stories',hub,'',true);btn(r,'My discoveries',notes)
+ }
+}
+function finish(i,a,b,j){
+ if(waiting())return adventures()
+ if(j!==s.active||!here())return adventures()
+ const bird=birdNow(),d=state(),key=''+i+a+b,items=paths(i,a,b).filter(k=>!d.wins[k])
+ if(!commit(()=>{
+  const midnight=new Date();midnight.setHours(24,0,0,0);d.next=midnight.getTime()
+  items.forEach(k=>grant(k,bird))
+  const fit=tales[i][2].includes(personalities[bird.nature][0]),trick=tales[i][3].some(n=>bird.tricks?.[skills14[n]]>0)
+  let bonus=d.paths[key]?0:Number(fit)+Number(trick)
+  if(bonus)bird.trust=(bird.trust||0)+bonus
+  d.paths[key]=(items.length?'New · '+items.map(k=>rewards[k][0]).join(' & '):'Already collected · No repeat rewards')+(bonus?' · +'+bonus+' bonus trust':'')
+ }))return
+ refreshBar();story(i,a,b,j)
+}
+
+function scene(r,id,phase=0,a=-1,b=-1){
+ const c=el(r,'canvas','','art95');c.width=208;c.height=76;c.setAttribute('aria-hidden','true')
+ const ctx=c.getContext('2d'),bird=document.createElement('canvas'),friend=document.createElement('canvas')
+ ctx.imageSmoothingEnabled=false
+ const reduced=s.options.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+ const sea=id===0||id===5,guest=id>=20,night=[1,2,5,12,13].includes(id)||guest&&id===26,winter=id===10&&phase>=2
+ const colors=night?['#202148','#725285','#fea580','#493962','#322c52','#50365a']:winter?['#6085a2','#bad0e1','#ffd4b4','#a6bacd','#658aa5','#e2f3f4']:['#56b8c5','#a0dfd4','#ffdfa2','#699882','#3c7765','#98bd59']
+ const rect=(x,y,w,h,f)=>{ctx.fillStyle=f;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+ function oval(x,y,w,h,f){for(let k=-h;k<=h;k++){let d=Math.round(w*Math.sqrt(1-k*k/h/h));rect(x-d,y+k,d*2+1,1,f)}}
+ const gold='#ffce5a',glow='#fff5c0',ink='#472e44',wood='#91564a',mint='#7decce',white='#fffbe8'
+ function spark(x,y,d=1,f=glow){rect(x-d,y,d*2+1,1,f);rect(x,y-d,1,d*2+1,f);rect(x,y,1,1,white)}
+ function flower(x,y,f){rect(x,y,1,8,'#327364');rect(x-2,y-1,5,3,f);rect(x-1,y-2,3,5,f);rect(x,y,1,1,gold)}
+ function house(x,y){
+  rect(x-12,y,25,19,wood);rect(x-10,y,21,17,'#e6ae74');rect(x-4,y+6,9,13,ink)
+  for(let k=0;k<12;k++)rect(x-15+k,y-k,31-2*k,1,k===11||winter?'#fffdef':'#a74649')
+  for(let k of [-9,6])rect(x+k,y+4,4,5,winter?'#638099':glow)
+  if(!winter)for(let k=0;k<4;k++)rect(x+7+Math.sin(t+k)*2,y-8-k*3-(t*3%3),2+k,3,'#ffffff85')
+ }
+ let t=0,prev=-100,start=performance.now()
+ function frame(now){
+  if(!c.isConnected||!pop.open)return
+  if(!reduced)requestAnimationFrame(frame)
+  if(now-prev<76)return
+  prev=now;t=reduced?1.5:(now-start)/1000
+  for(let k=0;k<3;k++)rect(0,k*18,208,20,colors[k])
+  oval(154,18,11,11,glow);if(night)oval(150,14,9,9,colors[0])
+  if(night||winter)for(let k=0;k<27;k++)spark((k*53+t*(winter?5:0))%208,(k*77+t*(winter?9:0))%(winter?74:42),Math.sin(k+t*2)>.75?1:0)
+  else for(let k=0;k<4;k++){const x=(k*69+t*4)%264-25;oval(x,10+k%3*7,17,2,'#ffffff88');oval(x+2,8+k%3*7,8,3,'#ffffff88')}
+  for(let k=0;k<6;k++){
+   const h=16+(k*17)%21+(id===3?10:0)
+   for(let y=0;y<h;y++){let w=Math.floor(y*1.28);rect(k*44-w,53-h+y,2*w+1,1,id===3&&y<9?white:colors[3]);rect(k*44,53-h+y,w,1,colors[4]+'88')}
+  }
+  rect(0,50,208,26,sea?'#24718d':colors[4])
+  if(sea)for(let k=0;k<35;k++)rect((k*53+t*8)%210,51+k*11%24,4+k%6,1,k%3?mint:glow)
+  if(id===1||id===2||guest||id===12)for(let k=0;k<16;k++){
+   let x=k*19%216
+   rect(x,0,3,55,colors[4]);rect(x,0,1,55,'#b5d98966')
+   for(let v=0;v<3;v++){let y=(v*19+k*7)%54;rect(x-1,y,5,2,colors[3]);oval(x+4+Math.sin(t+k),y-3,4,1,colors[4])}
+  }
+  if(id===10||id===11){house(28,38);house(180,34);if(id===10&&phase)house(118,34)}
+  oval(92,76,sea?89:150,19,sea?'#e2af77':id===3?'#9babbf':colors[5])
+  oval(88,62,61,4,sea?'#ffda99':'#f9da982e')
+  if(!sea&&id!==3)for(let k=0;k<26;k++){
+   const x=k*31%218;if(x<44||x>161||k%3===0)flower(x,56+k*13%17+Math.sin(t+k),winter?white:id===12?'#d2aaff':[white,'#f98b8b','#ffd77c'][k%3])
+  }
+  let q=Math.sin(t*3),x=67+(phase?22:0),y=64-Math.max(0,q)*3
+  const pose={blink:t%3.6>3.38,nod:Math.round(q*2),tilt:Math.round(2*Math.sin(t*2))}
+  if(id<6){
+   let u=139+q*2,v=54+q
+   if(id===0){
+    if(a===1)u-=15
+    oval(u,54,7,8,ink);oval(u,54,6,7,'#58b9b7');rect(u-3,41,7,9,mint);rect(u-4,a===0?35+q*3:40,9,3,'#c5443e');rect(u-4,52,9,5,glow);spark(u+3,v-4,2)
+    if(phase){let gx=171+(b>=0?Math.min(t*19,49):0);oval(gx,33,8,4,white);oval(gx-5,28,4,4,white);rect(gx-13,28,6,2,gold);rect(gx-6,27,1,1,ink);oval(gx+1,33-q*4,6,2,'#aaaac4')}
+    if(b===0){x+=q*6;pose.wave=9;pose.flap=q}
+   }
+   if(id===1){
+    rect(134,39,8,25,wood);rect(131,34,14,14,ink);rect(133,36,10,10,gold);rect(128,30,20,5,'#549777')
+    portrait(friend,0,0,0,pose);ctx.drawImage(friend,119-(phase?15:0),5+q,36,31);rect(135-(phase?15:0),31+q,6,2,'#ff6984')
+    for(let k=0;k<(phase?4:3);k++){let z=31+k*8;oval(z,24+q-k*3,2,1,glow);rect(z+1,18+q-k*3,1,6,glow)}
+    if(b===1){rect(155,43,25,5,'#bbb4bc');rect(165,48,6,13,'#848393');spark(167,41,3,gold)}
+   }
+   if(id===2){
+    for(let k=0;k<3;k++){rect(150+k*14,44+k*4,4,17,glow);oval(152+k*14,43+k*4,8,4,'#ef779d')}
+    u=131-(a===0?20+Math.cos(t*4)*12:Math.floor(t/10)%3*6);v=51-5*Math.abs(q)
+    oval(u,v,7,8,'#d6823c');rect(u-8,v-7,17,5,wood);rect(u,v-11,2,5,ink);spark(u,v,2,gold)
+    if(a===1)for(let w of [-5,5])oval(u+w,v-10,4,2,'#ffb76a')
+    if(a===0)oval(u+11,v,3,6,'#cea8fc')
+    if(b===1)oval(111+q*4,60-t*18%55,2,6,gold)
+   }
+   if(id===3){
+    for(let k=0;k<5;k++)oval(147+k%2*4,60-k*5,18-k*3,3,k%2?'#636381':'#827e93')
+    oval(133,36+q,3,9,gold);rect(133,36,1,13,white)
+    oval(119+q,54,5,6,gold);rect(112+q,58,15,2,wood)
+    if(b===0)for(let k=0;k<3;k++)spark(117+k*6,44-t*14%30,2)
+    if(a===1){y-=14+q*8;pose.flap=q}
+   }
+   if(id===4){
+    flower(134,48,white);u+=phase?13*Math.sin(t*2):0;v-=phase?16+q*7:9
+    oval(u,v-4,4,3,white);oval(u,v,6,4,gold);for(let k of [-3,1])rect(u+k,v-3,2,7,ink)
+    if(a===1)pose.sleep=true
+    if(b===1||blooming())for(let k=0;k<9;k++)flower(115+8*k,66-5*Math.abs(Math.sin(t+k)),white)
+   }
+   if(id===5){
+    oval(137,54,13,7,wood);rect(124,49,27,4,gold)
+    for(let k=0;k<13;k++)rect(136-k/2,36+k,k+1,1,mint)
+    if(a===0)for(let k=0;k<5;k++)for(let h=0;h<60;h++)rect(138+h,41+k*2+h*.2+q,1,2,['#ff8485',gold,mint,'#9acaff','#e7a2ea'][k])
+    if(a===1){for(let k=0;k<4;k++)oval(116,58-k*4,5-k,2,glow);oval(185,59+q*3,7,4,'#57a67c');oval(177,57+q*3,3,3,mint)}
+   }
+   const obj=birdNow();if(obj){animateCompanion(bird,obj,pose);ctx.drawImage(bird,x-25,y-42,50,43)}
+  }else if(guest){lane93.guest(bird,id-20,t*1000);ctx.drawImage(bird,73,8+q*2,63,54)}
+  else if(id===10||id===11){kricket89(bird);ctx.drawImage(bird,57+Math.sin(t)*5,13+q,58,50);if(id===11){rect(131,31,4,31,wood);rect(114,29,39,15,ink);rect(116,31,35,11,'#ba794c');oval(133+q,36,6,2,mint)}}
+  else if(id===12){for(let k=0;k<4;k++)rect((t*47+k*3)%190,30-(t*47+k*3)%190*.15,3,1,glow);portrait(bird,0,0,31,pose);ctx.drawImage(bird,74,11+q,57,49);oval(105,59,23,4,wood)}
+  else if(id===13){
+   const rise=Math.min(1,t/1.4)
+   for(let k=0;k<26;k++)spark(105+Math.sin(k*21+t)*k*2,63-(k*11+t*10)%49,1,k%3?gold:mint)
+   if(phase===6){for(let k=0;k<6;k++){ctx.fillStyle=['#ef6d65','#ffab64',gold,mint,'#89bdff','#df94ef'][k]+'99';ctx.beginPath();ctx.moveTo(100,34);ctx.lineTo(208,k*13);ctx.lineTo(208,k*13+12);ctx.fill()}
+    portrait(bird,162,2,0,{flap:q,airborne:true});ctx.drawImage(bird,65,47-44*rise+q*3,78,67)}
+   else oval(104,56,13+Math.round(q*2),5,'#ff9961')
+  }
+  if(sparkling(birdNow())&&id<6)for(let k=0;k<7;k++)spark(x+Math.cos(k+t)*24,y-20+17*Math.sin(k+t),1,gold)
+ }
+ frame(start)
+}
+return {hub,adventures,profileLink,bio,palette,quest,caption,task,commit,legend:()=>chapter(2),moon,blooming,sparkling}
+})()
+
+
 const lane93=(()=>{
  const themes=['Cottagecore','Little Gentleman','Strawberry Picnic','Royal Court','Woodland Explorer','Rainy Day','Cozy Pajamas','Garden Party','Pirate Adventure','Enchanted Forest','Café Barista','Little Scholar']
  const hues93=['948043 fff3b0 eaa65e','303147 f5cc76 993960','e45062 fff4d6 63a452','9d3267 ffda61 6f47b0','417057 ffbb65 984b37','f5ae31 77dddf 197193','896dbe ffe6ac efabbf','ec7990 fff0bf 579563','402f3b ffca72 b93948','327984 f3cbff 8c5bc6','794838 f5da91 549486','495586 ffb452 a13647']
@@ -26536,14 +26988,14 @@ const lane93=(()=>{
  const palette=k=>hues93[k%12].split(' ').map(v=>'#'+v)
  // Name, species, bloom, growing time, signature item, style, disposition, gene, reward.
  const guests=[
- ['Professor Plum','parrotlet','Violet sage',12,11,6,'Bookish','Lavender','Mutation charm'],
+ ['Professor Plum','Grey parrot','Lavender',12,11,6,'Methodical','Lavender','Mutation charm'],
  ['Daisy','Cockatiel','Daisy',6,2,7,'Sunny','Buttercream','Floral planter'],
- ['Captain Mango','Scarlet macaw','Tiger lily',24,8,8,'Fearless','Treasure gold','Treasure chest'],
- ['Oliver','owl','Night phlox',24,13,1,'Watchful','Twilight','Rare egg'],
- ['Poppy','Galah','Red poppy',6,7,2,'Playful','Rosewater','Boutique piece'],
- ['Basil','Budgerigar','Sweet basil',6,4,4,'Curious','Pistachio','Rare seed'],
- ['Luna','lovebird','Moonflower',12,9,9,'Dreamy','Moonlit blue','Moonlight print'],
- ['Duchess','cockatoo','Gardenia',24,3,3,'Regal','Champagne','Velvet settee'],
+ ['Captain Mango','Sun conure','Marigold',24,8,8,'Boisterous','Treasure gold','Treasure chest'],
+ ['Oliver','Pacific parrotlet','Forget-me-not',24,13,1,'Nervous','Twilight','Rare egg'],
+ ['Poppy','Peach-faced lovebird','Wild poppy',6,7,2,'Empathetic','Rosewater','Boutique piece'],
+ ['Basil','Rose-ringed parakeet','Chamomile',6,4,4,'Warm','Pistachio','Rare seed'],
+ ['Luna','Budgerigar','Moonflower',12,9,9,'Dreamy','Moonlit blue','Moonlight print'],
+ ['Duchess','Umbrella cockatoo','White camellia',24,3,3,'Regal','Champagne','Velvet settee'],
  ['Clover','conure','Clover',6,0,0,'Gentle','Meadow mist','4 hearts'],
  ['Juniper','lorikeet','Cornflower',12,18,4,'Adventurous','Juniper frost','Lab analysis'],
  ['Fig','finch','Foxglove',6,10,10,'Cheery','Fig blush','4 hearts'],
@@ -26557,6 +27009,7 @@ const lane93=(()=>{
  ['Nori','lovebird','Lotus',12,14,9,'Shy','Sea glass','2 feathers'],
  ['Mochi','Galah','Lavender',6,6,6,'Sleepy','Lilac snow','4 hearts']]
  const species=guests.map((g,j)=>{
+  if(j<8)return [100,1,42,2,3,73,0,22][j]
   const id=roster.find(i=>birds[i].toLowerCase().includes(g[1].toLowerCase()))
   return id??(j===3?roster.find(i=>aviaryArt[i][0]==='owl9'):null)??j%5
  })
@@ -26568,7 +27021,7 @@ const lane93=(()=>{
  ['Cherry Blossom','fd97b4 fff6f2 e6769f ffccda bd4476'],
  ['Glacier','eefcff c4f4ff 4488e8 77eeff 253ba0'],
  ...guests.map((g,j)=>[g[7],['9873cc ede3ff c5affb 8862cb 665597','ffc75e fff3b0 f7de8f fff9cd e79d42','e89c28 fff0a9 c68128 ffcf4e b84238','3a3158 abade7 756bab ecabce 563685','f180a3 ffe6da d9678b ffbabb b33261','92ba65 fdf3be 70a778 b3e690 367369','494580 dff7fc 7778be c5efff 344994','dfa062 fff1b8 d8bc80 fff5e4 b4744d','69a375 fcf6c6 89c7a8 a3f4d2 338b72','2e6776 dff6ff 6b9bb0 b8e3db 4e607e','803552 ffe1c3 a85a95 f18c82 723761','ffbd62 e7f7ff 58bbda ffcb79 3690b8','492566 e4b8ff 5664e3 ff89a8 2367a1','f58516 fff4be ffc340 ffb176 f07243','fb836e ffefea eab3c1 fff3d8 e0557d','356679 f3e6cc 239da5 7bddce 0e627b','995531 f5db94 bf774e f9b35e 7b4f44','ef5362 fffcee dc4852 64d69f d4324c','319688 e0fbeb 59c6ad 98ffeb 328c9f','c38bd6 fbf7ff bda8f8 f8d2ff 9e77d1'][j]])]
- const data=()=>W.grove93??={plots:[null,null,null],visits:{},closet:[0,14,13],looks:{},targets:{},tries:{},seeds:0}
+ const data=()=>W.grove93??={legacy95:false,plots:[null,null,null],visits:{},closet:[0,14,13],looks:{},targets:{},tries:{},seeds:0}
  const own=id=>data().closet.includes(id)
  const visitorId=j=>264+j
  const type=id=>id>=264?guests[id-264][4]:id%22
@@ -26778,7 +27231,7 @@ const lane93=(()=>{
   if(bond>=5)pose.step=Math.round(2*Math.max(0,bounce))
   if(bond>=10&&q%20>16)pose.flap=bounce
   if(bond>=20&&q%20>9&&q%20<14)pose.dip=.45*bounce*bounce
-  portrait(c,species[j],2,j===0?37:0,pose)
+  if(j<8)pose.plumage95=lane95.palette[j];portrait(c,species[j],2,0,pose)
  }
  const ripe=p=>p&&p.at<=Date.now()
  function status(){
@@ -26805,6 +27258,7 @@ const lane93=(()=>{
    const n=d.plots.length,cost=(n-2)*20
    root.append(button14('Add plot · '+price16(cost,true),()=>spend14('Garden plot '+(n+1),cost,true,()=>data().plots.push(null),garden,null,()=>data().plots.length===n,'Grow one more flower at a time.')))
   }
+  if(lane95.blooming())box(root,'tag93','Meadow bloom · New flowers grow twice as fast')
   kricket(root,'Each flower brings one friend. They’ll wait here until you collect their gift.')
   
  }
@@ -26826,7 +27280,10 @@ const lane93=(()=>{
   guests.forEach(([name,,bloom,h,,,,,gift],j)=>card(grid,bloom,name+' · '+h+'h',gift,()=>profile(j,k),c=>flower(c,j)))
  }
  const milestones=j=>[[1,'Welcome gift'],[3,goods[900+j][0]],[5,title(visitorId(j))],[10,goods[920+j][0]],[20,guests[j][7]+' '+birds[geneBird(j)]]]
+ // Keep pre-update breeding pairs eligible on older saves.
  const geneBird=j=>j===0?1:species[j]
+ const geneFits=(j,i)=>geneBird(j)===i||(data().legacy95&&[1,1,5,150,32,0,3,22][j]===i)
+ if(W.grove93&&W.grove93.legacy95==null)W.grove93.legacy95=true
  function book(){
   const root=page(visitors,[],'Garden visitors','Friendship album · 20 visitors')
   kricket(root,'Plant a favorite flower to invite the same visitor back. At 20 visits, you can breed their special color.')
@@ -26835,21 +27292,22 @@ const lane93=(()=>{
  }
  function profile(j,k){
   const [name,,bloom,h,,,nature,,gift]=guests[j],n=visits(j)
-  const root=page(profile,[j,k],name,nature+' · '+birds[species[j]]+' · '+n+' visits')
+  const root=page(profile,[j,k],name,nature+' · '+(lane95.bio[j]?.[0]||birds[species[j]])+' · '+n+' visits')
   const scene=box(root,'scene93','<canvas></canvas><canvas></canvas>')
   flower(scene.firstChild,j);loop(scene.lastChild,t=>guest(scene.lastChild,j,t))
   box(root,'shelf93','<b>'+bloom+' · '+h+' hours</b><small>Every visit · '+gift+'</small>')
+  if(j<8)lane95.profileLink(root,j)
   const plot=k??data().plots.indexOf(null)
   function plant(fast){
    if(plot<0||data().plots[plot]!==null||fast&&!data().seeds||!save60.fresh())return garden()
    if(fast)data().seeds--
-   data().plots[plot]={j,at:Date.now()+h*3600000/(fast?2:1)}
+   data().plots[plot]={j,at:Date.now()+h*3600000/(fast||lane95.blooming()?2:1)}
    if(!save()){data().plots[plot]=null;if(fast)data().seeds++;return}
    garden()
   }
   if(plot>=0){
    root.append(button14('Plant in plot '+(plot+1)+' · Free',()=>plant(false)))
-   if(data().seeds>0)root.append(button14('Use rare seed · '+h/2+' hours',()=>plant(true)))
+   if(lane95.blooming())box(root,'tag93','Meadow bloom · Half time · '+h/2+' hours');else if(data().seeds>0)root.append(button14('Use rare seed · '+h/2+' hours',()=>plant(true)))
   }else root.append(button14('Plots full · View garden',garden))
   box(root,'tag93','Friendship gifts')
   for(let [num,text] of milestones(j)){
@@ -26921,7 +27379,7 @@ const lane93=(()=>{
  const chance=n=>n>=19?1:n>=14?.25:n>=9?.12:n>=4?.06:.03
  const titleColor=(i,v)=>v>=31&&v<37&&!found14(i,v)?paths[v-31][0]+' mystery':label14(i,v)
  function eligible(a,b,v){
-  if(v>=37)return v<=56&&geneBird(v-37)===a.i&&visits(v-37)>=20
+  if(v>=37)return v<=56&&geneFits(v-37,a.i)&&visits(v-37)>=20
   const p=paths[v-31]
   return !!p&&[a,b].map(q=>variant(q.genes)).sort().join()===p.slice(1,3).join()&&p[4](a,b)
  }
@@ -26959,9 +27417,10 @@ const lane93=(()=>{
   for(const k of roster)if(k!==163||s.unlocked.includes(k))select.add(new Option(birds[k],k,false,k===i))
   select.onchange=()=>journal(+select.value);root.append(select)
   kricket(root,'Pick a mystery to follow. Breed the right pair in a plain nest. Each miss brings you closer!',true)
-  const goals=paths.map((_,j)=>j+31).concat(guests.flatMap((_,j)=>geneBird(j)===i?[37+j]:[]))
+  const goals=paths.map((_,j)=>j+31).concat(guests.flatMap((_,j)=>geneFits(j,i)?[37+j]:[]))
   const target=data().targets[i],v=goals.includes(focus)?focus:goals.includes(target)?target:31
   const n=count14(i),found=!!found14(i,v),gardenGene=v>=37,p=paths[v-31],triesSoFar=tries(i,v)
+  if(v===31)lane95.moon(root)
   const feature=box(root,'stage93','<canvas></canvas><div>✦ '+safe(titleColor(i,v))+' ✦</div>')
   const c=feature.firstChild
   portrait(c,i,2,v);c.className=found?'twinkle93':'shade93'
@@ -27055,7 +27514,13 @@ const lane93=(()=>{
   const grid=box(root,'tile93')
   ;['Head wiggle','Dance','Wing flutter'].forEach((name,k)=>card(grid,name,['Swipe across','Go back and forth','Swipe up or down'][k],'Try it',()=>{pop.close();respond(k)},c=>loop(c,t=>show(c,b,b.look93,reaction(b,k,t)))))
  }
- return {wear,merchant,wardrobe,colors,plots,book,status,update,outcomes,link,journal,forecast,titleColor,revealSpecial,gestures}
+ function credit(j){
+  const n=data().visits[j]=visits(j)+1
+  if(n===3||n===10)storeGift13((n===3?900:920)+j)
+  if(n===5)data().closet.push(visitorId(j))
+  if(n===20&&!data().targets[geneBird(j)])data().targets[geneBird(j)]=37+j
+ }
+ return {credit,guest,profile,guests,data,wear,merchant,wardrobe,colors,plots,book,status,update,outcomes,link,journal,forecast,titleColor,revealSpecial,gestures}
 })()
 
 
