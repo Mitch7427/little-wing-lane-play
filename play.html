@@ -9460,7 +9460,7 @@ function page14(fn,args,title,body,buttons=[],top=account14()){
  draw13()
  if(typeof shelves84==='function'){
   if(fn===treats14)shelves84('care')
-  if(fn===upgrades14)shelves84('upgrades')
+  if(fn===upgrades14){shelves84('upgrades');lux99.upgrades($('buttons14').parentNode)}
   if(fn===cart14)shelves84('cart')
  }
 }
@@ -13051,10 +13051,17 @@ const navigation27=(()=>{
    department('Quilliam’s cart','Four daily offers','shop',cart14)
    department('Outfits','12 sets & gifts',14,()=>closet14())
    department('Bird themes','Covers & frames','album',()=>lane50.style())
-   if(preview84)department('Premium shop','USD preview','bundle',()=>openShop27(2))
-   const jewel=department('Aurelia','Weekly treasures',840,()=>lux99.shop())
+   if(preview84){
+    const premium=btn('',()=>openShop27(2),'premium100')
+    const copy=node('span')
+    copy.append(node('strong','','Premium Shop'),node('small','','Club & bundles · USD preview'))
+    const arrow=node('span','arrow100','›');arrow.setAttribute('aria-hidden','true')
+    premium.append(pic('bundle'),copy,arrow)
+    grid.before(premium)
+   }
+   const jewel=department('Luxury Shop','Aurelia’s weekly picks',840,()=>lux99.shop())
    jewel.firstChild.replaceChildren(lux99.mini())
-   department('Feather services','Care & breeding','feather',()=>lux99.services())
+   
 
 
 
@@ -29395,7 +29402,7 @@ function stock(day=dateKey()){
 }
 const still=()=>s.options?.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
 function node(root,tag,txt='',cl=''){const e=document.createElement(tag);e.className=cl;e.textContent=txt;root.append(e);return e}
-function page(fn,args,title,kicker='Gold Feather services'){
+function page(fn,args,title,kicker='Little Wing Market'){
  view11(fn,args,'<section class="val95 lux99"></section>')
  const r=pop.querySelector('.lux99');node(r,'small',kicker,'cap95');node(r,'h2',title)
  node(r,'small',s.f.toLocaleString()+' Gold Feathers  ·  '+house().name,'fund99')
@@ -29438,7 +29445,7 @@ function preview(i,week){
 function shop(){
  const st=stock(),d=data(),k=st.k
  if(!d.day||d.day<dateKey())lane95.commit(()=>{d.day=dateKey();d.days++;d.greeting=0})
- const r=page(shop,[],'Lady Aurelia','The traveling collector')
+ const r=page(shop,[],'Aurelia’s Luxury Shop','Lady Aurelia · Traveling collector')
  const intro=node(r,'div','','intro99'),ladyC=node(intro,'canvas');ladyC.dataset.lady=1;lady(ladyC)
  const bubble=node(intro,'div');node(bubble,'span',aureliaTalk(d.days,d.greeting||0))
  button(bubble,'Chat',()=>{d.greeting=(d.greeting||0)+1;save();bubble.firstChild.textContent=aureliaTalk(d.days,d.greeting)})
@@ -29482,31 +29489,18 @@ function report(b){
 function nature(b){
  const r=page(nature,[b],'Change personality',b.name)
  node(r,'small','Currently '+personalities[b.nature][0])
- personalities.forEach(([name,desc],j)=>{if(j!==b.nature)button(r,name+' · 40',()=>buy(name,40,'Change '+b.name+'’s personality. '+desc+'.',()=>here()&&b===birdNow()&&j!==b.nature,()=>{b.nature=j},services),desc)})
+ personalities.forEach(([name,desc],j)=>{if(j!==b.nature)button(r,name+' · 40',()=>buy(name,40,'Change '+b.name+'’s personality. '+desc+'.',()=>here()&&b===birdNow()&&j!==b.nature,()=>{b.nature=j},upgrades14),desc)})
 }
-function services(){
- const r=page(services,[],'Feather services','Little Wing Market')
+function upgrades(r){
  const b=birdNow(),h=house(),loc=s.loc
- const group=t=>node(r,'h3',t)
- group('Around the valley')
- button(r,'Adventures',()=>lane95.adventures(),'One extra trip a day · 15')
- button(r,'Secret Garden',garden,'Refresh choices · 10   /   Bloom now · 15')
- button(r,'Adoption center',()=>guidebook('now'),'Refresh arrivals · 20')
- group('Eggs & genetics')
- const pending=s.eggs.filter(e=>e.time>Date.now()&&!e.registered14)
- if(!pending.length)button(r,'Hatchery',hatchery,'While incubating · Choose sex 35 or rare color 100')
- pending.forEach(e=>button(r,'Egg '+(s.eggs.indexOf(e)+1)+' · '+birds[e.i],()=>egg(e),'Choose sex 35 · Rare guarantee 100'))
+ const more=node(r,'details','','fold95 extras100')
+ node(more,'summary','Bird & habitat upgrades')
  if(here()){
- button(r,'Mystery boost · 75',()=>lane93.journal(b.i),'Follow a mystery with matching parents to boost the next plain nest.')
- button(r,b.report99?'Read genetic analysis':'Advanced genetic analysis · 25',()=>b.report99?report(b):buy('Genetic analysis',25,'Unlock '+b.name+'’s inheritance report and live partner odds permanently.',()=>here()&&birdNow()===b&&!b.report99,()=>b.report99=true,()=>report(b)))
- group(b.name)
- button(r,'Personality · 40',()=>nature(b),personalities[b.nature][0])
- if(ageOf(b)===2&&!b.youth)button(r,'Fountain of Youth · 150',()=>buy('Fountain of Youth',150,'Add seven mature adult days for '+b.name+'. Once per lifetime.',()=>b===birdNow()&&!b.youth&&ageOf(b)===2,()=>life40.extend(b),services))
- }else button(r,'Choose a bird',residents,'Analysis, personality and breeding')
- group(h.name)
- if(!h.loft99)button(r,'Habitat expansion · 250',()=>buy('Expand '+h.name,250,'Permanently add two bird spaces here, from '+cap14(loc)+' to '+(cap14(loc)+2)+'.',()=>s.loc===loc&&house()===h&&!h.loft99,()=>h.loft99=true,services),'Two more bird spaces')
- else node(r,'small','Habitat expanded · '+cap14(loc)+' spaces')
- button(r,'Outfits, scenery & dances',boutique);button(r,'Aurelia’s collection',shop)
+ button(more,'Personality · 40 feathers',()=>nature(b),personalities[b.nature][0])
+ button(more,b.report99?'Read genetic analysis':'Genetic analysis · 25 feathers',()=>b.report99?report(b):buy('Genetic analysis',25,'Unlock '+b.name+'’s inheritance report and live partner odds permanently.',()=>here()&&birdNow()===b&&!b.report99,()=>b.report99=true,()=>report(b)))
+ }else button(more,'Choose a bird',residents)
+ if(!h.loft99)button(more,'Habitat expansion · 250 feathers',()=>buy('Expand '+h.name,250,'Permanently add two bird spaces here, from '+cap14(loc)+' to '+(cap14(loc)+2)+'.',()=>s.loc===loc&&house()===h&&!h.loft99,()=>h.loft99=true,upgrades14),'Two more bird spaces')
+ else node(more,'small','Habitat expanded · '+cap14(loc)+' spaces')
 }
 const scenes=['Orchid dusk','Aurora lake','Sunlit Aegean']
 function view(c,i,t){
@@ -29617,7 +29611,7 @@ function tickCare(){
 }
 setInterval(tickCare,30000)
 document.addEventListener('visibilitychange',tickCare)
-return {art,land,hint,wall,mini,interact,back,line,chat,buy,stock,shop,boutique,services,egg,gowns,silk,drain,tickCare,report}
+return {art,land,hint,wall,mini,interact,back,line,chat,buy,stock,shop,boutique,upgrades,egg,gowns,silk,drain,tickCare,report}
 
 
 })()
@@ -29774,4 +29768,15 @@ if(!save60.damaged&&new URLSearchParams(location.search).has('restore')){
 #pop .lux99 .bundle99 canvas{height:auto!important;max-width:100%}
 #pop .lux99 button:disabled{opacity:.75}
 #pop .val95 .lux99 .intro99 button{width:auto}
+</style><style>
+#pop .market84 button.premium100{width:100%;display:flex;align-items:center;gap:10px;padding:5px 13px 5px 9px;border:2px solid #633c34;border-radius:16px;background:linear-gradient(110deg,#e3d3fa,#f7e6e9 56%,#ffe3a9);box-shadow:0 3px #a76f45,0 0 9px #bea1d65c;text-align:left;margin:0 0 5px;min-height:64px;color:#42293b}
+#pop .market84 button.premium100 canvas{display:block;width:clamp(45px,14vw,60px);height:51px;object-fit:contain;image-rendering:pixelated;flex:none;margin:0}
+#pop .market84 .premium100 strong{display:block;font:700 clamp(18px,5.2vw,23px)/1.1 Georgia}
+#pop .market84 .premium100 small{display:block;font:650 clamp(11px,2.8vw,13px)/1.25 system-ui;margin:3px 0 0;color:#684339}
+#pop .market84 .premium100 .arrow100{font:bold 28px Georgia;color:#724638;margin-left:auto}
+#pop .market84 .premium100+#tiles16{margin-top:17px}
+#pop .extras100{display:grid;gap:6px;margin-top:14px;padding:12px;border:1px solid #bc9065;border-radius:13px}
+#pop .extras100 summary{font-weight:bold;cursor:pointer}
+#pop .extras100 button{width:100%;margin-top:9px}
+#pop .extras100 small{display:block}
 </style></html>
