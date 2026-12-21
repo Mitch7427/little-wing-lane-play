@@ -3300,7 +3300,11 @@ const birdNames71=(()=>{
   const others=()=>peer?[peer.value]:[]
   let auto=field.value,manual=false
   const update=name=>{field.value=auto=unique(name,others())}
-  if(field.id!=='change12')update(auto)
+  if(field.id!=='change12'){
+   field.value='';field.placeholder='Type a name'
+   const prompt=label||document.querySelector?.('label[for="'+field.id+'"]')
+   if(prompt)prompt.textContent='What will you name your new friend?'
+  }
   field.addEventListener('input',()=>{manual=true})
   const button=button14('Shuffle',()=>{
    field.value=suggest([field.value,...others()])
@@ -3313,7 +3317,7 @@ const birdNames71=(()=>{
   status.setAttribute('role','status')
   row.append(field,button,status)
   return name=>{
-   if(!field.value.trim()||(!manual&&field.value===auto)){manual=false;update(name)}
+   if(field.id==='change12'&&!manual&&field.value===auto)update(name)
   }
  }
  return {picker,unique,candidate}
@@ -3339,7 +3343,7 @@ const coats=[
  ...plumage52[0]
 ]
 const ranks52=[0,1,1,2,2,2,3,3,4,4,5,1,1,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5]
-const coat52=(i,v)=>v>10?(plumage52[i]||plumage52[0])[v-11]:coats[v]
+const coat52=(i,v)=>v>=31?lane93.colors[v-31]:v>10?(plumage52[i]||plumage52[0])[v-11]:coats[v]
 const group52=n=>ranks52.flatMap((r,v)=>r===n?[v]:[])
 const variant=(g=[])=>g[3]??(g[2]?4+(g[2]-1)%7:g[0]==='aa'?g[1]==='bb'?3:1:g[1]==='bb'?2:0)
 const coatName=b=>coat52(b.i,variant(b.genes))[0]+' '+birds[b.i]
@@ -3569,6 +3573,14 @@ function portrait(c,i,age=2,v=0,pose={}){
  if(['snow','dove','burrow','maple','zebra'].includes(kind))for(let n=0;n<5;n++)rect(18+n*2,fy+2+2*(n%2),2,2,kind==='snow'?bar:ivory)
  if(v){
  let star=(u,y,col)=>{rect(u-2,y,5,1,col);rect(u,y-2,1,5,col)}
+ if(v>=31){
+ const style=(v-31)%6
+ if(style===0){star(21,fy+3,ivory);rect(25,fy,2,2,ivory);rect(16,fy+5,1,1,ivory)}
+ if(style===1||style===2)for(let k=0;k<3;k++){let h=fy+k*2;line(16,h+2,21,h+(style===1?0:3),[bar,chest,tip][k]);line(21,h+(style===1?0:3),27,h,[bar,chest,tip][k])}
+ if(style===3){oval(22,fy+3,4,3,bar);star(22,fy+3,ivory);rect(22,fy+3,1,1,tip)}
+ if(style===4)for(let [u,t] of [[19,2],[24,4]]){star(u,fy+t,ivory);rect(u-1,fy+t-1,3,3,chest);rect(u,fy+t,1,1,tip)}
+ if(style===5){for(let k=0;k<4;k++)line(16+k*3,fy+5,20+k*3,fy+1,k%2?bar:ivory);star(23,fy+2,ivory)}
+ }
  switch(v){
  case 1:line(17,fy+5,23,fy+2,bar,2);star(24,fy+2,tip);break
  case 2:oval(23,fy+3,3,3,ivory);rect(18,fy+4,9,2,bar);break
@@ -3620,14 +3632,14 @@ function portrait(c,i,age=2,v=0,pose={}){
    line(px+o,py+o,px+o+4,py+o+1,color,w)
   }
  }
- if(pose.wear)wear14(g,pose.wear,x,y,crest,radius);g.setTransform(56/24,0,0,48/22,0,0)
+ if(pose.wear)wear14(g,pose.wear,x,y,crest,radius);if(pose.outfit)lane93.wear(g,pose.outfit,x,y,radius,fy,family,pose);g.setTransform(56/24,0,0,48/22,0,0)
 }
 function animateCompanion(c,b,motion){
- if(aviaryArt[b.i])portrait(c,b.i,ageOf(b),variant(b.genes),{...motion,mature:mature40(b),wear:b.wear})
+ if(aviaryArt[b.i])portrait(c,b.i,ageOf(b),variant(b.genes),{...motion,mature:mature40(b),wear:b.wear,outfit:b.look93})
 }
 function birdFrame(pose={}){
  let c=pet.firstChild
- if(aviaryArt[s.i])portrait(c,s.i,stage(),variant(s.genes),{...pose,mature:mature40(birdNow()),wear:birdNow()?.wear})
+ if(aviaryArt[s.i])portrait(c,s.i,stage(),variant(s.genes),{...pose,mature:mature40(birdNow()),wear:birdNow()?.wear,outfit:birdNow()?.look93})
  else{sprite(c,s.i,stage());tint(c,s.genes)}
 }
 function foodFrame(c,i,food,p,dip){
@@ -4263,7 +4275,7 @@ function addBird(i,xp,egg,confirmed,chosen){
  if(free)s.freeUsed=true
  s[key]-=due
  if(due)log14('Adopted '+confirmed.name+' · '+cost14(due,key==='hearts'))
- s.flock.push(b);s.invited=s.active;s.log.push(b.name+' joined the flock.');switchTo(s.flock.length-1)
+ s.flock.push(b);s.invited=s.active;s.log.push(b.name+' joined the flock.');switchTo(s.flock.length-1);say('Kricket · Welcome home, '+b.name+'!')
 }
 function nest(){hatchery()}
 const zones=['Sunroom','Garden room','Rose loft','Sky aviary','Winter lodge']
@@ -4459,6 +4471,7 @@ function water16(){
 }
 function clock16(ms){let m=Math.ceil(ms/60000);return Math.floor(m/60)+'h '+m%60+'m'}
 function updateGarden(){
+ if(typeof lane93!=="undefined")return lane93.update()
  if($('gardenBtn'))$('gardenBtn').textContent=growth()===3?'Visitor ready':yard.seed<0?'Plant a flower':gardenState16().can?'Water now':'Growing'
 }
 function sow(i){
@@ -4496,6 +4509,7 @@ function landscape(c){
  }
 }
 function garden(){
+ if(typeof lane93!=="undefined")return lane93.plots()
  let n=growth(),a=yard.season??climate()[0],id=n===3?visitor():null
  if(id!==null&&!yard.seen.includes(id)){yard.seen.push(id);s.log.push('Garden visitor · '+birds[id]);prize15(2);home()}
  view11(garden,arguments,'<small>'+seasons[a]+' · '+yard.seen.length+' / 12 visitors</small><h2>Kricket’s garden</h2><canvas class=wide id=patch></canvas><div id=plants></div><p><button onclick="visitors()">Garden visitors</button></p>')
@@ -4520,6 +4534,7 @@ function paintGarden16(){
 }
 function replant(){if(growth()!==3)return;Object.assign(yard,{watered16:[],seed:-1,steps:0,season:null});save();garden()}
 function visitors(){
+ if(typeof lane93!=="undefined")return lane93.book()
  view11(visitors,arguments,'<h2>Garden visitors</h2><small>Earn up to 2 feathers for each new visitor. Choose a season on your room map before planting.</small>'+guests.map((set,a)=>'<h3>'+seasons[a]+'</h3><div class=goods>'+set.map((id,i)=>'<div><canvas data-guest="'+id+'"></canvas>'+flowers[i]+'<br><small>'+(yard.seen.includes(id)?birds[id]:'?')+'</small></div>').join('')+'</div>').join('')+'')
  pop.querySelectorAll('[data-guest]').forEach(c=>{let i=+c.dataset.guest;sprite(c,i);if(!yard.seen.includes(i))c.style.filter='brightness(.25)'})
 }
@@ -4674,6 +4689,7 @@ function birdCard(preferred=s.invited){
   activity('Preen',2,()=>socialize(j,true))
   activity('Cuddle',2,()=>cuddle(j))
   activity('Nap together',5,()=>cuddle(j,true))
+  activity('Cheek nuzzle',8,()=>socialize(j,true,false,'nuzzle'))
   $('snap22').onclick=()=>snap14([s.active,j],'Friends')
  }
  paintPair()
@@ -4695,10 +4711,10 @@ function socialize(j,preen,auto=false,game="hop"){
  if(!auto){pop.close();s.privatePlay=false;s.invited=j;showFriends()}
  let mate=$('mate'+j);if(!mate)return
  busy=true;panel.inert=!auto;if(!auto)panel.classList.add('occupied')
- say(s.name+' & '+s.flock[j].name+' · '+(preen?'Preening':game==='ball'?'Passing the ball':game==='dance'?'Dancing':'Hopping together'))
+ say(s.name+' & '+s.flock[j].name+' · '+(game==='nuzzle'?'Cheek nuzzle':preen?'Preening':game==='ball'?'Passing the ball':game==='dance'?'Dancing':'Hopping together'))
  let b=s.flock[j],c=mate.firstChild
  let span=parseFloat(pet.style.width)+parseFloat(mate.style.width)
- let gap=preen?span*.18:span*(game==="ball"?.43:.28)
+ let gap=preen?span*(game==='nuzzle'?.159:.148):span*(game==="ball"?.43:.28)
  move(50-gap,89);pet.firstChild.style.scale='1 1'
  mate.style.left=50+gap+'%';mate.style.top='89%';c.style.scale='-1 1'
  let start=performance.now(),heart=document.createElement('span')
@@ -4728,8 +4744,14 @@ function socialize(j,preen,auto=false,game="hop"){
  if(k)animateCompanion(actor,b,pose);else birdFrame(pose)
  }
  }else if(preen){
- birdFrame(first?{dip:p*.42}:{blink:true})
- animateCompanion(c,b,first?{blink:true}:{dip:p*.42})
+ const trust=points(j),phase=Math.min(1,Math.sin(Math.PI*(t%1300)/1300)*1.65)
+ const quiet=s.options.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(quiet){p=.45;first=true}
+ const giver={tilt:Math.round(2*phase),nod:Math.round((-6+2*p)*phase),chirping:p>.67,blink:p>.95&&trust>=5}
+ const receiver={dip:.61*phase,blink:trust>=2&&phase>.12,ruffle:Math.round(phase*(trust>=5?2:1))}
+ if(game==='nuzzle'){Object.assign(giver,{blink:true,chirping:false,tilt:-1,nod:Math.round(2*p)});Object.assign(receiver,{dip:0,nod:-Math.round(2*p),blink:true})}
+ birdFrame(first?giver:receiver)
+ animateCompanion(c,b,first?receiver:giver)
  }else{
  let lift=v=>'translateY(-'+v*19+'%)'
  pet.firstChild.style.transform=lift(first?p:0);c.style.transform=lift(first?0:p)
@@ -5522,6 +5544,7 @@ function reveal(i){
  birdNames71.picker($('newname'),e.twin?$('second'):null)
  if(e.twin)birdNames71.picker($('second'),$('newname'))
  reveal14(e)
+ if(typeof lane93!=='undefined')lane93.revealSpecial(e)
 }
 function parentCare(){
  let b=birdNow();if(b.parents?.length!==2||b.xp>=8||!b.parents.every(j=>live13(bird28(j))))return
@@ -8052,7 +8075,7 @@ function id12(j=s.active){
   const btn=button14(label,fn,primary)
   $(primary?'idActions12':'moreBird50').append(btn)
  }
- action('Rename',()=>rename12(j))
+ action('Rename',()=>rename12(j),true)
  if(!active&&live13(b))action('Select bird',()=>switchTo(j),true)
  if(b.away==='reserve')action('Bring home',()=>bring13(j),true)
  if(!b.retired){action(b.lock?'♥ Protected':'♡ Protect',()=>{b.lock=!b.lock;save();id12(j);$('moreBird50').open=true});action('Find a home',()=>families13(j));if(live13(b))action('Move to reserve',()=>park13(j))}
@@ -8096,7 +8119,7 @@ function review12(i,xp,starter=false,egg=null){
  if(!cost)$('note').textContent=starter?'Your first chick is free. You can rename your bird anytime.':'Free'
  $('confirm12').onclick=e=>{
  e.currentTarget.disabled=true
- if(starter){s.genes=genes;s.name=name;s.sex=sex;beta74.welcome();beta74.note("Adopted");pop.close();s.log.push('Adoption day · '+new Date().toLocaleDateString());home();paintBird();lane50.hello();say('Welcome, '+name+'! Hungry? Pick a free snack in Care.');firstCare86.start();return}
+ if(starter){s.genes=genes;s.name=name;s.sex=sex;beta74.welcome();beta74.note("Adopted");pop.close();s.log.push('Adoption day · '+new Date().toLocaleDateString());home();paintBird();lane50.hello();say('Kricket · Welcome, '+name+'! Hungry? Pick a free snack in Care.');firstCare86.start();return}
  addBird(i,xp,egg,{name,sex,genes,second,payment:read()})
  }
 }
@@ -8587,7 +8610,7 @@ function pages13(i){return s.flock.filter(b=>b.i===i)}
 function count13(i){return count14(i)}
 function album13(){
  let total=roster.reduce((n,i)=>n+count13(i),0),complete=roster.filter(i=>count13(i)===coats.length).length
- view11(album13,arguments,'<small>'+total+' / '+roster.length*coats.length+' · '+Math.floor(total*100/(roster.length*coats.length))+'% PORTRAITS · '+complete+' COMPLETE</small><h2>Species & colors</h2><button onclick="rewards13()">Collection rewards ★</button><p>Tap a species to see its 31 colors. Discoveries stay forever.</p><div class=book13 id=pages13></div>')
+ view11(album13,arguments,'<small>'+total+' / '+roster.length*coats.length+' · '+Math.floor(total*100/(roster.length*coats.length))+'% PORTRAITS · '+complete+' COMPLETE</small><h2>Species & colors</h2><button onclick="rewards13()">Collection rewards ★</button><p>Tap a species for its 31 colors and mystery journal.</p><button onclick="lane93.journal()">✦ Mystery colors</button><div class=book13 id=pages13></div>')
  $('pages13').before(lane50.guides())
  let counts=new Map(roster.map(i=>[i,count13(i)]));for(let i of [...roster].sort((a,b)=>counts.get(b)-counts.get(a))){
  let b=pages13(i)[0]||s.eggs.flatMap(e=>[e,e.twin]).find(x=>x?.registered14&&x.i===i),btn=document.createElement('button')
@@ -8776,6 +8799,7 @@ function showColors52(i,section,chosen){
  '<small>'+hatched+' hatched · '+(a.length-hatched)+' adopted · '+Math.floor(current*100/coats.length)+'% discovered</small>'+
  '<div id="links52"></div></section>'
  view11(spread13,[i,idx,selected],markup)
+ if(typeof lane93!=='undefined')$('books52').after(lane93.link(i))
  speciesBar52(i,n=>spread13(n,idx))
  Array.from($('books52').children).forEach((el,k)=>el.onclick=()=>{if(k!==idx)spread13(i,k)})
  const live=$('feature52')
@@ -9229,7 +9253,7 @@ const upgrades53=(()=>{
    const line=create('div','pair53')
    for(const a of [o.before,2]){
     const figure=create('figure'),c=create('canvas')
-    if(aviaryArt[b.i])portrait(c,b.i,a,variant(b.genes),{wear:b.wear})
+    if(aviaryArt[b.i])portrait(c,b.i,a,variant(b.genes),{wear:b.wear,outfit:b.look93})
     else{sprite(c,b.i,a);tint(c,b.genes)}
     figure.append(c,create('figcaption','',ages[a]));line.append(figure)
     if(a!==2)line.append(icon(o.kind))
@@ -9329,7 +9353,7 @@ const limit14=b=>b?.youth?69:60, cap14=i=>upgrades53.capacity(i)
 const club14=()=>test14&&W.club>Date.now(),slots14=()=>3+(W.slots||0)+Number(club14())
 const xp14=()=>Math.max(0,amount('care')-(s.balance58?.replays||0))+s.ribbons.length*3+W.xp
 const tier14=i=>i<5?0:i>=150||[5,6,7,8,9,22,23,32,100].includes(i)?2:1
-const rarity14=b=>b.i===162?5:ranks52[variant(b.genes)]||0
+const rarity14=b=>b.i===162||variant(b.genes)>=31?5:ranks52[variant(b.genes)]||0
 const label14=(i,v)=>v?coat52(i,v)[0]:natural12[i]||'Natural'
 const grade14=(i,v)=>shellTypes[rarity14({i,genes:[0,0,0,v]})][0]
 const time14=n=>Math.ceil(Math.max(n,0)/60000)+' min'
@@ -9418,7 +9442,11 @@ function patterns52(a,b,inherited){
  return weights
 }
 function outcomes14(a,b,mode='plain'){
- let table=[],pool=boost13(a,b),tier=tier14(a.i),inherited=[a,b].map(q=>variant(q.genes)).filter(v=>v>=4)
+ const base=classicOdds93(a,b,mode)
+ return typeof lane93==='undefined'?base:lane93.outcomes(base,a,b,mode)
+}
+function classicOdds93(a,b,mode='plain'){
+ let table=[],pool=boost13(a,b),tier=tier14(a.i),inherited=[a,b].map(q=>variant(q.genes)).filter(v=>v>=4&&v<31)
  let inherit=inherited.length?.35:0,pattern=[.31,.255,.2][tier],weights=patterns52(a,b,inherited)
  let pair=pairId14(a.id28??s.flock.indexOf(a),b.id28??s.flock.indexOf(b))
  if((s.bonds[pair]||0)>=5)pattern+=.04
@@ -9459,7 +9487,7 @@ function outcomes14(a,b,mode='plain'){
  }}
 }
 const pct14=n=>n>0&&n<.00005?'<0.01%':+(n*100).toFixed(2)+'%'
-const oddsList14=(i,o)=>o.ps.map((p,v)=>p?'<div class=stat14><span>'+label14(i,v)+(found14(i,v)?'':' ✦')+'</span><progress value="'+p+'" max=1></progress>'+safe(pct14(p))+'</div>':'').join('')+'<small>✦ Undiscovered · per chick, rounded. Twins 5% per egg. Game genetics.</small>'
+const oddsList14=(i,o)=>o.ps.map((p,v)=>p?'<div class=stat14><span>'+(v>=31?lane93.titleColor(i,v):label14(i,v))+(found14(i,v)?'':' ✦')+'</span><progress value="'+p+'" max=1></progress>'+safe(pct14(p))+'</div>':'').join('')+'<small>✦ Undiscovered · per chick, rounded. Twins 5% per egg. Game genetics.</small>'
 const pairId14=(m,f)=>typeof m==='string'?'visit:'+m+':'+f:typeof f==='string'?'visit:'+f+':'+m:[m,f].sort((x,y)=>x-y).join('-')
 // Both kinds of nest use the same prices, inventory and eligibility rules.
 function storedUpgrade14(k){
@@ -9536,6 +9564,7 @@ function pairView14(slot,ready,full){
  spend14(name,n,h,()=>{first=makeNest28(m,f,o,count,mode)},()=>{option14='plain';finishNest28(first,count)},mode,valid,b.name+' + '+a.name+' · '+count+(count===1?' egg. ':' eggs. ')+supplyInfo26[mode])
  },true))
  box.append(genes65.preview(a,b,o,goal))
+ if(typeof lane93!=='undefined')box.append(lane93.forecast(a.i,o))
  box.insertAdjacentHTML('beforeend','<details class=more12><summary>Possible colors & genes</summary>'+oddsList14(a.i,o)+'<p>'+b.genes.slice(0,2).join(' ')+' × '+a.genes.slice(0,2).join(' ')+'</p><small>One letter per parent. Starter bonus fades after five mutations.</small></details>')
  box.lastElementChild.firstElementChild.after(genes65.inheritance(a,b,o))
 }
@@ -9551,7 +9580,7 @@ function makeNest28(m,f,o,count,mode='plain'){
  let first
  const goal=W.plans[a.i]
  for(let j=0;j<count;j++){
- let e=chick();if(Math.random()<.05)e.twin=chick()
+ let e=chick();if(Math.random()<.05)e.twin=chick();o.attempt93?.()
  if(coats[goal])for(const baby of [e,e.twin].filter(Boolean)){
   baby.goal54=goal
   if(!o.ps[goal]&&breed54.useful(o,goal)>0)baby.step54=true
@@ -9569,6 +9598,7 @@ function finishNest28(first,count=1){
  W.seenHug=true;cuddle13(first,count===2?s.eggs[s.eggs.indexOf(first)+1]:null)
 }
 function eggTools14(){
+ if(typeof lane93!=='undefined')$('pair13').before(lane93.link(birdNow()?.i))
  let d=document.createElement('details');d.className='more12';d.innerHTML='<summary>Hatchery settings</summary><p><label><input type=checkbox '+(W.skip?'checked':'')+'> Skip repeat cuddles</label></p>';$('pair13').after(button14('Genetics lab · Plan a color',()=>lab14()));d.querySelector('input').onchange=e=>{W.skip=e.target.checked;save()};pop.insertBefore(d,pop.querySelector('.exit11'))
  if(s.flock.some(x=>x.wait13))$('pair13').prepend(button14('Choose homes for waiting chicks',pending13))
 }
@@ -10079,7 +10109,7 @@ const wearNames14=['Bare','Rose bow','Daisy','Crown','Rain hat','Star pin','Club
 const silk21=['#ff9c43','#fe628b','#8c78ee','#54bced','#f45050','#ec6aff','#6ed856','#ffdf43','#1cd7c7','#7290ff','#ff795c']
 function pin21(b,i){
  if(!b||!(b.tricks[skills14[i]]>=9))return
- b.wear=b.wear===100+i?0:100+i
+ b.look93={};b.wear=b.wear===100+i?0:100+i
  paintBird();home()
 }
 function wear14(g,n,x,y,crest,radius){
@@ -10130,12 +10160,13 @@ function chooseShopBird90(department,question,open){
 }
 function closet14(n=birdNow()?.wear||0){
  if(!here())return chooseShopBird90('Outfits','Who would you like to dress up?',()=>closet14())
+ if(!arguments.length&&typeof lane93!=='undefined')return lane93.wardrobe()
  let b=birdNow(),medal=b.dream40?.award?200+b.dream40.goal:null
  if(n>=200&&n!==medal)n=0
  let own=!n||n===medal||W.wear.includes(n)||n>=100&&b.tricks[skills14[n-100]]>=9,heart=n<3,price=heart?5:14
  if(n>=11&&n<=14&&!own)return festival67.open()
  if(n>=7&&n<=10&&!own)return closet14(0)
- function equip(){b.wear=n;paintBird();home();closet14(n)}
+ function equip(){b.look93={};b.wear=n;paintBird();home();closet14(n)}
  page14(closet14,arguments,'Dress '+b.name,'<div class=stage14><canvas id=try14></canvas></div><h3>'+(n===medal?life40.dream(b).label+' medal':n>=100?skills14[n-100]+' ribbon':wearNames14[n])+'</h3><small>Cosmetic only. Change or remove it anytime. '+(n===medal?'This bird fulfilled a dream.':n>=100?'This bird earned the ribbon through training.':'Unlocked accessories can be worn by other birds too.')+'</small>',[
  [own?'Wear this':'Unlock · '+price16(price,heart),()=>own?equip():spend14(wearNames14[n],price,heart,()=>W.wear.push(n),equip,null,()=>here()&&b===birdNow()&&!W.wear.includes(n)),true],
  ...(medal?[[life40.dream(b).label+' medal',()=>closet14(medal)]]:[]),...wearNames14.flatMap((k,i)=>i>=7&&!W.wear.includes(i)?[]:[[k,()=>closet14(i)]]),...skills14.flatMap((k,i)=>b.tricks[k]>=9?[[k+' ribbon',()=>closet14(100+i)]]:[])])
@@ -10219,8 +10250,8 @@ function cart14(){
  let i=(start+k)%list.length,[label,n,h,apply,desc]=list[i],sold=d.actions[i]||i===5&&W.wear.includes(5),full=i===7&&s.eggs.length>=slots14()
  return [label+' · '+(sold?'Sold':full?'Full':price16(n,h,i===6)),()=>spend14(label,n,h,()=>{apply();d.actions[i]=1},cart14,null,()=>current()&&!d.actions[i]&&(i!==5||!W.wear.includes(5))&&(i!==6||climate()[0]===season)&&(i!==7||host===birdNow()&&s.eggs.length<slots14()),desc,i===6),false,!!sold||full]
  })
- page14(cart14,arguments,'Pip’s traveling cart','<div class=awning14><canvas id=pip14></canvas></div><small>Four daily offers · '+(2-d.refresh)+' refreshes left</small>',[...rows,['Refresh · '+price16(2),()=>spend14('Rotate four offers',2,false,()=>d.refresh++,cart14,null,()=>current()&&d.refresh<2,'Purchased items stay sold today.'),false,d.refresh>=2],['My supplies',history14]])
- portrait($('pip14'),158,2,0,{wear:4})
+ page14(cart14,arguments,'Quilliam’s cart','<div class=awning14><canvas id=pip14></canvas></div><small>Kricket · Quilliam’s here! Four daily offers · '+(2-d.refresh)+' refreshes left</small>',[...rows,['Refresh · '+price16(2),()=>spend14('Rotate four offers',2,false,()=>d.refresh++,cart14,null,()=>current()&&d.refresh<2,'Purchased items stay sold today.'),false,d.refresh>=2],['My supplies',history14]])
+ lane93.merchant($('pip14'))
 }
 const supply14={romance:'Romance charm',new:'Mutation charm',double:'Double charm',instant:'Instant hatch',growth:'Berry Mash',analysis:'Lab analysis',gold:'Golden egg',refresh:'Pair refresh',boost:'Half-time boost'}
 function history14(){navigation27.bag()}
@@ -10298,7 +10329,7 @@ setInterval(()=>{
  function once(key,t,msg){if(!W.alerts[key]||!t||t>Date.now()||W.timers.includes(key+t))return;dirty=true;W.timers.push(key+t);signal14(key,msg)}
  for(let e of s.eggs)once('Egg ready',e.time,'An egg is ready to hatch.')
  once('Expedition',W.trip?.end,'Your bird is back. See what they found.')
- once('Traveling cart',new Date().setHours(0,0,0,0),'Pip has new offers.')
+ once('Traveling cart',new Date().setHours(0,0,0,0),'Kricket · Quilliam is here with new offers!')
  for(let t of Object.values(W.cool))once('Pair ready',t,'A pair has finished resting.')
  if(dirty){W.timers=W.timers.slice(-80);save()}
 },15000)
@@ -12885,7 +12916,8 @@ const navigation27=(()=>{
    add('Games','Ball & arcade',31,()=>section16('Games'))
    add('Expeditions','Bring home gifts',49,trips14)
    add('Exhibitions','Cup & weekly festival',146,show14)
-   add('Garden',growth()===3?'Visitor ready':yard.seed<0?'Plant a flower':gardenState16().can?'Water now':'Growing',0,garden)
+   add('Garden',lane93.status(),0,garden)
+   add('Play by touch','Wiggle & dance','bird',lane93.gestures)
    add('Goals',giftHint72(),43,()=>tasks14())
   }else if(key==='Home'){
    add('Rooms','Visit, unlock & move birds','house',property)
@@ -12908,8 +12940,8 @@ const navigation27=(()=>{
    department('Furniture','20 picks every 6 hours',296,()=>market86.shelf())
    department('Room finishes','Curtains, walls & floors',49,()=>finishMarket86())
    department('Upgrades','Hatchery, rooms & care','house',upgrades14)
-   department('Pip’s cart','Four daily offers','shop',cart14)
-   department('Outfits','Hats, bows & pins',14,()=>closet14())
+   department('Quilliam’s cart','Four daily offers','shop',cart14)
+   department('Outfits','12 sets & gifts',14,()=>closet14())
    department('Bird themes','Frames & book covers','album',()=>lane50.style())
    if(preview84){
     const entry=btn('',()=>openShop27(1),'premium84'),copy=node('span')
@@ -13121,6 +13153,7 @@ function reviewVisit28(j,id,tab,requested='plain'){
  animateCompanion($('parent28'),b,{});animateCompanion($('guest28'),g,{})
  const row=$('action28'),details=pop.querySelector('.visit28 details')
  details.before(genes65.preview(b,g,o,goal))
+ if(typeof lane93!=='undefined')details.before(lane93.forecast(b.i,o))
  details.firstElementChild.after(genes65.inheritance(b,g,o))
  if(s.eggs.length>=slots14()){row.append(button14('Incubators full · Hatchery',hatchery));return}
  const label=document.createElement('label')
@@ -13208,7 +13241,7 @@ function fieldAdoption28(candidate,sourceId,validFn,onSuccessFn,priceInFeathers)
  const field=$('fieldName71')
  field.value=c.name
  birdNames71.picker(field)
- $('offer28').append(passport12({...c,name:field.value,room:s.loc}))
+ $('offer28').append(passport12({...c,name:field.value||c.name,room:s.loc}))
  field.oninput=()=>{$('offer28').querySelector('h2').textContent=field.value.trim()||c.name}
  friendLine72($('payment28'),c.i,c.sex,true)
  const button=$('confirm28'),read=tender16($('payment28'),button,price,false)
@@ -13230,7 +13263,7 @@ function fieldAdoption28(candidate,sourceId,validFn,onSuccessFn,priceInFeathers)
   log14('Adopted '+b.name+' · '+cost14(amount,key==='hearts'))
   s.log.push(b.name+' joined the flock.')
   save()
-  switchTo(s.flock.length-1)
+  switchTo(s.flock.length-1);say("Kricket · Welcome home, "+b.name+"!")
  }
 }
 // The free offer is the second bird only. Explain the choice before any debit.
@@ -16753,7 +16786,7 @@ const palette29=[
 })
 const start29=296,end29=start29+24*fabrics29.length
 const newItem29=i=>i>=start29&&i<end29
-const spec29=i=>i===990?[11,0]:newItem29(i)?[(i-start29)%24,16+Math.floor((i-start29)/24)]:
+const spec29=i=>i>=900&&i<940?[i<920?11:0,(i-900)%20]:i===990?[11,0]:newItem29(i)?[(i-start29)%24,16+Math.floor((i-start29)/24)]:
  i>=50&&i<146?[(i-50)%12,Math.floor((i-50)/12)]:
  i>=200&&i<296?[(i-200)%12,8+Math.floor((i-200)/12)]:[-1,-1]
 const familyNames29=[...models,...studioModels29.map(m=>m.name)]
@@ -17969,7 +18002,7 @@ const village37=(()=>{
  const places=[
   ['Home',39,46,0,'your rooms',()=>property()],
   ['Nursery',120,46,45,'the hatchery',()=>hatchery()],
-  ['Garden',201,46,115,'Kricket’s garden',()=>garden()],
+  ['Garden',201,46,115,'the Secret Garden',()=>garden()],
   ['Carnival',56,103,205,'the Firefly fair',()=>festival()],
   ['Academy',184,103,315,'training',()=>training14()],
   ['Pond',39,160,440,'Willow Pond',()=>sanctuary()],
@@ -18526,7 +18559,7 @@ const social39=(()=>{
   let k=11
   for(let m=0;m<count;m++){
    const [bird,color,age,wear]=bytes.slice(k,k+4)
-   if(!roster.includes(bird)||color>=coats.length||age>3||!allowedWear(wear))return null
+   if(!roster.includes(bird)||color>56||age>3||!allowedWear(wear))return null
    group.push([bird,color,age,wear]);k+=4
   }
   if(k>bytes.length||(bytes.length-k)%7||(bytes.length-k)/7>limit)return null
@@ -23017,7 +23050,7 @@ const breed54=(()=>{
     const pose=baby?{flap:u>0&&u<1?Math.sin(u*8*Math.PI):null,chirping:hop>.48,blink:u>.49&&u<.56,nod:-2*hop}:
      {dip:hop*.23,blink:u>.81&&u<.9}
     if(baby)c.style.bottom=Math.round(hop*11)+'px'
-    if(aviaryArt[b.i])portrait(c,b.i,baby?0:ageOf(b),variant(b.genes),{...pose,wear:b.wear})
+    if(aviaryArt[b.i])portrait(c,b.i,baby?0:ageOf(b),variant(b.genes),{...pose,wear:b.wear,outfit:b.look93})
     else{sprite(c,b.i,baby?0:ageOf(b));tint(c,b.genes)}
    }
    frame=n
@@ -24315,9 +24348,9 @@ const genes65=(()=>{
   const strip=el('div')
   for(const v of colors.slice(0,3)){
    const icon=el('canvas'),fig=el('figure')
-   portrait(icon,i,0,v)
+   portrait(icon,i,0,v);if(v>=31&&!found14(i,v))icon.style.filter="brightness(0)"
    icon.setAttribute('aria-hidden','true')
-   fig.append(icon,el('figcaption',label14(i,v)),el('b',pct14(o.ps[v])))
+   fig.append(icon,el('figcaption',v>=31?lane93.titleColor(i,v):label14(i,v)),el('b',pct14(o.ps[v])))
    if(v===goal)fig.className='goal65'
    strip.append(fig)
   }
@@ -24611,7 +24644,7 @@ const festival67=(()=>{
   const rival=race.rival.value
   const live=()=>pop.open&&canvas.isConnected&&here()&&birdNow()===b
   const best=()=>s.festival67?.week===f.week?s.festival67.best?.[+easy]||0:0
-  view11(open,[attempt],'<section class="fair67"><small>WEEKLY FESTIVAL</small><h2>'+f.title+'</h2><div id="race67"><canvas width="216" height="188" aria-label="Festival flight course"></canvas><b></b></div><div id="points67" role="status"></div><div id="pads67"></div><small id="tip67"></small></section>')
+  view11(open,[attempt],'<section class="fair67"><small>Kricket · This week’s festival</small><h2>'+f.title+'</h2><div id="race67"><canvas width="216" height="188" aria-label="Festival flight course"></canvas><b></b></div><div id="points67" role="status"></div><div id="pads67"></div><small id="tip67"></small></section>')
   const canvas=$('race67').firstChild,header=canvas.nextSibling,line=$('points67'),pads=$('pads67'),tip=$('tip67')
   const paint=board(canvas,f,b)
   let started=false,locked=false,done=false
@@ -24736,6 +24769,16 @@ const transfer69=(()=>{
   for(const key of ['places','events','wear','awards'])requireSafe(Array.isArray(w[key]))
   requireSafe(!w.club&&!w.adfree&&!w.adFree&&!w.receipts?.length)
   requireSafe(Array.isArray(x.garden.seen)&&Array.isArray(x.garden.watered16))
+  if(w.grove93!=null){
+   const g=w.grove93
+   const validKit=o=>record(o)&&Object.values(o).every(id=>integer(id,283)&&g.closet.includes(id))
+   requireSafe(record(g)&&Array.isArray(g.plots)&&g.plots.length>=3&&g.plots.length<=6&&g.plots.every(p=>p===null||record(p)&&integer(p.j,19)&&integer(p.at)))
+   requireSafe(integer(g.seeds)&&record(g.visits)&&Object.values(g.visits).every(n=>integer(n)))
+   requireSafe(Array.isArray(g.closet)&&g.closet.length<=284&&g.closet.every(id=>integer(id,283)))
+   requireSafe(record(g.looks)&&Object.values(g.looks).every(validKit)&&f.every(b=>b.look93==null||validKit(b.look93)))
+   requireSafe(record(g.tries)&&Object.values(g.tries).every(n=>integer(n,20)))
+   requireSafe(record(g.targets)&&Object.values(g.targets).every(v=>v===null||integer(v,56)&&v>=31))
+  }
   if(x.space53)for(const [id,n] of Object.entries(x.space53))requireSafe(/^\d+$/.test(id)&&integer(n,3))
   const stored=x.storedRooms76??{}
   requireSafe(record(stored)&&Object.keys(stored).every(k=>/^[2-8]$/.test(k)&&!h[k]&&record(stored[k])))
@@ -24747,7 +24790,7 @@ const transfer69=(()=>{
   }
   const parent=(p,j)=>integer(p,j-1)||(typeof p==='string'&&/^guest28_\d+$/.test(p)&&record(w.guestBook28?.[p]))
   function traits(b,j){
-   requireSafe(record(b)&&integer(b.i,birds.length-1)&&Array.isArray(b.genes)&&b.genes.length>=2&&integer(variant(b.genes),coats.length-1))
+   requireSafe(record(b)&&integer(b.i,birds.length-1)&&Array.isArray(b.genes)&&b.genes.length>=2&&integer(variant(b.genes),56))
    if(b.parents!=null)requireSafe(Array.isArray(b.parents)&&b.parents.length<=2&&b.parents.every(p=>parent(p,j)))
   }
   for(const [j,b] of f.entries()){
@@ -26000,8 +26043,8 @@ const tips87=(()=>{
    'Goals','Play the festival now, or master a trick at 9/9 to enter the Bronze Cup.',
    'ball','Tap the requested trick when the star crosses green. You can wait for another pass.'],
   garden:['Garden','Welcome a visitor','flower:0',
-   'flower:1','Plant a flower and come back to water it.',
-   'Adopt','Check the garden when it blooms to meet your visitor.'],
+   'flower:1','Choose a flower to invite its visitor. No watering needed.',
+   'Adopt','Collect their gift at bloom time. Grow the same flower again to build friendship.'],
   lineage:['Family tree','Meet the generations','album',
    'Adopt','Follow the portraits to see parents and chicks.',
    'coach','Each family has a dance. More generations bring new keepsakes.']
@@ -26439,8 +26482,589 @@ const friends90=(()=>{
 
 #pop .care75 button.lastCare90{display:block;margin:10px auto 4px;min-height:44px}
 
+</style><style>
+/* lane93.css */
+.lane93{--ink:#462d29;--pine:#245749;--gold:#ffda85;color:var(--ink);text-align:left;font-size:1rem;line-height:1.34;overflow-wrap:anywhere}
+.lane93 *{box-sizing:border-box}
+.lane93 h2,.lane93 h3,.lane93 p{margin:.38rem 0;text-align:inherit}
+.lane93 h2{font-size:1.55rem}
+.lane93 h3{font-size:1.18rem}
+.lane93 small,.link93 small{display:block;color:inherit;font:600 .88rem/1.35 system-ui;margin:3px 0}
+.lane93 canvas{image-rendering:pixelated;max-width:100%;vertical-align:middle}
+.lane93 .banner93,.link93{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #4a352d;border-radius:16px;background:linear-gradient(125deg,#21433e,#316458);box-shadow:inset 0 0 0 3px #ffffff24;color:#fff8df;margin:8px 0 12px;width:100%;padding:10px}
+.lane93 .banner93 b{color:var(--gold);font:700 1.06rem Georgia,serif}
+.lane93 .banner93 canvas{width:24%;flex:none}
+.lane93 .banner93 small{color:#fff8df}
+.lane93 .night93{background:linear-gradient(125deg,#292646,#4f3974)}
+.lane93 .tile93{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.lane93 button,.lane93 select{margin:0;min-width:0;line-height:1.15;font-size:1rem;white-space:normal}
+.lane93 button{padding:8px;min-height:44px}
+.lane93 .card93{background:#fffae7;color:var(--ink);border:2px solid #74482f;box-shadow:0 3px #b67b43;border-radius:14px;padding:7px;text-align:center;display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:2px;overflow:hidden}
+.lane93 .card93 strong{font:bold 1.07rem/1.13 Georgia,serif}
+.lane93 .card93 em{font:700 .83rem/1.3 system-ui;color:#245749;margin-top:auto}
+.lane93 .card93 canvas{width:100%;height:84px;object-fit:contain;display:block;background:radial-gradient(ellipse 34% 5% at 50% 95%,#6d42332c 95%,transparent),linear-gradient(155deg,var(--wash,#a5e3d3),#fff3c9);border-radius:9px;margin-bottom:6px}
+.lane93 .card93:nth-child(4n+2),.lane93 .card93:nth-child(4n+3){--wash:#ffbea3}
+.lane93 .card93[aria-pressed=true]{outline:3px double #276354;outline-offset:1px}
+.lane93 .shelf93{background:#fff9e3;border:1px solid #cb9c6b;border-radius:14px;padding:9px;margin:9px 0}
+.lane93 .shelf93>button,.lane93>button,.lane93 select{width:100%;margin:5px 0}
+.lane93 .scene93{display:flex;align-items:end;justify-content:center;background:radial-gradient(circle at 77% 25%,#fffbcd 0 11%,transparent 11.5%),linear-gradient(#9fded7,#ffe9aa 74%,#a1bf74 74% 93%,#825139 93%);padding:8px;border:2px solid #623f2c;border-radius:14px;margin:8px 0}
+.lane93 .scene93 canvas{width:46%}
+.lane93 .scene93 canvas+canvas{transform:scaleX(-1)}
+.lane93 .stage93{background:radial-gradient(ellipse at bottom,#61418d,#20223f);color:#fff4cc;padding:7px;text-align:center;border-radius:12px}
+.lane93 .stage93 canvas{width:120px}
+.lane93 .shade93{filter:brightness(0) opacity(.68)}
+.lane93 .tag93{font:700 .81rem/1.4 system-ui;letter-spacing:.07em;text-transform:uppercase;color:var(--pine)}
+.lane93 .steps93{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.lane93 .steps93>*{flex:1 1 auto}
+.lane93 .steps93 span{padding:4px 7px;border-radius:7px;font-size:.83rem;background:#ecdaba}
+.lane93 .steps93 .done93{background:#cfe6ba}
+.lane93 .swatch93{display:inline-block;width:26px;height:12px;border-radius:90% 0;margin-right:4px}
+#room:not(.arranging){touch-action:none}
+@media(prefers-reduced-motion:no-preference){
+ .twinkle93{animation:shimmer93 2.5s ease-in-out infinite alternate}
+ @keyframes shimmer93{to{filter:drop-shadow(0 0 6px #ffc268);transform:translateY(-3px)}}
+}
+.lane93 .card93 canvas.shade93{background:transparent}
+.lane93 .card93:has(.shade93){background:linear-gradient(150deg,#ede1fd,#fff8e5 74%)}
+.lane93 .card93 canvas{image-rendering:pixelated}
+.lane93 .stage93 .swatch93{margin-top:6px}
+.lane93 .scene93 canvas:only-child{width:51%}
+
 </style><script>
-function pick(i){s.i=i;s.starterNature=[0,1,5,2,4][i];draw();panel.innerHTML='<h2>Who’s coming home?</h2><div class=choices>'+birds.slice(0,5).map((b,j)=>'<button onclick="pick('+j+')" class="'+(j===i?'on':'')+'"><canvas></canvas>'+b+'</button>').join('')+'</div><button class=go onclick="nameBird()">Meet '+names[i]+'</button>';panel.querySelectorAll('canvas').forEach((c,j)=>sprite(c,j));say(names[i]+' · '+personalities[s.starterNature][0]+' '+birds[i].toLowerCase()+'. Your first chick is free.')
+// Garden and wardrobe data live with the flock. All times are absolute, including offline growth.
+const lane93=(()=>{
+ const themes=['Cottagecore','Little Gentleman','Strawberry Picnic','Royal Court','Woodland Explorer','Rainy Day','Cozy Pajamas','Garden Party','Pirate Adventure','Enchanted Forest','Café Barista','Little Scholar']
+ const hues93=['948043 fff3b0 eaa65e','303147 f5cc76 993960','e45062 fff4d6 63a452','9d3267 ffda61 6f47b0','417057 ffbb65 984b37','f5ae31 77dddf 197193','896dbe ffe6ac efabbf','ec7990 fff0bf 579563','402f3b ffca72 b93948','327984 f3cbff 8c5bc6','794838 f5da91 549486','495586 ffb452 a13647']
+ const pieces=['Bonnet','Top hat','Flower crown','Jewel crown','Trail hat','Rain hood','Nightcap','Ribbon','Tricorn','Star circlet','Beret','Round glasses','Scarf','Bow tie','Sweater','Waistcoat','Raincoat','Pearl necklace','Backpack','Satchel','Compass','Telescope']
+ const slots=pieces.map((_,k)=>k<11?'head':k===11?'face':k<14||k===17?'neck':k<17?'body':'back')
+ const palette=k=>hues93[k%12].split(' ').map(v=>'#'+v)
+ // Name, species, bloom, growing time, signature item, style, disposition, gene, reward.
+ const guests=[
+ ['Professor Plum','parrotlet','Violet sage',12,11,6,'Bookish','Lavender','Mutation charm'],
+ ['Daisy','Cockatiel','Daisy',6,2,7,'Sunny','Buttercream','Floral planter'],
+ ['Captain Mango','Scarlet macaw','Tiger lily',24,8,8,'Fearless','Treasure gold','Treasure chest'],
+ ['Oliver','owl','Night phlox',24,13,1,'Watchful','Twilight','Rare egg'],
+ ['Poppy','Galah','Red poppy',6,7,2,'Playful','Rosewater','Boutique piece'],
+ ['Basil','Budgerigar','Sweet basil',6,4,4,'Curious','Pistachio','Rare seed'],
+ ['Luna','lovebird','Moonflower',12,9,9,'Dreamy','Moonlit blue','Moonlight print'],
+ ['Duchess','cockatoo','Gardenia',24,3,3,'Regal','Champagne','Velvet settee'],
+ ['Clover','conure','Clover',6,0,0,'Gentle','Meadow mist','4 hearts'],
+ ['Juniper','lorikeet','Cornflower',12,18,4,'Adventurous','Juniper frost','Lab analysis'],
+ ['Fig','finch','Foxglove',6,10,10,'Cheery','Fig blush','4 hearts'],
+ ['Wren','parrotlet','Marigold',12,5,5,'Bouncy','Rainbeam','2 feathers'],
+ ['Cosmo','macaw','Star jasmine',24,21,11,'Stargazer','Nebula','Double charm'],
+ ['Saffron','Sun conure','Crocus',6,12,5,'Musical','Saffron silk','4 hearts'],
+ ['Mabel','Cockatiel','Pink peony',12,17,7,'Affectionate','Coral lace','Romance charm'],
+ ['Scout','Budgerigar','Bluebell',12,20,8,'Restless','Saltwater','2 feathers'],
+ ['Pecan','cockatoo','Hollyhock',6,19,10,'Patient','Toffee','4 hearts'],
+ ['Pepper','finch','Snapdragon',24,15,2,'Sassy','Peppermint','Golden egg charm'],
+ ['Nori','lovebird','Lotus',12,14,9,'Shy','Sea glass','2 feathers'],
+ ['Mochi','Galah','Lavender',6,6,6,'Sleepy','Lilac snow','4 hearts']]
+ const species=guests.map((g,j)=>{
+  const id=roster.find(i=>birds[i].toLowerCase().includes(g[1].toLowerCase()))
+  return id??(j===3?roster.find(i=>aviaryArt[i][0]==='owl9'):null)??j%5
+ })
+ const colors=[
+ ['Moonberry','262453 dfcfff 7565ce b6a7ff bd346e'],
+ ['Peach Opal','ffab84 ffe9b3 7edac4 ef88a0 f66969'],
+ ['Northern Lights','202457 c4f3eb 207a91 54f0b7 8b57de'],
+ ['Sunstone','92382e ffe084 e86c25 ffba35 cf3232'],
+ ['Cherry Blossom','fd97b4 fff6f2 e6769f ffccda bd4476'],
+ ['Glacier','eefcff c4f4ff 4488e8 77eeff 253ba0'],
+ ...guests.map((g,j)=>[g[7],['9873cc ede3ff c5affb 8862cb 665597','ffc75e fff3b0 f7de8f fff9cd e79d42','e89c28 fff0a9 c68128 ffcf4e b84238','3a3158 abade7 756bab ecabce 563685','f180a3 ffe6da d9678b ffbabb b33261','92ba65 fdf3be 70a778 b3e690 367369','494580 dff7fc 7778be c5efff 344994','dfa062 fff1b8 d8bc80 fff5e4 b4744d','69a375 fcf6c6 89c7a8 a3f4d2 338b72','2e6776 dff6ff 6b9bb0 b8e3db 4e607e','803552 ffe1c3 a85a95 f18c82 723761','ffbd62 e7f7ff 58bbda ffcb79 3690b8','492566 e4b8ff 5664e3 ff89a8 2367a1','f58516 fff4be ffc340 ffb176 f07243','fb836e ffefea eab3c1 fff3d8 e0557d','356679 f3e6cc 239da5 7bddce 0e627b','995531 f5db94 bf774e f9b35e 7b4f44','ef5362 fffcee dc4852 64d69f d4324c','319688 e0fbeb 59c6ad 98ffeb 328c9f','c38bd6 fbf7ff bda8f8 f8d2ff 9e77d1'][j]])]
+ const data=()=>W.grove93??={plots:[null,null,null],visits:{},closet:[0,14,13],looks:{},targets:{},tries:{},seeds:0}
+ const own=id=>data().closet.includes(id)
+ const visitorId=j=>264+j
+ const type=id=>id>=264?guests[id-264][4]:id%22
+ const dye=id=>id>=264?guests[id-264][5]:Math.floor(id/22)
+ const title=id=>id>=264?guests[id-264][0]+'’s '+pieces[type(id)]:themes[dye(id)]+' · '+pieces[type(id)]
+ const outfit=ids=>Object.fromEntries(ids.map(id=>[slots[type(id)],id]))
+ const slotIds=o=>Object.values(o||{}).filter(id=>Number.isInteger(id)&&id>=0&&id<284)
+ const cleaned=o=>outfit(slotIds(o))
+ const visits=j=>data().visits[j]||0
+ function page(fn,args,headline,tag,body=''){
+  view11(fn,args,'<section class="lane93"><div class="tag93">'+tag+'</div><h2>'+headline+'</h2>'+body+'</section>')
+  return pop.querySelector('.lane93')
+ }
+ function kricket(root,msg,night=false){
+  const el=document.createElement('div')
+  el.className='banner93'+(night?' night93':'')
+  el.innerHTML='<canvas></canvas><div><b>Kricket</b><small>'+safe(msg)+'</small></div>'
+  kricket89(el.firstChild);root.append(el)
+ }
+ function box(root,cls='shelf93',html=''){
+  const e=document.createElement('div');e.className=cls;e.innerHTML=html;root.append(e);return e
+ }
+ function card(root,name,line,hint,click,paint){
+  const b=button14('',click);b.className='card93'
+  b.innerHTML='<canvas></canvas><strong>'+safe(name)+'</strong><small>'+safe(line)+'</small><em>'+safe(hint)+'</em>';root.append(b);paint(b.firstChild);return b
+ }
+ function show(c,b,o,pose={}){portrait(c,b.i,ageOf(b),variant(b.genes),{...pose,outfit:o})}
+ function loop(c,draw){
+  draw(0)
+  if(s.options.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const start=performance.now();let prev=0
+  function tick(t){if(!c.isConnected||!pop.open)return
+   if(t-prev>72&&!document.hidden){draw(t-start);prev=t}
+   requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+ }
+ // Pixel masks are anchored to the moving crown, eyes, breast and folded wing.
+ const masks=[
+ '...#####.../.##lllaa##./#lmmmaamma#/#mmmmmmmmm#/#bbbbbabb#./###########',
+ '..#########../..#lmmmmmd#../..#lmmmmmd#../..#mmmm mmd#../..#aaaaaaa#../#############'.replace(' ',''),
+ '..aa...aa...aa./.allapaallapaal/alalaaalaalaala/.aaa.b.aaa..aa./..bbbbbdbbbbb..',
+ '......a....../a....ala....a/la..alala..al/llaalllllaall/#aaaabaa aaaa#/..#########..'.replace(' ',''),
+ '....######...../...#lmmmmd#..a./..#lmmmmmmd#a../..#bbbbbbbb#.../##aaaaaaaaaa###/#mmmmmmmmmmmmd#/.#############.',
+ '....#####..../..##lllmm##../.#llmmmmmmd#./#lmmmmmmmmmd#/#mmaaaaaaaa##/#md########../.##..........',
+ '..#######..../.#lllmmmd##../#lmmmmmmmmm#./#aaaaaaa#mm#./#########.aa./.........alla/..........aa.',
+ '###.....###/#lm##.##ml#/#mlmmammmd#/#mmmala mmd#/##m##a##m##/.##..b..##./...bb.bb.../..bb...bb..'.replace(' ',''),
+ '.....#####...../...##mmamm##.../###mmmaaa mmm###/#ammmma aammmma#/.#aamm mmmmaa#../..#baaaaaaab#../...#########...'.replaceAll(' ',''),
+ '......a....../...a.ala.a.../a...allla...a/.aa..ala..aa./...aaaaaaa.../....bbbbb....',
+ '.....##...../..###aa###../.#llmmmmmd#./#lmmmmmmmmd#/.#bbbbbbaa#./..########..',
+ '',
+ '###########/#llmmmmmmd#/#mmaaaamm b#/.####mm###./....#bm#.../....#aa#.../...#mb#..../...###.....'.replace(' ',''),
+ '###.....###/#ll##.##ll#/#mlmmammmd#/#mmmala mmd#/##m##a##m##/.##..#..##.'.replace(' ',''),
+ '.########./#aallllaa#/#lmmmmmmd#/#mmmammmd#/#mmalammd#/#mmmammmd#/#bmmmmmbd#/.#aaaaaa#./..######..',
+ '##......##/#m#....#m#/#lm#..#ld#/#llm##lmd#/#mmmam mmd#/#mbbmmmmd#/#mmmam mmd#/.#mmmmm#../..##.##...'.replaceAll(' ',''),
+ '..#######../.#lllllmd#./#lmmmbmmd#./#mmmmbmamd#/#mmmmbmmmd#/#maambmmmd#/#mmmmbmmmd#/#aammbaaamd/###########',
+ 'aa.......aa/llaa...aall/..llaaall../....lll..../....ama..../.....a.....',
+ '..######.../.#bllllb#../#bmmmmmm b#./#laaaaaald#/#mmmaam mmd#/#mmm##mmmd#/#lbbbbbbbd#/#lbmmmmbbd#/.#bbbbbbd#./..#######..'.replaceAll(' ',''),
+ '........##./.......#a#./.######a##./#lllllllla#/#mmmmmmmmd#/#bbbaabbbd#/#mmmaam mmd#/#mmmmmmmmd#/.#########.'.replace(' ',''),
+ '...####.../..#laal#../.#aalla a#./#aallbaaa#/#almmblla#/#aabbblla#/.#aaba aa#./..#laal#../...####...'.replaceAll(' ',''),
+ '........###../......##ala#./....##balala#/.###llbaaab#./#labmmbba#.../#aabbb##..../.#####......']
+ function wear(g,kit,x,y,r,fy,family,pose){
+  const merchant=pose.vendor93
+  for(const id of slotIds(kit).sort((a,b)=>type(b)-type(a))){
+   const k=type(id),slot=slots[k],style=dye(id),[m,a,b]=palette(style)
+   const ink='#342232',map={'#':ink,l:'#fff2cd',m,a,b,d:tone(m,.65),p:'#4b975a'}
+   if(merchant&&k===15)map.m='#912647'
+   if(k===11){
+    for(const u of family==='owl9'?[x-4,x+4]:[x+3]){
+     for(let q=0;q<48;q++){
+      const t=q*Math.PI/24;g.fillStyle=q%8===0?a:ink
+      g.fillRect(u+Math.round(Math.cos(t)*(family==='owl9'?4:5)),y+Math.round(Math.sin(t)*5),1,1)
+     }
+     g.fillStyle=a;g.fillRect(u-3,y-4,3,1)
+    }
+    g.fillStyle=ink;g.fillRect(x-9,y-1,7,1);continue
+   }
+   const mask=masks[k].split('/'),w=Math.max(...mask.map(row=>row.length))
+   let u=x-Math.floor(w/2)-1,z=y-r-mask.length+3
+   if(slot==='head'){
+    if(family==='crest'&&k!==7)u+=2
+    if(k===7){u=x-11;z=y-10}
+    if(merchant){z-=Math.round(pose.tip93||0);u-=Math.round(pose.tip93||0)}
+    z=Math.max(0,z)
+   }else if(slot==='neck'){u=29;z=Math.max(fy-1,Math.min(fy+3,y+7))}
+   else if(slot==='body'){u=28;z=fy+2}
+   else {u=17;z=fy+1}
+   for(let j=0;j<mask.length;j++)for(let i=0;i<mask[j].length;i++){
+    const ink=map[mask[j][i]];if(!ink)continue
+    g.fillStyle=ink;g.fillRect(u+i,z+j-(merchant&&k===19&&j<6?pose.open93:0),1,1)
+   }
+   if(id>=264||slot==='body'){
+    g.fillStyle='#fff2bd';g.fillRect(u+3,z+3,2,1);g.fillRect(u+4,z+2,1,3)
+   }
+  }
+  if(merchant){
+   g.fillStyle='#ffca41';g.fillRect(27,fy+4,5,1);g.fillRect(31,fy+5,1,3)
+   g.fillStyle='#542b32';g.fillRect(29,fy+7,6,6)
+   g.fillStyle='#ffcd55';g.fillRect(30,fy+8,4,4)
+   g.fillStyle='#fff7d2';g.fillRect(31,fy+8,2,3);g.fillStyle=ink93;g.fillRect(32,fy+9,1,2)
+  }
+ }
+ const ink93='#392339'
+ function merchant(c){
+  const kit=outfit([23,3*22+15,10*22+19])
+  loop(c,t=>{const q=t%6500
+   portrait(c,158,2,0,{vendor93:true,outfit:kit,tip93:q<1300?Math.sin(Math.PI*q/1300)*3:0,open93:q>1700&&q<3600?Math.round(3*Math.sin(Math.PI*(q-1700)/1900)):0,nod:q<1300?Math.round(3*Math.sin(Math.PI*q/1300)):0,blink:q>4010&&q<4170})})
+ }
+ function wardrobe(){
+  if(!here())return closet14()
+  const b=birdNow(),d=data(),root=page(closet14,[],'Dress '+safe(b.name),'Outfits · '+d.closet.length+' / 284')
+  const stage=box(root,'scene93','<canvas></canvas>')
+  loop(stage.firstChild,t=>show(stage.firstChild,b,b.look93,{nod:Math.round(Math.sin(t/470)),blink:t%3300>3120,wear:b.wear}))
+  const actions=box(root,'tile93')
+  actions.append(button14('My pieces',()=>rack(-1)),button14('Saved looks',savedLooks),button14('Visitor gifts',()=>rack(-2)),button14('Classic & medals',()=>closet14(b.wear||0)))
+  root.append(button14('Remove outfit',()=>{b.look93={};b.wear=0;home();paintBird();wardrobe()}))
+  box(root,'tag93','Outfit book · tap a set to try it on')
+  const grid=box(root,'tile93')
+  themes.forEach((name,k)=>{
+   let n=d.closet.filter(id=>id<264&&dye(id)===k).length
+   card(grid,name,n+' / 22 pieces',n===22?'Complete ✓':'Preview set',()=>rack(k),c=>show(c,b,signature(k)))
+  })
+ }
+ const signature=k=>outfit([[0,2,18],[1,13,15],[7,14,19],[3,17,15],[4,12,18],[5,16],[6,14],[2,17],[8,12,21],[9,17,20],[10,13,19],[11,13,15]][k].map(n=>k*22+n))
+ function rack(k,filter='All'){
+  if(!here())return closet14()
+  const b=birdNow(),root=page(rack,[k,filter],k===-1?'My pieces':k===-2?'Visitor gifts':themes[k],account14())
+  let ids=k===-1?data().closet:Array.from({length:k===-2?20:22},(_,i)=>(k===-2?264:k*22)+i)
+  if(k>=0){
+   const c=box(root,'scene93','<canvas></canvas>').firstChild
+   show(c,b,signature(k));box(root,'tag93',ids.filter(own).length+' / 22 · tap a silhouette to preview')
+  }
+  const sel=document.createElement('select');sel.setAttribute('aria-label','Accessory slot')
+  for(let v of ['All',...new Set(slots)])sel.add(new Option(v==='All'?'All pieces':v[0].toUpperCase()+v.slice(1),v))
+  sel.value=filter;sel.onchange=()=>rack(k,sel.value);root.append(sel)
+  const grid=box(root,'tile93')
+  for(let id of ids){
+   let kind=type(id),slot=slots[kind]
+   if(filter!=='All'&&filter!==slot)continue
+   card(grid,k>=0?pieces[kind]:title(id),slot,own(id)?b.look93?.[slot]===id?'Wearing ✓':'Owned':id>=264?'5 visits':price16(piecePrice(id),true),()=>fitting(id),c=>{
+    show(c,b,outfit([id]));if(!own(id))c.className='shade93'
+   })
+  }
+  if(!grid.childElementCount)box(root,'shelf93','No pieces in this slot yet.')
+ }
+ const piecePrice=id=>[6,9,12,16][(type(id)+dye(id))%4]
+ function fitting(id){
+  if(!here())return closet14()
+  const b=birdNow(),slot=slots[type(id)],kit=cleaned(b.look93),on=kit[slot]===id
+  kit[slot]=id
+  const root=page(fitting,[id],title(id),account14())
+  const c=box(root,'scene93','<canvas></canvas>').firstChild
+  loop(c,t=>show(c,b,kit,{tilt:Math.round(Math.sin(t/480)*2),blink:t%3800>3640}))
+  box(root,'shelf93',slot+' · '+(on?'Wearing now':b.look93?.[slot]!=null?'Replaces '+title(b.look93[slot]):'Mix with other slots')+'<small>Classic accessories are worn separately.</small>')
+  function equip(){if(!here()||b!==birdNow())return closet14()
+   if(on)delete kit[slot]
+   b.wear=0;b.look93=kit;home();paintBird();goBack11()
+  }
+  if(own(id))root.append(button14(on?'Take off':'Wear this',equip))
+  else if(id>=264)root.append(button14('Meet '+guests[id-264][0]+' · '+visits(id-264)+'/5',()=>profile(id-264)))
+  else root.append(button14('Buy & wear · '+price16(piecePrice(id),true),()=>spend14(title(id),piecePrice(id),true,()=>data().closet.push(id),equip,null,()=>here()&&birdNow()===b&&!own(id),'Use this piece on any bird.')))
+  if(own(id)&&!on)root.append(button14('Save this combination',()=>saveLook(kit)))
+ }
+ function saveLook(kit){
+  const key=slotIds(kit).sort((a,b)=>a-b).join('-')
+  if(!key)return
+  data().looks[key]=cleaned(kit);save();savedLooks()
+ }
+ function savedLooks(){
+  if(!here())return closet14()
+  const b=birdNow(),root=page(savedLooks,[],'Saved looks','Reusable on any bird')
+  if(slotIds(b.look93).length)root.append(button14('Save current outfit',()=>saveLook(b.look93)))
+  const entries=Object.entries(data().looks)
+  if(!entries.length)kricket(root,'Wear a piece, then save the look here for your whole flock.')
+  entries.forEach(([key,kit],i)=>{
+   const row=box(root),c=box(row,'scene93','<canvas></canvas>').firstChild
+   show(c,b,kit);row.append(button14('Wear look '+(i+1),()=>{b.look93=cleaned(kit);b.wear=0;home();paintBird();wardrobe()}),button14('Forget look',()=>{delete data().looks[key];save();savedLooks()}))
+  })
+ }
+ // Exclusive item IDs stay outside the rotating shop and normal furniture sets.
+ guests.forEach(([name],j)=>{
+  goods[900+j]=[name+'’s bloom print',0];widths[900+j]=14
+  goods[920+j]=[name+'’s garden settee',0];widths[920+j]=24
+ })
+ function flower(c,j,progress=1){
+  c.width=64;c.height=48;const g=c.getContext('2d')
+  const [m,a,b]=palette(guests[j][5]),r=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+  const y=30-Math.round(19*progress)
+  r(30,y,3,35-y,'#245441');r(31,y,1,35-y,'#84be5b')
+  for(let k=0;k<7;k++){r(28-k,y+8-k,4,3,'#387447');r(33+k,y+5-k,4,3,'#6a9d4e')}
+  if(progress>=.5){
+   const petals=5+j%4
+   for(let k=0;k<petals;k++){
+    let x=31+Math.round(6*Math.sin(Math.PI*2*k/petals)),z=y+Math.round(6*Math.cos(Math.PI*2*k/petals))
+    r(x-3,z-3,7,7,b);r(x-2,z-3,5,6,m);r(x-1,z-3,3,2,a)
+   }
+   r(28,y-3,7,7,'#954b2c');r(29,y-3,5,5,'#ffd055');r(29,y-3,3,2,'#fff6c4')
+  }
+  r(22,34,19,10,ink93);r(23,35,17,8,'#bf6448');r(24,35,4,8,'#ed9468')
+  r(20,32,23,5,ink93);r(21,33,21,3,b);r(22,33,18,1,a)
+  r(30,38,3,3,a)
+ }
+ function guest(c,j,t=0){
+  const q=t/(185+(j*29)%170),bounce=Math.sin(q),bond=visits(j)
+  const pose={outfit:outfit([visitorId(j)]),tilt:Math.round((j%3+1)*Math.cos(q)),nod:Math.round((j%2+1)*bounce),blink:t%3400>3210,glance:bounce>0}
+  if(bond>=3&&q%16<4)pose.wave=10,pose.sweep=Math.round(bounce*3)
+  if(bond>=5)pose.step=Math.round(2*Math.max(0,bounce))
+  if(bond>=10&&q%20>16)pose.flap=bounce
+  if(bond>=20&&q%20>9&&q%20<14)pose.dip=.45*bounce*bounce
+  portrait(c,species[j],2,j===0?37:0,pose)
+ }
+ const ripe=p=>p&&p.at<=Date.now()
+ function status(){
+  let ps=data().plots
+  return ps.some(ripe)?'Visitor ready':ps.includes(null)?'Plant a flower':'Growing'
+ }
+ function plots(){
+  const d=data()
+  if(yard.seed>=0&&!d.migrated){
+   const j=yard.seed%3
+   d.plots[0]={j,at:Date.now()+Math.min(guests[j][3]*3600000,gardenState16().remaining)}
+   d.migrated=true;yard.seed=-1;save()
+  }
+  const root=page(garden,[],'Secret Garden',d.plots.length+' / 6 plots · '+Object.keys(d.visits).length+' / 20 friends')
+  root.append(button14('Garden visitors · Gift book',()=>visitors()))
+  const grid=box(root,'tile93');grid.id='plots93'
+  d.plots.forEach((p,k)=>{
+   if(!p)return card(grid,'Plot '+(k+1),'Choose a flower','Plant for free',()=>seeds(k),c=>flower(c,0,0))
+   const {j,at}=p,g=guests[j],ready=ripe(p)
+   const tile=card(grid,g[2],g[0],ready?'Welcome & collect':clock16(at-Date.now()),()=>ripe(p)?collect(k,p):profile(j),c=>ready?loop(c,t=>guest(c,j,t)):flower(c,j,1-(at-Date.now())/(g[3]*3600000)))
+   if(!ready)tile.lastChild.dataset.bloom=at
+  })
+  if(d.plots.length<6){
+   const n=d.plots.length,cost=(n-2)*20
+   root.append(button14('Add plot · '+price16(cost,true),()=>spend14('Garden plot '+(n+1),cost,true,()=>data().plots.push(null),garden,null,()=>data().plots.length===n,'Grow one more flower at a time.')))
+  }
+  kricket(root,'Each flower brings one friend. They’ll wait here until you collect their gift.')
+  
+ }
+ function update(){
+  if($('gardenBtn'))$('gardenBtn').textContent=status()
+  if(!pop.open)return
+  for(const el of pop.querySelectorAll('[data-bloom]')){
+   let ms=Number(el.dataset.bloom)-Date.now()
+   if(ms<=0){el.textContent='Welcome & collect';delete el.dataset.bloom}
+   else el.textContent=clock16(ms)
+  }
+ }
+ function seeds(k){
+  if(data().plots[k]!==null)return garden()
+  const root=page(seeds,[k],'Choose a flower','Plot '+(k+1)+' · No watering needed')
+  const fast=data().seeds>0
+  if(fast)box(root,'shelf93','Rare seeds × '+data().seeds+'<small>Use one at planting to cut the wait in half.</small>')
+  const grid=box(root,'tile93')
+  guests.forEach(([name,,bloom,h,,,,,gift],j)=>card(grid,bloom,name+' · '+h+'h',gift,()=>profile(j,k),c=>flower(c,j)))
+ }
+ const milestones=j=>[[1,'Welcome gift'],[3,goods[900+j][0]],[5,title(visitorId(j))],[10,goods[920+j][0]],[20,guests[j][7]+' '+birds[geneBird(j)]]]
+ const geneBird=j=>j===0?1:species[j]
+ function book(){
+  const root=page(visitors,[],'Garden visitors','Friendship album · 20 visitors')
+  kricket(root,'Plant a favorite flower to invite the same visitor back. At 20 visits, you can breed their special color.')
+  const grid=box(root,'tile93')
+  guests.forEach(([name,,bloom,,,,nature],j)=>card(grid,name,nature+' · '+bloom,visits(j)+' visits',()=>profile(j),c=>guest(c,j)))
+ }
+ function profile(j,k){
+  const [name,,bloom,h,,,nature,,gift]=guests[j],n=visits(j)
+  const root=page(profile,[j,k],name,nature+' · '+birds[species[j]]+' · '+n+' visits')
+  const scene=box(root,'scene93','<canvas></canvas><canvas></canvas>')
+  flower(scene.firstChild,j);loop(scene.lastChild,t=>guest(scene.lastChild,j,t))
+  box(root,'shelf93','<b>'+bloom+' · '+h+' hours</b><small>Every visit · '+gift+'</small>')
+  const plot=k??data().plots.indexOf(null)
+  function plant(fast){
+   if(plot<0||data().plots[plot]!==null||fast&&!data().seeds||!save60.fresh())return garden()
+   if(fast)data().seeds--
+   data().plots[plot]={j,at:Date.now()+h*3600000/(fast?2:1)}
+   if(!save()){data().plots[plot]=null;if(fast)data().seeds++;return}
+   garden()
+  }
+  if(plot>=0){
+   root.append(button14('Plant in plot '+(plot+1)+' · Free',()=>plant(false)))
+   if(data().seeds>0)root.append(button14('Use rare seed · '+h/2+' hours',()=>plant(true)))
+  }else root.append(button14('Plots full · View garden',garden))
+  box(root,'tag93','Friendship gifts')
+  for(let [num,text] of milestones(j)){
+   const el=box(root,'shelf93','<b>'+(n>=num?'✓ ':num+' · ')+text+'</b>')
+   if(num===20&&n>=20)el.append(button14('Plan this color',()=>journal(geneBird(j),37+j)))
+  }
+ }
+ function reward(j){
+  const token={0:'new',9:'analysis',12:'double',14:'romance',17:'gold'}[j]
+  if(token)bag14(token)
+  else if(j===3){
+   const e={i:1,sex:Math.random()<.5?'Female':'Male',parents:[],genes:['Aa','Bb',0,ranks52.findIndex((v,i)=>i>=4&&v===2)],nature:0,merchant:true}
+   incubate(e);s.eggs.push(e)
+  }else if(j===4){
+   const id=pieces.map((_,i)=>44+i).find(id=>!own(id))??Array.from({length:264},(_,i)=>i).find(id=>!own(id))
+   if(id!=null){data().closet.push(id);return title(id)}
+   s.hearts+=8;return '8 hearts · Boutique complete'
+  }else if(j===5)data().seeds++
+  else if([1,2,6,7].includes(j))storeGift13({1:59,2:60,6:85,7:110}[j])
+  else if([11,15,18].includes(j))s.f+=2
+  else s.hearts+=4
+  return guests[j][8]
+ }
+ function collect(k,p){
+  if(!ripe(p)||data().plots[k]!==p||!save60.fresh())return
+  const j=p.j
+  if(j===3&&s.eggs.length>=slots14())return notice14('Oliver saved your egg. Free an incubator and come back to collect it.')
+  let presents=[],restore=rollback71()
+  try{save60.atomic(()=>{
+   data().plots[k]=null
+   const n=data().visits[j]=visits(j)+1
+   if(!yard.seen.includes(species[j]))yard.seen.push(species[j])
+   presents.push(reward(j))
+   if(n===3||n===10)storeGift13((n===3?900:920)+j)
+   if(n===5)data().closet.push(visitorId(j))
+   if(n===20&&!data().targets[geneBird(j)])data().targets[geneBird(j)]=37+j
+   if(n>1)for(let [m,text] of milestones(j))if(n===m)presents.push(text)
+   log14(guests[j][0]+' · '+presents.join(' + '));home()
+  })}catch(err){restore();return notice14('The gift couldn’t be saved. Please try again.')}
+  flockAudio31.call('happy',birdNow(),false)
+  receipt(j,presents)
+ }
+ function receipt(j,presents){
+  const root=page(receipt,[j,presents],guests[j][0],'Garden visit '+visits(j))
+  const scene=box(root,'scene93','<canvas></canvas><canvas></canvas>')
+  flower(scene.firstChild,j);loop(scene.lastChild,t=>guest(scene.lastChild,j,t))
+  kricket(root,'Look what '+guests[j][0]+' brought you! '+presents.join(' + ')+'.')
+  if(visits(j)===20)root.append(button14('Breed this color',()=>journal(geneBird(j))))
+  root.append(button14('Back to garden',garden),button14('Save a garden photo',()=>{
+   if(s.photos.length>=24)return album('Your album is full.')
+   let c=document.createElement('canvas');c.width=144;c.height=70
+   const g=c.getContext('2d');g.fillStyle='#b5e2d0';g.fillRect(0,0,144,70);g.fillStyle='#87af62';g.fillRect(0,53,144,17)
+   g.drawImage(scene.firstChild,10,10);g.translate(133,0);g.scale(-1,1);g.drawImage(scene.lastChild,0,9)
+   s.photos.unshift({ids:[],type:'Garden',src:c.toDataURL(),title:guests[j][0],date:new Date().toLocaleDateString(),place:'Secret Garden'})
+   try{save60.write(JSON.stringify(s))}catch{s.photos.shift();return notice14('No room to save the photo.')}
+   tickStat('photo');task('photo');showPhoto(0)
+  }))
+ }
+ // Discovered colors stay separate from the original 31-color completion rewards.
+ const paths=[
+  ['Friendship',0,1,'Build a friendship of 5 hearts.',(a,b)=>bond(a,b)>=5],
+  ['Legacy',1,2,'Raise either parent from an egg.',(a,b)=>[a,b].some(q=>q.parents?.length)],
+  ['Exploration',0,2,'Discover a second destination.',()=>W.places.length>=2],
+  ['Mastery',2,3,'Master a trick with either parent.',(a,b)=>[a,b].some(q=>Object.values(q.tricks||{}).some(n=>n>=9))],
+  ['Collection',1,3,'Find 10 colors of this species.',a=>count14(a.i)>=10],
+  ['Best friends',0,3,'Build a friendship of 10 hearts.',(a,b)=>bond(a,b)>=10]]
+ const bond=(a,b)=>s.bonds[pairId14(a.id28??s.flock.indexOf(a),b.id28??s.flock.indexOf(b))]||0
+ const tries=(i,v)=>data().tries[i+'-'+v]||0
+ const chance=n=>n>=19?1:n>=14?.25:n>=9?.12:n>=4?.06:.03
+ const titleColor=(i,v)=>v>=31&&v<37&&!found14(i,v)?paths[v-31][0]+' mystery':label14(i,v)
+ function eligible(a,b,v){
+  if(v>=37)return v<=56&&geneBird(v-37)===a.i&&visits(v-37)>=20
+  const p=paths[v-31]
+  return !!p&&[a,b].map(q=>variant(q.genes)).sort().join()===p.slice(1,3).join()&&p[4](a,b)
+ }
+ function outcomes(base,a,b,mode){
+  if(!base.total)return base
+  const i=a.i,target=data().targets[i],plain=mode==='plain'
+  const special=plain&&target&&eligible(a,b,target)&&!found14(i,target)
+  const inherit=[a,b].map(q=>variant(q.genes)).filter(v=>v>=31&&v<=56&&(mode!=='new'||!found14(i,v)))
+  if(!special&&!inherit.length)return base
+  const v=special?target:null,p=special?(v>=37?1:chance(tries(i,v))):.35
+  const extra=special?[v]:inherit,ps=Array.from({length:57},(_,k)=>(base.ps[k]||0)*(1-p)+p*extra.filter(n=>n===k).length/extra.length)
+  const draw=()=>{let genes=base.draw()
+   if(Math.random()<p)genes[3]=extra[Math.floor(Math.random()*extra.length)]
+   return genes
+  }
+  return {...base,ps,draw,goal93:v,rate93:p,attempt93(){
+   if(v==null)return
+   const key=i+'-'+v;data().tries[key]=Math.min(20,tries(i,v)+1)
+  }}
+ }
+ function link(i){
+  if(!roster.includes(i))i=0
+  const b=button14('✦ Mystery colors',()=>journal(i))
+  b.className='link93'
+  const sub=document.createElement('small');sub.textContent=paths.filter((_,j)=>found14(i,31+j)).length+' / 6 found';b.append(sub);return b
+ }
+ function forecast(i,o){
+  const el=link(i),v=data().targets[i]
+  if(v&&!found14(i,v))el.lastChild.textContent=o.goal93?titleColor(i,v)+' · '+Math.round(100*o.rate93)+'% this egg':'Goal inactive · Check pair & use a plain nest'
+  return el
+ }
+ function journal(i=birdNow()?.i||0,focus){
+  const root=page(journal,[i,focus],'Mystery colors',safe(birds[i])+' · '+count14(i)+' regular colors')
+  const select=document.createElement('select');select.setAttribute('aria-label','Mystery species')
+  for(const k of roster)if(k!==163||s.unlocked.includes(k))select.add(new Option(birds[k],k,false,k===i))
+  select.onchange=()=>journal(+select.value);root.append(select)
+  kricket(root,'Pick a mystery to follow. Breed the right pair in a plain nest. Each miss brings you closer!',true)
+  const goals=paths.map((_,j)=>j+31).concat(guests.flatMap((_,j)=>geneBird(j)===i?[37+j]:[]))
+  const target=data().targets[i],v=goals.includes(focus)?focus:goals.includes(target)?target:31
+  const n=count14(i),found=!!found14(i,v),gardenGene=v>=37,p=paths[v-31],triesSoFar=tries(i,v)
+  const feature=box(root,'stage93','<canvas></canvas><div>✦ '+safe(titleColor(i,v))+' ✦</div>')
+  const c=feature.firstChild
+  portrait(c,i,2,v);c.className=found?'twinkle93':'shade93'
+  if(n>=1||gardenGene||found){
+   const peek=box(feature,'','')
+   for(let color of colors[v-31][1].split(' ').slice(0,found?5:2))box(peek,'swatch93').style.background='#'+color
+  }
+  if(found)box(root,'shelf93','Discovered ✓<small>Breed this bird for a 35% chance to pass on a special color. Two special parents share that chance.</small>')
+  else if(gardenGene&&visits(v-37)<20){
+   root.append(button14('Visit '+guests[v-37][0]+' · '+visits(v-37)+'/20',()=>profile(v-37)))
+  }else{
+   if(p){
+    const h=box(root,'shelf93','<b>'+p[0]+' clue</b><small>'+(n>=5?p[3]:'Find 5 colors for the first hint.')+'</small>')
+    const labels=[n>=10?label14(i,p[1]):'First parent at 10',n>=15?label14(i,p[2]):'Second parent at 15']
+    box(h,'tag93',labels.map(safe).join(' + '))
+    box(h,'steps93',[1,5,10,15].map((a,k)=>'<span class="'+(n>=a?'done93':'')+'">'+(n>=a?'✓ ':'')+a+' '+['Peek','Hint','Parent','Pair'][k]+'</span>').join(''))
+    box(h,'','<b>Next eligible egg · '+Math.round(chance(triesSoFar)*100)+'%</b><small>'+triesSoFar+' attempts · Guaranteed by 20</small>')
+   }else box(root,'shelf93','Your next plain '+birds[i]+' nest guarantees this color.')
+   root.append(button14(target===v?'✓ Following · Stop tracking':'Follow this color',()=>{data().targets[i]=target===v?null:v;save();journal(i,v)}))
+  }
+  root.append(button14('Go to Hatchery',()=>hatchery()))
+  const grid=box(root,'tile93')
+  goals.forEach(id=>{
+   const known=found14(i,id)
+   const el=card(grid,titleColor(i,id),id<37?'✦ ✦ ✦':guests[id-37][0],known?'Found ✓':target===id?'Following':'See clues',()=>journal(i,id),canvas=>{
+    portrait(canvas,i,2,id);if(!known)canvas.className='shade93'
+   })
+   el.setAttribute('aria-pressed',id===v?'true':'false')
+  })
+ }
+ function revealSpecial(e){
+  for(const q of [e,e.twin].filter(q=>q&&variant(q.genes)>=31)){
+   const root=document.createElement('div');root.className='lane93'
+   $('family').before(root)
+   kricket(root,(q.new14?'A new color! ':'Look who hatched! ')+color12(q)+' · Find this color in your mystery journal.',true)
+   const c=box(root,'stage93','<canvas class="twinkle93"></canvas>').firstChild
+   loop(c,t=>portrait(c,q.i,0,variant(q.genes),{nod:Math.round(Math.sin(t/280)*2),blink:t%2700>2590}))
+  }
+ }
+ // Gesture sessions use the existing movement cancellation token. Never earn XP or alter aging.
+ let trace=null,sequence=0
+ const allowed=()=>s.name&&here()&&!busy&&!pop.open&&!arranging&&selected===null
+ function reaction(b,kind,t){
+  let speed=130+(b.i%4)*18+(b.nature||0)*4
+  const nature=personalities[b.nature]?.[0]||'',soft=/Sleepy|Shy|Independent/.test(nature)
+  const wave=Math.sin(t/speed*(soft?.75:1)),beat=Math.cos(t/speed*2)
+  const motion={tilt:Math.round(wave*(soft?2:3)),nod:Math.round(beat*(b.i%3+1)),glance:wave>0,blink:soft&&beat<-.75}
+  if(kind===1||/Musical|Playful/.test(nature))motion.step=wave>0?1:2
+  if(kind===2||kind===1&&b.i%3===0)motion.flap=wave*.72
+  if(kind===1&&b.i%3===1){motion.wave=10;motion.sweep=Math.round(wave*3)}
+  if(b.i%3===2||/Affectionate|Curious/.test(nature))motion.ruffle=Math.round(1.5+wave*1.5)
+  return motion
+ }
+ function respond(kind){
+  if(!allowed())return
+  const b=birdNow(),token=++sequence,f=flight,start=performance.now()
+  const quiet=s.options.motion||matchMedia('(prefers-reduced-motion: reduce)').matches
+  routines63.stop();bond43.stop();last=Date.now()
+  flockAudio31.call(kind===1?'whistle':'happy',b,false)
+  function frame(now){
+   if(token!==sequence||f!==flight||b!==birdNow())return
+   const t=now-start
+   if(!allowed()||t>(quiet?510:2000)){if(!busy)paintBird();return}
+   birdFrame(reaction(b,kind,quiet?220:t))
+   requestAnimationFrame(frame)
+  }
+  frame(start)
+ }
+ room.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&e.button===0&&allowed())trace={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,d:0,turns:0}
+ })
+ room.addEventListener('pointermove',e=>{
+  if(!trace||trace.id!==e.pointerId||!allowed())return
+  const dx=e.clientX-trace.x,dy=e.clientY-trace.y
+  if(Math.abs(dx)<20&&Math.abs(dy)<30)return
+  if(Math.abs(dx)>=20){
+   const d=Math.sign(dx)
+   if(trace.d&&trace.d!==d)trace.turns++
+   trace.d=d;trace.x=e.clientX
+  }
+  if(!trace.played||trace.turns>0&&!trace.danced){
+   trace.played=true;trace.danced=trace.turns>0
+   respond(trace.danced?1:Math.abs(dy)>Math.abs(dx)?2:0)
+  }
+ })
+ for(const key of ['pointercancel','pointerup','pointerleave'])room.addEventListener(key,e=>{if(trace?.id===e.pointerId)trace=null})
+ function gestures(){
+  if(!here())return residents()
+  const b=birdNow(),root=page(gestures,[],'Play by touch',safe(b.name)+' · '+personalities[b.nature][0])
+  kricket(root,'Slide a finger across the room. Try a different rhythm with each bird!')
+  const grid=box(root,'tile93')
+  ;['Head wiggle','Dance','Wing flutter'].forEach((name,k)=>card(grid,name,['Swipe across','Go back and forth','Swipe up or down'][k],'Try it',()=>{pop.close();respond(k)},c=>loop(c,t=>show(c,b,b.look93,reaction(b,k,t)))))
+ }
+ return {wear,merchant,wardrobe,colors,plots,book,status,update,outcomes,link,journal,forecast,titleColor,revealSpecial,gestures}
+})()
+
+
+</script><script>
+function pick(i){s.i=i;s.starterNature=[0,1,5,2,4][i];draw();panel.innerHTML='<h2>Who’s coming home?</h2><div class=choices>'+birds.slice(0,5).map((b,j)=>'<button onclick="pick('+j+')" class="'+(j===i?'on':'')+'"><canvas></canvas>'+b+'</button>').join('')+'</div><button class=go onclick="nameBird()">Choose this chick</button>';panel.querySelectorAll('canvas').forEach((c,j)=>sprite(c,j));say(personalities[s.starterNature][0]+' '+birds[i].toLowerCase()+'. Your first chick is free.')
  if(!s.name&&s.welcome21)save60.offerRecovery(panel.lastElementChild)
  if(!s.name){
   const again=button14('How to play',()=>welcome21(0))
