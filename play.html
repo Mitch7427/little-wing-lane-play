@@ -9524,7 +9524,7 @@ function giftHint72(){
  const {d,jobs,count,claimed}=goalSet72('today')
  const total=jobs.filter(g=>!claimed(g)&&count(g)>=g.need).length
  if(total)return total+' ready to collect'
- if(!d.gift)return 'Free daily gift'
+ if(!d.gift)return 'A gift from your bird'
  const q=daily()
  if(!q.claimed&&q.done.length===3)return 'Wishes ready'
  const weekly=goalSet72('week')
@@ -9553,14 +9553,17 @@ function tasks14(period25='today',message=''){
  }
  if(!weekly){
   if(d.refunded25&&!message)message='Your play quest fee was returned. Play is free!'
-  if(d.gift)$('gift25').textContent='✓ Daily gift collected'
-  else $('gift25').append(button14('Daily gift · Collect 4 ♥',()=>{
-   if(expired())return render()
-   if(d.gift)return
-   d.gift=true;W.visits=(W.visits||0)+1;s.hearts+=4;plus14('gifts14')
-   const item=W.visits%5===0?24+W.visits%10:null
-   if(item!==null)storeGift13(item)
-   home();render('You got 4 hearts'+(item!==null?' and a '+goods[item][0]+' in My items.':'!'))
+  const prize=W.morning81,n=W.visits||0,next=n+30-n%30
+  const note=document.createElement('small')
+  note.textContent='Day '+n+' · Next mega prize on day '+next+'. Missed days never erase progress.'
+  $('gift25').append(note)
+  if(d.gift){
+   const info=document.createElement('p')
+   info.textContent=prize?.date===localISO(Date.now())?prize.bird+' brought you '+prize.text:'Today’s gift is already yours.'
+   $('gift25').append(info)
+  }else $('gift25').append(button14('Check on your bird',()=>{
+   if(!here())return residents()
+   pop.close()
   },true))
  }
  $('status25').textContent=message||(done===jobs.length?'All done! Enjoy your birds.':'Pick any goal. Come back here to collect.')
@@ -24589,6 +24592,119 @@ const beta74=(()=>{
 beta74.mount()
 
 
+</script><style>
+/* morning81.css */
+#morning81{margin:auto;width:min(86vw,350px);max-height:86dvh;box-sizing:border-box;overflow:auto;background:linear-gradient(#fff5ce,#fff9e8);color:#483423;text-align:center;border:3px solid #503426;border-radius:24px;padding:20px;box-shadow:0 6px #a25f38}
+#morning81::backdrop{background:#19342e99}
+#morning81 small{display:block;font-weight:bold;line-height:1.4}
+#morning81 h2{margin:8px 0;font-size:1.35rem}
+#morning81 p{font-weight:bold;line-height:1.45;margin:10px 0}
+#morning81 progress{width:90%;accent-color:#37765e}
+#morning81 button{margin:14px auto 0;width:100%}
+.flight81{overflow:hidden;border-radius:15px;background:linear-gradient(#99d7d2 0 60%,#ffeaaf 60% 70%,#b8d58a 70% 78%,#6a9958 78%);height:120px}
+.flight81 div{position:relative;width:122px;height:110px;margin:auto}
+.flight81 canvas{width:95px;height:95px;object-fit:contain;image-rendering:pixelated;position:absolute;left:0;bottom:10px}
+.flight81 i{position:absolute;bottom:4px;right:0;height:30px;width:37px;background:linear-gradient(90deg,#de664e 40%,#ffe087 40% 60%,#de664e 60%);border:3px solid #5b362b;box-shadow:inset 0 -5px #953e32}
+.flight81 i:before{content:'';position:absolute;left:-5px;right:-5px;top:-4px;height:7px;background:linear-gradient(90deg,#eb8761 40%,#fff4af 40% 60%,#eb8761 60%);border:3px solid #5b362b}
+.flight81 i:after{content:'';position:absolute;width:12px;height:8px;left:8px;top:-15px;border:4px solid #925732;background:#ffd460;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){body:not(.still) .flight81 div{animation:bring81 1s steps(18)}}
+@keyframes bring81{0%{transform:translate(-175px,-10px)}55%{transform:translate(-40px,-15px)}88%{transform:translate(0,2px)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .flight81 i{animation:set81 1.3s steps(12)}
+ body:not(.still) #morning81 p{animation:reveal81 1.45s ease-out}
+}
+@keyframes set81{0%,65%{transform:translate(-9px,-22px) rotate(8deg)}80%{transform:translateY(0)}88%{transform:translateY(-5px)}100%{transform:none}}
+@keyframes reveal81{0%,75%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+
+</style><script>
+// One visit per local calendar date, shared across birds. No missed-day penalty.
+const morning81=(()=>{
+ function reward(n,r=Math.random()){
+  const tier=Math.min(6,Math.floor((n-1)/30)),mega=n%30===0
+  const hearts=mega?100+50*tier:4+2*tier+Math.floor(((n-1)%30)/7)*2
+  const feathers=mega?10+5*tier:n%7===0?2+tier:0
+  const bag={}
+  if(mega){
+   bag.growth=3+tier;bag.instant=1+Math.min(2,tier)
+   if(tier)bag.new=Math.min(tier,3)
+   if(tier>=2)bag.double=1
+  }else if(n%7===0)bag.boost=1
+  else if(n%3===0)bag[r<.5?'growth':'boost']=1
+  return {hearts,feathers,bag,snacks:mega?5:n%3?1:0,item:n%5===0?24+Math.floor(r*10):null,mega}
+ }
+ const labels={growth:'Growth treat',boost:'Half-time boost',instant:'Instant hatch',new:'Mutation charm',double:'Double charm'}
+ function claim(){
+  if(!s.name||!here()||!save60.fresh()||save60.damaged)return
+  const day=localISO(Date.now())
+  if(W.morning81?.date>=day)return
+  const d=day14()
+  if(d.gift)return
+  const b=birdNow(),n=(W.visits||0)+1,p=reward(n)
+  const snack=b.snack??0,parts=[p.hearts+' hearts']
+  const before={hearts:s.hearts,f:s.f,xp:W.xp,visits:W.visits,waiting:W.waiting15,purse:s.purse&&{...s.purse},stock:{...s.stock},bag:{...W.bag},stat:s.stats.gifts14,prev:W.morning81,items:new Set(Object.keys(s.items))}
+  try{
+   save60.atomic(()=>{
+    d.gift=true;W.visits=n;s.hearts+=p.hearts;plus14('gifts14')
+    if(p.feathers){
+     const got=prize15(p.feathers)
+     if(got)parts.push(got+' gold feathers')
+     if(got<p.feathers)parts.push((p.feathers-got)+' feathers waiting in Wallet')
+    }
+    for(const [key,count] of Object.entries(p.bag)){bag14(key,count);parts.push(labels[key]+' ×'+count)}
+    if(p.snacks){s.stock[snack]=(s.stock[snack]||0)+p.snacks;parts.push(snacks[snack]+' ×'+p.snacks)}
+    if(p.item!==null){storeGift13(p.item);parts.push(goods[p.item][0]+' in My items')}
+    W.morning81={date:day,n,bird:b.name,text:parts.join(' · '),mega:p.mega}
+   })
+  }catch{
+   delete d.gift;s.hearts=before.hearts;s.f=before.f;W.xp=before.xp;W.visits=before.visits
+   W.waiting15=before.waiting;s.purse=before.purse;W.bag=before.bag;s.stats.gifts14=before.stat
+   for(const k of Object.keys(s.stock))if(!(k in before.stock))delete s.stock[k]
+   Object.assign(s.stock,before.stock)
+   for(const k of Object.keys(s.items))if(!before.items.has(k))delete s.items[k]
+   W.morning81=before.prev;refreshBar();return
+  }
+  refreshBar();return W.morning81
+ }
+ function show(g){
+  const box=document.createElement('dialog')
+  box.id='morning81'
+  const next=g.n+30-g.n%30
+  box.innerHTML='<small>DAY '+g.n+' · '+(g.mega?'MEGA PRIZE':'MORNING SURPRISE')+'</small><h2></h2><div class="flight81"><div><canvas></canvas><i aria-hidden="true"></i></div></div><p></p><progress max="30" value="'+(g.n%30||30)+'"></progress><small>Next mega prize on day '+next+'. Miss a day? Your progress stays.</small>'
+  box.querySelector('h2').textContent=g.bird+' brought you a gift!'
+  box.querySelector('p').textContent=g.text
+  const canvas=box.querySelector('canvas')
+  animateCompanion(canvas,birdNow(),{airborne:true,flap:1})
+  const bird=birdNow()
+  if(!s.options.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const start=performance.now()
+   function flap(now){
+    if(!box.open)return
+    const t=now-start
+    animateCompanion(canvas,bird,t<850?{airborne:true,flap:Math.sin(t/55)}:{dip:t<1050?.45:0})
+    if(t<1080)requestAnimationFrame(flap)
+   }
+   requestAnimationFrame(flap)
+  }else animateCompanion(canvas,bird,{})
+  if(!canvas.width||canvas.width===300)sprite(canvas,s.i,stage())
+  box.append(button14('Thanks, '+g.bird+'!',()=>box.close(),true))
+  box.onclose=()=>box.remove()
+  document.body.append(box);box.showModal()
+ }
+ function check(){
+  if(document.hidden||!s.name||busy||arranging||selected!==null||document.querySelector('dialog[open]')||!here())return
+  const g=claim()
+  if(g)show(g)
+ }
+ function start(){
+  setTimeout(check,700)
+  setInterval(check,30000)
+  document.addEventListener('visibilitychange',()=>setTimeout(check,500))
+  pop.addEventListener('close',()=>setTimeout(check,350))
+ }
+ return {reward,start,claim,show}
+})()
+
+
 </script><script>
 function pick(i){s.i=i;s.starterNature=[0,1,5,2,4][i];draw();panel.innerHTML='<h2>Who’s coming home?</h2><div class=choices>'+birds.slice(0,5).map((b,j)=>'<button onclick="pick('+j+')" class="'+(j===i?'on':'')+'"><canvas></canvas>'+b+'</button>').join('')+'</div><button class=go onclick="nameBird()">Meet '+names[i]+'</button>';panel.querySelectorAll('canvas').forEach((c,j)=>sprite(c,j));say(names[i]+' · '+personalities[s.starterNature][0]+' '+birds[i].toLowerCase()+'. Your first chick is free.')
  if(!s.name&&s.welcome21)save60.offerRecovery(panel.lastElementChild)
@@ -24733,7 +24849,7 @@ setInterval(wander,4800)
 setInterval(()=>{if(!document.hidden&&s.name){illumination();flockAudio31.ambient()}},18000)
 
 
-</script><script>speaker32.start();$('loading74').remove()
+</script><script>morning81.start()</script><script>speaker32.start();$('loading74').remove()
 if(!save60.damaged&&new URLSearchParams(location.search).has('restore')){
  history.replaceState(null,'',location.pathname+location.hash)
  transfer69.open('import')
