@@ -3552,7 +3552,7 @@ Which combination is most concerning during the bird’s normal active hours?|Pe
 Which tail movement most strongly suggests increased breathing effort?|Bobbing in time with breaths at rest|Fanning during a display|A sideways sweep while turning|Lifting briefly before a hop|Rhythmic tail movement with labored breathing calls for urgent veterinary help.
 Which change on a familiar perch warrants urgent veterinary attention?|Suddenly unable to balance|Resting on one foot as usual|Switching feet during sleep|Moving sideways to reach a toy|Sudden loss of balance or inability to perch can be serious.`.split('\n').map(x=>x.split('|'))
 function clinic(){
- const total=quiz.length
+ const total=quiz.length,practice=s.v[5]>=100
  const valid=id=>Number.isInteger(id)&&id>=0&&id<total
  if(!s.quizEdition||!Array.isArray(s.deck)||!s.deck.length||!s.deck.every(valid)||new Set(s.deck).size!==s.deck.length){
   s.quizEdition=10;s.deck=shuffle(quiz.map((_,i)=>i));s.caseScore=0;s.caseMiss=false
@@ -3563,7 +3563,7 @@ function clinic(){
  // Keep crossed-off answers when switching rooms, closing the quiz or reloading.
  const tried=s.caseTried71=s.caseMiss&&Array.isArray(s.caseTried71)?s.caseTried71.filter(k=>[2,3,4].includes(k)):[]
  save()
- view11(clinic,arguments,'<small>CLINIC · '+topics[topic]+' · '+(total+1-s.deck.length)+'/'+total+'</small><h2>'+q[0]+'</h2><p id=why aria-live=polite></p><div id=options></div><small id=bestClinic>First try · '+s.caseScore+' correct · Best round '+(s.caseBest||0)+'/'+total+'</small><p><a target="_blank" rel="noopener" href="https://vcahospitals.com/'+(topic===2?'hollywood/specialty/':'')+'know-your-pet/'+sources[topic]+'">Read the VCA guide</a></p>')
+ view11(clinic,arguments,'<small>'+ (practice?'Health is full · Optional practice':'One correct answer fills Health')+'</small><p>'+topics[topic]+' · Question '+(total+1-s.deck.length)+'/'+total+'</p><h2>'+q[0]+'</h2><p id=why aria-live=polite></p><div id=options></div><small id=bestClinic>First try · '+s.caseScore+' correct · Best round '+(s.caseBest||0)+'/'+total+'</small><p><a target="_blank" rel="noopener" href="https://vcahospitals.com/'+(topic===2?'hollywood/specialty/':'')+'know-your-pet/'+sources[topic]+'">Read the VCA guide</a></p>')
  const options=$('options'),why=$('why'),best=$('bestClinic')
  why.textContent=s.caseMiss?retry:'Choose one answer.'
  let solved=false
@@ -3578,20 +3578,24 @@ function clinic(){
    }
    solved=true
    if(!s.caseMiss)s.caseScore++
-   s.caseMiss=false;delete s.caseTried71;s.deck.shift();s.v[5]=100
+   s.caseMiss=false;delete s.caseTried71;s.deck.shift();const healed=!practice&&s.v[5]<100;if(healed)s.v[5]=100
    if(!s.deck.length){
     s.caseBest=Math.max(s.caseBest||0,s.caseScore)
     s.log.push('Clinic round · '+s.caseScore+'/'+total+' on the first try')
    }
-   earn('clinic',3);save()
+   if(healed)earn('clinic',3)
+   save()
    why.textContent='✓ '+q[1]+' · '+q[5]
    const score=document.createElement('b')
-   score.textContent=s.caseScore+' first-try answers · '+receipt()
+   score.textContent=healed?'Health is full! · '+receipt():'Practice complete · No care rewards'
+   const done=document.createElement('button')
+   done.textContent='Done';done.className='go'
+   done.onclick=()=>{if(pop.open&&done.isConnected)pop.close()}
    const next=document.createElement('button')
-   next.className='go';next.textContent=s.deck.length?'Next question':'New round'
+   next.textContent=s.deck.length?'Practice another question':'Practice again'
    next.onclick=()=>{if(pop.open&&next.isConnected)clinic()}
-   options.replaceChildren(score,next)
-   best.textContent='Best completed round · '+(s.caseBest||0)+'/'+total
+   options.replaceChildren(score,done,next)
+   best.textContent='Correct on the first try · '+s.caseScore+'/'+(total-s.deck.length)+' · Best full round · '+(s.caseBest||0)+'/'+total
    pop.scrollTop=0
   }
  }
@@ -16252,6 +16256,7 @@ function shopHead29(n){
  const order=[17,16,10,4,0,1,2,5,6,7,8,13,12,15]
  return '<section class="atelier29"><header><h2>Decorate</h2><small>'+account14()+'</small></header>'+
  '<div class="tools29"><button onclick="arrange(true)">Move furniture</button><button onclick="planRoom29()">Room look<small>'+safe(plan)+'</small></button></div>'+
+ '<div class="tools29"><button onclick="catalog(7)" aria-pressed="'+(n===7)+'">Window frames</button><button onclick="catalog(8)" aria-pressed="'+(n===8)+'">Curtains</button></div>'+
  '<div class="tabs29">'+tabs.map(([i,t])=>'<button aria-pressed="'+(n===i)+'" onclick="catalog('+i+')">'+t+'</button>').join('')+'</div>'+
  '<div class="route29"><select class=dept aria-label="Shop section" onchange="catalog(+this.value)"><option value="" disabled '+(order.includes(n)?'':'selected')+'>More sections</option>'+order.map(i=>'<option value="'+i+'" '+(n===i?'selected':'')+'>'+departments[i]+(i===14?' · '+s.wishes.length:'')+'</option>').join('')+'</select><button id="saved29" onclick="catalog(14)" aria-pressed="'+(n===14)+'">♡ Saved</button></div>'+
  '<div id=sub></div><p id=hint aria-live=polite></p><div id=goods class=goods></div><div id=pages29></div>'+
@@ -24198,12 +24203,19 @@ const transfer69=(()=>{
   paint77()
   await update77(job)
  }
+ async function checkCopy79(file,expected){
+  return !!file&&file.size<=maxLength&&await file.text()===expected
+ }
  function queue78(){
   const job=session77
   if(!job||job.pending)return
   job.pending=setTimeout(()=>{job.pending=null;if(job===session77)update77(job)},5000)
  }
  if(typeof window!=='undefined'&&window.addEventListener){
+  if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',()=>{
+   const job=session77
+   if(document.hidden&&job?.pending){clearTimeout(job.pending);job.pending=null;update77(job)}
+  })
   window.addEventListener('focus',()=>{if(session77)update77(session77)})
   window.addEventListener('storage',ev=>{if(session77&&(ev.key===key14||ev.key===null))stop77('Paused. Another tab changed this flock. Reload before continuing.')})
  }
@@ -24220,7 +24232,8 @@ const transfer69=(()=>{
   cloudStatus77=message;paint77()
  }
  async function update77(job){
-  if(session77!==job||job.writing)return
+  if(session77!==job)return
+  if(job.writing){job.again=true;return}
   job.writing=true
   let writer
   try{
@@ -24259,7 +24272,10 @@ const transfer69=(()=>{
   }catch(e){
    if(writer)try{await writer.abort()}catch{}
    if(session77===job)stop77(e.message==='conflict'?'Paused. The file changed elsewhere. Keep both saves and choose a new file.':'Paused. Check your file and storage permissions. Your local game is separate.')
-  }finally{job.writing=false}
+  }finally{
+   job.writing=false
+   if(job.again&&session77===job){job.again=false;await update77(job)}
+  }
  }
  async function start77(password){
   const handle=await window.showSaveFilePicker({suggestedName:'Little-Wing-Lane-'+new Date().toISOString().replace(/[:.]/g,'-')+'.lwl',types:[{description:'Little Wing Lane backup',accept:{'application/octet-stream':['.lwl']}}]})
@@ -24393,7 +24409,18 @@ const transfer69=(()=>{
      if(navigator.canShare?.({files:[shareDoc]}))root.append(button14('Save to Files or cloud…',async()=>{
       try{await navigator.share({files:[shareDoc]});say('Check your chosen folder for the backup.')}catch{say('Sharing canceled. You can still download the file.')}
      }))
-     root.append(more)
+     pass.value='';again.value=''
+     const check=element('input','')
+     check.type='file';check.setAttribute('aria-label','Check saved copy')
+     check.onchange=async()=>{
+      const chosen=check.files?.[0]
+      if(!chosen)return
+      check.disabled=true
+      try{say(await checkCopy79(chosen,data)?'Verified. This file matches the backup you just made.':'Different file. Choose the copy you just saved. Your flock hasn’t changed.')}
+      catch{say('Couldn’t read the file. Download it from your cloud folder and try again.')}
+      finally{check.value='';check.disabled=false}
+     }
+     root.append(element('b','Check saved copy'),element('small','Choose your new file from iCloud Drive or your backup folder. This checks it without restoring anything.'),check,more)
     }else{
      const text=selected?await selected.text():paste.value.trim()
      const snapshot=await unlock(text,pass.value)
