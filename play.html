@@ -1492,6 +1492,9 @@ dialog h2{font-size:22px}
 #pop .meadow40 button{position:absolute;width:23%;height:31%;min-width:44px;transform:translate(-50%,-50%);margin:0;border:2px dashed #fff8bd;background:#ffe5521a;border-radius:16px;box-shadow:0 0 0 2px #82531c99;touch-action:manipulation}
 #pop .meadow40 button:focus-visible{outline:3px solid #423327;outline-offset:-4px}
 
+#pop .journey40 #actions40>button#mash40{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;background:linear-gradient(120deg,#ffdbd6,#fff4d4);border:2px solid #8e4651;color:#502538;box-shadow:0 3px #b87061}
+#mash40 canvas{width:23%;image-rendering:pixelated}#pop #mash40 b{font:700 20px Georgia,serif}#pop #mash40 small{display:block;font-size:14px;line-height:1.3;margin:5px 0;color:#50352e}#pop #mash40 strong{display:block;font-size:15px;color:#704049}#pop #mash40:disabled{opacity:.8}
+
 </style>
 <div id="loading74"><img src="Kricket-play.png" alt="">Little Wing Lane</div><script>setTimeout(()=>document.getElementById("loading74")?.remove(),5500)</script><main><header><h1>Little Wing Lane</h1><small id=balance>Adoption Center</small></header>
 <div id=room><canvas id=scene width=300 height=150></canvas><div id=dec></div><div id=company></div><div id=pet></div><canvas id=fx hidden></canvas></div>
@@ -10120,7 +10123,7 @@ function closet14(n=birdNow()?.wear||0){
  portrait($('try14'),b.i,ageOf(b),variant(b.genes),{wear:n})
  lane50.matchPin(b,n)
 }
-function grow14(n){life40.treat(n)}
+
 function upgrades14(){
  let b=birdNow(),t=tier14(b.i),age=stage(),rows=[]
  const slots=W.slots||0,nests=W.nests||0
@@ -10156,7 +10159,7 @@ function treats14(){
 
  ['Gourmet meal',2,()=>{add(0,40);add(2,30)},'Food +40 and Love +30, up to 100.',null,hungry],
  ['Bonding treat',2,()=>b.trust+=2,'Two extra trust points.'],
- ['Growth treat',2,()=>bag14('growth'),'Keep a treat in My supplies for your bird’s next growth spurt.']]
+ ['Berry Mash',2,()=>bag14('growth'),'Stores one serving. Feed it in Care → Growth to shorten the timer once per stage.']]
  page14(treats14,arguments,b.name+'’s treats','<div class="intro84">'+face13(s.active)+'<span><b>Treats &amp; snacks</b>Choose a treat or pick a favorite snack below.</span></div>',offers.filter(x=>!x[5]||x[5]()).map(([label,n,fn,desc,key,valid=()=>true])=>[label+' · '+price16(n,true),()=>spend14(label,n,true,fn,treats14,key,()=>here()&&birdNow()===b&&valid(),desc)]))
  const box=document.createElement('details')
  box.className='fold50'
@@ -10189,7 +10192,7 @@ function cart14(){
  const host=birdNow(),color=label14(host.i,4)
  const current=()=>day14()===d&&rotation===d.refresh
  let list=[
- ['Growth treat',1,true,()=>bag14('growth'),supplyInfo26.growth],['Half-time boost',1,true,()=>bag14('boost'),supplyInfo26.boost],['Mutation charm',6,false,()=>bag14('new'),supplyInfo26.new],['Golden egg',4,false,()=>bag14('gold'),supplyInfo26.gold],['Hanging toy',4,true,()=>storeGift13(45),decorInfo26(45)+' Stored in My items.'+repeatItem71(45)],['Star pin',8,false,()=>W.wear.push(5),'A reusable accessory.'],[goods[planter][0],6,false,()=>storeGift13(planter),decorInfo26(planter)+' Stored in My items.'+repeatItem71(planter)],[color+' egg',14,false,()=>{
+ ['Berry Mash',1,true,()=>bag14('growth'),supplyInfo26.growth],['Half-time boost',1,true,()=>bag14('boost'),supplyInfo26.boost],['Mutation charm',6,false,()=>bag14('new'),supplyInfo26.new],['Golden egg',4,false,()=>bag14('gold'),supplyInfo26.gold],['Hanging toy',4,true,()=>storeGift13(45),decorInfo26(45)+' Stored in My items.'+repeatItem71(45)],['Star pin',8,false,()=>W.wear.push(5),'A reusable accessory.'],[goods[planter][0],6,false,()=>storeGift13(planter),decorInfo26(planter)+' Stored in My items.'+repeatItem71(planter)],[color+' egg',14,false,()=>{
  let e={i:host.i,sex:'Female',parents:[],genes:['Aa','Bb',0,4],nature:0,merchant:true};incubate(e);if(club14())e.time-=Math.round((e.time-e.laid)*.1);s.eggs.push(e);nurseryArt()
  },'Female · '+birds[host.i]+' · '+color+' · Curious · Aa Bb. No parents recorded.'],['Double charm',8,false,()=>bag14('double'),supplyInfo26.double],['Genetic analysis',1,true,()=>bag14('analysis'),supplyInfo26.analysis]]
  let start=(dayNo()*3+d.refresh*4)%list.length
@@ -10200,11 +10203,11 @@ function cart14(){
  page14(cart14,arguments,'Pip’s traveling cart','<div class=awning14><canvas id=pip14></canvas></div><small>Four daily offers · '+(2-d.refresh)+' refreshes left</small>',[...rows,['Refresh · '+price16(2),()=>spend14('Rotate four offers',2,false,()=>d.refresh++,cart14,null,()=>current()&&d.refresh<2,'Purchased items stay sold today.'),false,d.refresh>=2],['My supplies',history14]])
  portrait($('pip14'),158,2,0,{wear:4})
 }
-const supply14={romance:'Romance charm',new:'Mutation charm',double:'Double charm',instant:'Instant hatch',growth:'Growth treat',analysis:'Lab analysis',gold:'Golden egg',refresh:'Pair refresh',boost:'Half-time boost'}
+const supply14={romance:'Romance charm',new:'Mutation charm',double:'Double charm',instant:'Instant hatch',growth:'Berry Mash',analysis:'Lab analysis',gold:'Golden egg',refresh:'Pair refresh',boost:'Half-time boost'}
 function history14(){navigation27.bag()}
 // Development catalog. No payment data, network checkout, ad tracking or live entitlements.
 const packs14=[
- ['Starter',1.99,'120 feathers · 12 hearts · 2 growth treats · 2 incubation boosts · rose planter',()=>{s.f+=120;s.hearts+=12;bag14('growth',2);bag14('boost',2);storeGift13(59)}],
+ ['Starter',1.99,'120 feathers · 12 hearts · 2 servings of Berry Mash · 2 incubation boosts · rose planter',()=>{s.f+=120;s.hearts+=12;bag14('growth',2);bag14('boost',2);storeGift13(59)}],
  ['Hatchery',4.99,'320 feathers · 6 instant hatches · 5 refreshes · 3 golden eggs',()=>{s.f+=320;bag14('instant',6);bag14('refresh',5);bag14('gold',3)}],
  ['Collector',9.99,'850 feathers · 12 mutation charms · 6 analyses · 4 double charms',()=>{s.f+=850;bag14('new',12);bag14('analysis',6);bag14('double',4)}],
  ['Luxury habitat',14.99,'All 12 purple furnishings · two toys · star pin and flower',()=>{for(let k=110;k<122;k++)storeGift13(k);storeGift13(24);storeGift13(31);W.wear.push(5,2)}],
@@ -10238,7 +10241,7 @@ function checkout14(k){
 function restore14(){if(!test14)return;W.adfree=!!W.receipts?.some(x=>x.k===11);save();notice14('Checked local test receipts. Permanent ad-free '+(W.adfree?'active':'inactive')+'. Consumables are never granted twice.')}
 function ads14(){
  let d=day14(),free=club14()||W.adfree,egg=s.eggs.find(e=>e.time>Date.now()),key=Object.keys(W.cool).find(k=>W.cool[k]>Date.now())
- let rewards=[['5 feathers',3,()=>s.f+=5],['4 hearts',3,()=>s.hearts+=4],['Egg −3 min',2,()=>egg.time-=180000,!!egg],['Shorten growth by up to '+[6,9,42,33.6,0][here()?life40.phase(birdNow()):4]+'h',2,()=>grow14(2),here()&&!s.paused&&stage()<3&&life40.left(birdNow())>0],['Double daily hearts',1,()=>s.hearts+=4,!!d.gift],['Recovery −60s',2,()=>W.cool[key]-=60000,!!key],['Extra growth treat',1,()=>bag14('growth')]]
+ let rewards=[['5 feathers',3,()=>s.f+=5],['4 hearts',3,()=>s.hearts+=4],['Egg −3 min',2,()=>egg.time-=180000,!!egg],['2 hearts',2,()=>s.hearts+=2],['Double daily hearts',1,()=>s.hearts+=4,!!d.gift],['Recovery −60s',2,()=>W.cool[key]-=60000,!!key],['Extra incubation boost',1,()=>bag14('boost')]]
  page14(ads14,arguments,'Test rewards','<p>'+(test14?free?'Ad-free test claims':'Optional three-second simulation. Closing early gives no reward.':'Preview only · ads are off.')+'</p>',rewards.map(([name,max,apply,allowed=true],k)=>{
  let n=d.ads[k]||0
  return [name+' · '+n+'/'+max,()=>{
@@ -10900,8 +10903,7 @@ const firstCare86=(()=>{
  // Only reset help state. A transferred flock carries this revision with it.
  function boot(){
   if(s.tutorial89===true)return
-  s.seenTips87={}
-  s.options.hideTips87=false
+  s.seenTips87??={}
   s.skipIntro86=false
   if(!s.name)s.welcome21=false
   welcome21(true)
@@ -12034,7 +12036,7 @@ function snackMenu(pick,guide=false){
 }
 
 const supplyInfo26={
- growth:'Shortens one stage. Open Growth to use it or give a free berry mash.',
+ growth:'Feed in Care → Growth to shorten the timer once per stage.',
  boost:'Cuts the remaining wait for one egg in half. Pick an egg in the Hatchery.',
  instant:'Finish the timer on one egg and hatch it now. Pick an egg in the Hatchery.',
  new:'Hatch a color missing from your collection, chosen from this pair’s possible colors. Choose a pair or visiting mate in the Hatchery.',
@@ -12057,7 +12059,7 @@ function supplies26(){
  }
  entry('Lab sample',W.researchPoints,supplyInfo26.analysis,'Genetics lab',()=>lab14())
  for(const [key,title] of Object.entries(supply14)){
-  const [section,open]=key==='growth'?['Use in Growth',()=>here()?life40.open():chooseShopBird90('Growth','Who needs a growth treat?',()=>life40.open())]:key==='analysis'?['Genetics lab',()=>lab14()]:['Hatchery',hatchery]
+  const [section,open]=key==='growth'?['Use in Growth',()=>here()?life40.open():chooseShopBird90('Growth','Who needs a serving of Berry Mash?',()=>life40.open())]:key==='analysis'?['Genetics lab',()=>lab14()]:['Hatchery',hatchery]
   entry(title,W.bag[key],supplyInfo26[key],section,open)
  }
  snacks.forEach((name,k)=>entry('Deluxe '+name,s.stock[k],snackInfo26(k,true),'Snack time',()=>here()?snackMenu(k):chooseShopBird90('Snack time','Who gets a snack?',()=>snackMenu(k))))
@@ -12496,7 +12498,7 @@ function shelves84(group){
  'Care helper':['care','30 minutes of care'],'Bell toy':['bell','For your room'],'Coaching':['coach','Practice a trick'],
  'Fountain of youth':['youth','7 more adult days'],'Incubator +1':['bundle','Hatch another egg',1],'Resting nest +1':['nest','Faster pair recovery'],
  'Reserve +5':['house','5 more spaces'],'Hatchery':['goldEgg','Shop boosts & charms'],'Destinations':['map','Plan a trip'],
- 'Growth treat':['growth','Grow faster'],'Half-time boost':['boost','Halve hatch time'],'Mutation charm':['charm','A new color'],
+ 'Berry Mash':['growth','Grow faster'],'Half-time boost':['boost','Halve hatch time'],'Mutation charm':['charm','A new color'],
  'Golden egg':['goldEgg','For breeding'],'Hanging toy':[45,'For your room'],'Star pin':['coach','Dress up'],
  'Double charm':['double','Two eggs'],'Genetic analysis':['album','Study a pairing'],'Refresh':['refresh','Change offers'],'My supplies':['forage','See what you own']
  }
@@ -12659,7 +12661,7 @@ const navigation27=(()=>{
   const collection=(name,id)=>group(name,home(...pieces(id)))
   if(i<6)return [feathers(parseInt(catalog14[i][0],10))]
   switch(i){
-   case 6:return [feathers(120),line('12 hearts','heart','Buy treats, toys or supplies.'),line('2 growth treats','growth','Help your bird reach the next stage.'),supply('boost','2 incubation boosts'),...home(59)]
+   case 6:return [feathers(120),line('12 hearts','heart','Buy treats, toys or supplies.'),line('2 servings of Berry Mash','growth','Help your bird reach the next stage.'),supply('boost','2 incubation boosts'),...home(59)]
    case 7:return [feathers(320),supply('instant','6 instant hatches'),supply('refresh','5 pair refreshes'),supply('gold','3 golden eggs')]
    case 8:return [feathers(850),supply('new','12 mutation charms'),supply('analysis','6 genetic analyses'),supply('double','4 double charms')]
    case 9:return [collection('12 purple furnishings',110),group('2 toys',home(24,31)),group('Star pin & daisy',[accessory(5),accessory(2)])]
@@ -18824,6 +18826,20 @@ const life40=(()=>{
    b.life40={phase:p,span,until:now+remaining,pausedLeft:b.paused?remaining:null,meal:false}
    if(!old)b.firstPhase40=p
   }
+  // Prior builds subtracted one credit per care bit. Refund once, within this stage.
+  const clock=b.life40
+  delete clock.perchBoost90
+  if(Number.isInteger(clock.care)&&clock.care>0&&clock.care<64){
+   const count=clock.care.toString(2).split('1').length-1
+   const refund=count*[2,6,12,12,0][p]*hour
+   const now=Date.now(),rem=clock.pausedLeft??clock.until-now
+   if(rem>0&&rem<clock.span){
+    const restored=Math.min(clock.span,rem+refund)
+    if(clock.pausedLeft!=null)clock.pausedLeft=restored
+    clock.until=now+restored
+   }
+   delete clock.care
+  }
   if(!b.dream40)b.dream40={goal:Math.floor(Math.random()*dreams.length),wins:0,places:[],treasures:0,puzzles:0}
   return b.life40
  }
@@ -18919,37 +18935,36 @@ const life40=(()=>{
   b.xp=s.xp=Math.max(b.xp,Math.min(bounds[p+1]-1,bounds[p]+Math.floor((bounds[p+1]-bounds[p])*(1-left(b)/t.span))))
   return cut
  }
- const treatHours=[3,4.5,21,16.8]
- function treatSaving(b){
-  const m=Math.ceil(Math.min(left(b)/60000,Math.round(treatHours[phase(b)]*3*60)))
-  return [m>=60&&Math.floor(m/60)+'h',m%60&&m%60+'m'].filter(Boolean).join(' ')||'Ready'
- }
- function treat(n){
-  const b=birdNow()
-  if(!here()||b.paused||phase(b)===4)return
-  if(n>=100){if(phase(b)<3)advance(b)}
-  else boost(b,n*hour*treatHours[phase(b)])
-  size();paintBird()
- }
- // Older saves can keep their elapsed time and care flags. Only a player who
- // chose the free growth boost gets time off. Ordinary care never causes a molt.
  const mash=b=>[8,24,48,48,0][phase(b)]
- function credit(key,special){
-  if(key!==0||special!==true)return null
-  const b=birdNow()
-  if(!here()||b.paused||phase(b)===4||!left(b))return null
-  const t=init(b)
-  if(t.meal)return null
-  t.meal=true
-  remember14(b,'First berry mash as a '+name(b).toLowerCase())
-  const cut=boost(b,mash(b)*hour)
-  return {ready:!left(b),cut}
+ function mashCard(b,t,j,row){
+  const stored=Number.isSafeInteger(W.bag.growth)&&W.bag.growth>0
+  const label=t.meal?'Used this stage':stored?'Feed Berry Mash':'Buy Berry Mash'
+  const valid=()=>here()&&s.active===j&&birdNow()===b&&b.life40===t&&!busy&&!b.paused&&!t.meal&&left(b)>0
+  const description='Cuts up to '+mash(b)+' hours. One serving per stage. You choose when to molt.'
+  const btn=row('',()=>{
+   if(!valid())return
+   if(!stored)return spend14('Buy Berry Mash',2,true,()=>bag14('growth'),()=>open(j),null,valid,description+' Buying saves one serving for later.')
+   if(!(W.bag.growth>0))return open(j)
+   spend14('Feed Berry Mash to '+b.name+'?',2,true,()=>{
+    t.meal=true
+    boost(b,mash(b)*hour)
+    remember14(b,'First berry mash as a '+name(b).toLowerCase())
+   },()=>open(j),'growth',()=>valid()&&W.bag.growth>0,description+' Uses one serving now.')
+  })
+  btn.id='mash40';btn.disabled=!!t.meal
+  const bowl=document.createElement('canvas')
+  bowl.width=40;bowl.height=36
+  const g=bowl.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+  for(const [x,y,col] of [[6,11,'#76489b'],[21,10,'#a02c5c'],[13,6,'#d24061'],[11,13,'#b42e54'],[24,14,'#75449c']]){
+   r(x+3,y-3,6,3,'#49834a');r(x+1,y-1,7,11,'#562e43');r(x-1,y+1,11,7,'#562e43')
+   r(x,y+2,9,5,col);r(x+2,y,5,9,col);r(x+2,y+1,3,2,'#fff0cc')
+  }
+  for(let i=0;i<6;i++){r(2+i*2,18+i*2,36-i*4,3,'#56303a');r(5+i*2,18+i*2,30-i*4,2,i===0?'#ffdb8c':'#348d85')}
+  r(13,31,14,2,'#522e36');r(17,23,6,3,'#ffbe78');r(19,26,2,2,'#ffbe78')
+  const content=document.createElement('span')
+  content.innerHTML='<b>Berry Mash</b><small>'+(t.meal?'One serving per stage.':description)+'</small><strong>'+label+(t.meal?'':stored?' · '+W.bag.growth+' left':' · 2 hearts or 1 feather')+'</strong>'
+  btn.append(bowl,content)
  }
- function feed(b){
-  if(!here()||b!==birdNow()||busy||phase(b)===4||b.paused||!left(b)||init(b).meal)return
-  pop.close();careAction40()
- }
- function careAction40(){care(0,0,false,true)}
  function progress(b){
   const d=b.dream40,j=s.flock.indexOf(b)
   return [d.wins,d.places.length,badges14(b).length,
@@ -19007,29 +19022,6 @@ const life40=(()=>{
   const p=phase(b)
   return p===4?'Senior · Can mentor':b.paused?'Paused':(left(b)?'Ready in '+format(left(b)).trim():'Ready to molt')
  }
- function advanceOffer(b,skip){
-  const p=phase(b),j=s.active
-  if(b!==birdNow()||!here()||p>=4||b.paused||!left(b)||skip&&p>=3)return
-  const price=skip?5+3*tier14(b.i):2
-  const old=ageOf(b)
-  spend14(skip?'Grow to '+names[p+1]:'Growth treat',price,false,()=>treat(skip?100:3),
-   ()=>{if(skip){pop.close();celebrate(old)}else open(j)},skip?null:'growth',
-   ()=>s.active===j&&b===birdNow()&&!b.paused&&p===phase(b)&&left(b)>0&&!busy,
-   skip?'Advance '+b.name+' by one stage. Dream progress stays.':'Save up to '+treatSaving(b)+'. You can always wait for free.')
- }
- // A new journey offers a boost the player can choose now or later. An old
- // completed journey already paid out, so t.tried alone never grants one.
- function perchOffer(b,t,j){
-  const hours=t.phase===1?3:1
-  const button=button14('Use '+hours+'-hour growth boost',()=>{
-   if(!button.isConnected||!pop.open||busy||!here()||b!==birdNow()||b.life40!==t||t.phase>1||b.paused||!t.perchBoost90||!left(b))return
-   delete t.perchBoost90
-   boost(b,hours*hour)
-   home();open(j)
-  })
-  button.id='perchBoost90'
-  return button
- }
  function fledge(j){
   const b=s.flock[j],t=b?.life40
   if(!here()||b!==birdNow()||!t||t.tried||t.phase>1||b.paused||!left(b))return open(j)
@@ -19076,12 +19068,11 @@ const life40=(()=>{
    if(n===3){
     if(t.tried||b!==birdNow()||b.life40!==t||b.paused||!here())return open(j)
     t.tried=true
-    if(left(b))t.perchBoost90=true
+
     remember14(b,fly?'First flight across the meadow':'First hops from perch to perch')
     careBond();home()
     call.textContent=(fly?'First flight!':'Three little hops!')+' · +1 trust'
-    note.textContent=t.perchBoost90?'You can use your boost now or save it for later in Growth.':'Saved in your Storybook.'
-    if(t.perchBoost90)$('more40').append(perchOffer(b,t,j))
+    note.textContent='Saved in your Storybook.'
     $('more40').append(button14('Back to growth',()=>open(j),true))
     flockAudio31.call('happy',b);return
    }
@@ -19135,14 +19126,11 @@ const life40=(()=>{
    hint(p===3?'You can keep breeding until you choose the senior molt.':'Your bird is ready. You choose when to molt.')
    row('Molt into '+names[p+1].toLowerCase(),()=>ready(b),true)
   }else{
-   hint('The timer runs while you’re away. Your bird waits for you to choose when to molt.')
+   hint('Care and games won’t speed up growth. You choose when to molt.')
    if(p<2&&!t.tried)row(p?'First flight':'First hops',()=>fledge(j),true).id='play40'
-   if(p<2&&t.perchBoost90)a.append(perchOffer(b,t,j))
-   if(!t.meal)row('Use free berry mash to cut up to '+mash(b)+' hours',()=>feed(b)).id='mash40'
+   mashCard(b,t,j,row)
    const box=document.createElement('details')
-   box.innerHTML='<summary>More growth options</summary><small>Waiting is free. A treat shortens the timer. A skip advances one stage.</small>'
-   box.append(button14('Growth treat · −'+treatSaving(b)+' · '+(W.bag.growth?'Use stored':price16(2)),()=>advanceOffer(b,false)))
-   if(p<3)box.append(button14('Grow into a '+names[p+1]+' · '+price16(5+3*tier14(b.i)),()=>advanceOffer(b,true)))
+   box.innerHTML='<summary>Pause growth</summary><small>Care and games never shorten the timer.</small>'
    box.append(button14('Pause growing',()=>{toggle(b);open(j)}))
    a.append(box)
    const live=$('pace40')
@@ -19194,7 +19182,7 @@ const life40=(()=>{
   for(const b of s.flock){
    if(!b||b.away==='visitor')continue
    heart55.repair(b)
-   if(!b.life40||!b.dream40||phase(b)!==b.life40.phase)init(b)
+   init(b)
    if(!b.story35?.length)story35.init(b)
    if(!b.quirk34||!b.gold34&&(b.retired||phase(b)===4))legacy34.init(b)
    favorite45.init(b);kin48.init(b);forever50.init(b)
@@ -19202,7 +19190,7 @@ const life40=(()=>{
   const b=birdNow()
   if(b&&here()){award(b);legacy34.daily(b)}
  }
- return {adultDraft,celebrate,phase,name,dream,init,open,care:credit,award,track,idle,icon,status,pace,left,toggle,advance,advanceOffer,treat,extend,link,onboard}
+ return {adultDraft,celebrate,phase,name,dream,init,open,care:()=>null,award,track,idle,icon,status,pace,left,toggle,advance,extend,link,onboard}
 })()
 
 
@@ -25268,14 +25256,14 @@ const morning81=(()=>{
   const feathers=mega?10+5*tier:n%7===0?2+tier:0
   const bag={}
   if(mega){
-   bag.growth=3+tier;bag.instant=1+Math.min(2,tier)
+   bag.boost=3+tier;bag.instant=1+Math.min(2,tier)
    if(tier)bag.new=Math.min(tier,3)
    if(tier>=2)bag.double=1
   }else if(n%7===0)bag.boost=1
-  else if(n%3===0)bag[r<.5?'growth':'boost']=1
+  else if(n%3===0)bag.boost=1
   return {hearts,feathers,bag,snacks:mega?5:n%3?1:0,item:n%5===0?24+Math.floor(r*10):null,mega}
  }
- const labels={growth:'Growth treat',boost:'Half-time boost',instant:'Instant hatch',new:'Mutation charm',double:'Double charm'}
+ const labels={growth:'Berry Mash',boost:'Half-time boost',instant:'Instant hatch',new:'Mutation charm',double:'Double charm'}
  function claim(){
   if(!s.name||!here()||!save60.fresh()||save60.damaged)return
   const day=localISO(Date.now())
@@ -26062,13 +26050,13 @@ const tips87=(()=>{
  let active=null
  function hide(remember=false){
   if(!active)return
-  const {dialog,key,toggle}=active
+  const {dialog,key}=active
   active=null
   if(dialog.open)dialog.close()
   dialog.remove()
   if(remember){
    ;(s.seenTips87??={})[key]=true
-   s.options.hideTips87=!toggle.checked
+   s.options.hideTips87=true
    save()
   }
  }
@@ -26087,15 +26075,17 @@ const tips87=(()=>{
   }
   const done=make('button','go','Got it')
   done.type='button'
-  const option=make('label','auto87'),toggle=make('input')
-  toggle.type='checkbox';toggle.checked=!s.options.hideTips87
-  option.append(toggle,make('span','','Show tips in new menus'))
-  dialog.append(option,done)
+  dialog.append(make('small','auto87','Tap Tips in any menu for help.'),done)
   done.onclick=()=>hide(true)
   dialog.addEventListener('cancel',e=>{e.preventDefault();hide(true)})
   document.body.append(dialog)
-  active={dialog,key,toggle}
+  active={dialog,key}
   dialog.showModal()
+  if(!s.options.hideTips87){
+   s.options.hideTips87=true
+   ;(s.seenTips87??={})[key]=true
+   save()
+  }
   dialog.scrollTop=0
  }
  function render(fn,params){
@@ -26115,7 +26105,7 @@ const tips87=(()=>{
     if(!exit)return
     exit.classList.add('tools87');exit.prepend(tips);pop.prepend(exit)
    }
-   if(!back&&!manual.has(key)&&!s.options.hideTips87&&!s.seenTips87?.[key])show(key)
+   if(!back&&!manual.has(key)&&!s.options.hideTips87&&!Object.values(s.seenTips87||{}).some(Boolean))show(key)
   })
  }
  return {topic,render,hide}
@@ -26557,7 +26547,7 @@ function careDetails90(info){
  if(remaining.length)row('coach',(5-remaining.length)+' of 5 activities tried','Earn hearts from '+list(remaining)+' for a one-time bonus of 12 hearts.')
  else if(bonus)row('coach','All five activities complete!','The 12 bonus hearts are included in your total above.')
  if(benefit?.ready)row('growth','Ready to molt','Open Care, then Growth, when you’re ready for the next stage.')
- else if(benefit?.cut)row('growth','Berry mash boost','You used your free growth boost for this stage. You still choose when to molt.')
+ else if(benefit?.cut)row('growth','Berry mash boost','You used one serving this stage. You still choose when to molt.')
 }
 function care(i,food=-1,useDeluxe=false,mash=false){
  if(i===0&&food<0)return snackMenu()
