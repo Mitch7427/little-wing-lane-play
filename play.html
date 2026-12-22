@@ -1,4 +1,4 @@
-<!doctype html><html lang=en data-lane-mobile><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Little Wing Lane · Founding Flock</title><meta name="theme-color" content="#314e3b"><link rel="apple-touch-icon" href="Kricket-play.png"><link rel="icon" href="Kricket-play.png"><style>
+<!doctype html><html lang=en data-lane-mobile><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Little Wing Lane</title><meta name="theme-color" content="#314e3b"><link rel="apple-touch-icon" href="Kricket-play.png"><link rel="icon" href="Kricket-play.png"><style>
 /* beta74.css */
 body{align-content:center}
 #strip74{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0 0}
@@ -6860,7 +6860,7 @@ s.options.sound??=true
 const piano31=(()=>{
  let player,starting=false,ticket=0,retry=false,duck=1,hold=0,fade=0,canScale=true
  const wanted=()=>!!s.options.music31&&!document.hidden
- const tracks=["The Honey Jar", "Peas in a Pod", "Pressed Petals", "Paper Kites", "Wool Socks", "The Clover Post", "Pear Pockets", "Copper Lanterns", "A Map of Dew"]
+ const tracks=["Apricot Toast", "Sweet Pea Swing", "Pink Lemonade", "Up on a Breeze", "Cocoa for Two", "Daisy Skips", "Pear Picnic", "Golden Sparks", "Glowbug Waltz"]
  let currentRoom=-1, fadeIn=0, gain=1
  const roomIndex=()=>Object.hasOwn(tracks,s.loc)?s.loc:0
  const caption=()=>tracks[roomIndex()]+' · Little Wing Lane'
@@ -6900,7 +6900,7 @@ const piano31=(()=>{
   }
   try{
    if(!player){
-    currentRoom=roomIndex();player=new Audio('room'+currentRoom+'.mp3');gain=.06
+    currentRoom=roomIndex();player=new Audio('sun'+currentRoom+'.mp3');gain=.06
     player.loop=true;player.preload='none'
    }
    player.onerror=fail
@@ -29810,3 +29810,36 @@ if(!save60.damaged&&new URLSearchParams(location.search).has('restore')){
 #pop button:focus-visible,#pop summary:focus-visible{outline:3px solid #196452;outline-offset:1px}
 @media(max-width:355px){#pop .packing86 button{padding-inline:5px}#pop .offers27.inside86{grid-template-columns:1fr}}
 </style></html>
+
+<style>@media (min-width:1000px) and (min-height:570px) and (orientation:landscape){
+ body>main{width:min(93vw,2180px,204dvh);max-width:none;grid-template-columns:minmax(0,2.04fr) minmax(340px,1fr);grid-template-rows:auto auto auto}
+ main>header{grid-column:1/-1;padding:clamp(10px,1vw,20px) 1.5%}
+ main>#room{grid-area:2/1;align-self:center;width:100%}
+ main>#guide{grid-area:3/1;padding:.5vw 1vw;min-height:clamp(56px,4.6vw,94px);border-bottom:none}
+ main>#panel,main>#edit{grid-area:2/2/4/3;border-left:3px solid #89532e;align-content:center;min-width:0;padding:clamp(12px,1.2vw,28px)}
+ main>#panel:has(#summary){padding:clamp(12px,1.3vw,28px)}
+ main>#panel .choices{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:1vw 0}
+ main>#panel .choices button{grid-column:span 2;padding:8px 3px;font-size:clamp(14px,.99vw,21px);overflow-wrap:anywhere}
+ main>#panel .choices button:nth-child(4){grid-column:2/span 2}
+ main>#panel .choices canvas{width:clamp(56px,5.3vw,118px);height:auto}
+ main>#panel .go{padding:12px 24px}
+ main>#panel nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,.8vw,16px)}
+ main>#panel nav button{min-height:clamp(58px,5.15vw,108px);font-size:clamp(16px,1.15vw,24px)}
+ main>#panel nav button:last-child:nth-child(odd){grid-column:1/-1}
+ main>#panel nav button canvas{width:clamp(30px,2.65vw,55px);height:auto}
+ main #summary{grid-template-columns:1fr 1fr;margin-bottom:1.1vw}
+ main #summary #postBtn{grid-column:1/-1}
+ main #summary button,main #panel .go,main #guide #tip,main #balance{font-size:clamp(15px,1.06vw,23px)}
+ main #summary small{font-size:clamp(13px,.9vw,18px)}
+ main #panel h2{font-size:clamp(23px,1.7vw,36px)}
+ main header h1,main .rail27 h1{font-size:clamp(28px,2vw,42px)}
+ #pop{width:min(48vw,620px);max-width:92vw}
+ #strip74 button{font-size:clamp(15px,1vw,22px)}
+}
+@media(min-width:1500px) and (min-height:850px){
+ #pop{zoom:1.18;max-height:78dvh;width:510px}
+}
+@media(min-width:2100px) and (min-height:1050px){
+ #pop{zoom:1.42;max-height:65dvh;width:540px}
+}
+</style>
