@@ -6860,24 +6860,33 @@ s.options.sound??=true
 const piano31=(()=>{
  let player,starting=false,ticket=0,retry=false,duck=1,hold=0,fade=0,canScale=true
  const wanted=()=>!!s.options.music31&&!document.hidden
- const caption='Where the Willow Bends · Little Wing Lane'
+ const tracks=["The Honey Jar", "Peas in a Pod", "Pressed Petals", "Paper Kites", "Wool Socks", "The Clover Post", "Pear Pockets", "Copper Lanterns", "A Map of Dew"]
+ let currentRoom=-1, fadeIn=0, gain=1
+ const roomIndex=()=>Object.hasOwn(tracks,s.loc)?s.loc:0
+ const caption=()=>tracks[roomIndex()]+' · Little Wing Lane'
+ function change(){
+  if(currentRoom===roomIndex())return
+  if(player){pause();player.onerror=null;player.removeAttribute('src');player.load();player=null}
+  if(wanted())play()
+  else status()
+ }
  function status(text){
   const output=$('musicNote31')
-  if(output)output.textContent=text||caption
+  if(output)output.textContent=text||caption()
   if($('retryMusic31'))$('retryMusic31').hidden=!retry
  }
  function level(){return Math.min(100,Math.max(1,Number(s.options.pianoLevel31)||54))}
  function volume(){
   if(!player||!canScale)return
   try{
-   const amount=level()/100*duck
+   const amount=level()/100*duck*gain
    player.volume=amount
    if(Math.abs(player.volume-amount)>.025)canScale=false
   }catch{canScale=false}
   if($('musicLevel31'))$('musicLevel31').hidden=!canScale
  }
  function pause(){
-  ticket++;starting=false;retry=false
+  cancelAnimationFrame(fadeIn);gain=1;ticket++;starting=false;retry=false
   clearTimeout(hold);cancelAnimationFrame(fade);duck=1;soften.until=0
   player?.pause();status()
  }
@@ -6891,7 +6900,7 @@ const piano31=(()=>{
   }
   try{
    if(!player){
-    player=new Audio('willow86.mp3')
+    currentRoom=roomIndex();player=new Audio('room'+currentRoom+'.mp3');gain=.06
     player.loop=true;player.preload='none'
    }
    player.onerror=fail
@@ -6900,6 +6909,9 @@ const piano31=(()=>{
    Promise.resolve(player.play()).then(()=>{
     if(ticket!==serial)return
     starting=false;status()
+    const at=performance.now()
+    function swell(t){if(ticket!==serial)return;gain=Math.min(1,.06+Math.max(0,t-at)/850);volume();if(gain<1)fadeIn=requestAnimationFrame(swell)}
+    fadeIn=requestAnimationFrame(swell)
    },fail)
    setTimeout(()=>{if(ticket===serial&&starting&&player.paused)fail()},5500)
   }catch{fail()}
@@ -6937,7 +6949,7 @@ const piano31=(()=>{
    $('volume31').oninput=e=>{s.options.pianoLevel31=+e.target.value;volume()}
    $('volume31').onchange=save
   }
-  status(retry?'Music paused. Tap Play to try again.':starting?'Starting music…':caption)
+  status(retry?'Music paused. Tap Play to try again.':starting?'Starting music…':caption())
  }
  function resume(e){
   if(e.isTrusted&&!e.target.closest?.('#musicToggle31,#retryMusic31,.speaker32')&&wanted()&&(!player||player.paused||retry))play()
@@ -6946,7 +6958,7 @@ const piano31=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(player&&wanted())play()})
  window.addEventListener('pagehide',pause)
  window.addEventListener('pageshow',e=>{if(e.persisted&&player&&wanted())play()})
- return {controls,soften,play,pause}
+ return {controls,soften,play,pause,change}
 })()
 
 // A small per-session cache keeps the first-use cost off subsequent animations.
@@ -7688,7 +7700,7 @@ function chooseLocal(j){
 }
 function enterRoom(i,j,keepMenu=false){
  if(!visible76(i)||!s.houses[i])return
- syncBird();s.loc=i;loadRoom();history6=[];future6=[];s.invited=null
+ syncBird();s.loc=i;loadRoom();piano31.change();history6=[];future6=[];s.invited=null
  chooseLocal(j);if(!keepMenu)pop.close();draw();home();if(!keepMenu)lane50.hello()
  say(here()?house().name+' · Pick a bird, then tap a perch and watch it fly.':'Who should live here? Tap Assign birds to choose.')
 }
@@ -13037,7 +13049,7 @@ const navigation27=(()=>{
   }else if(key==='Play'){
    add('Training','Teach tricks','bird',training14)
    add('Games','Ball & arcade',31,()=>section16('Games'))
-   add('Adventures',lane95.waiting()?'Practice anytime':'Choose a story','tales96',lane95.adventures)
+   add('Adventures',lane95.waiting()?'Daily trip complete':'Choose a story','tales96',lane95.adventures)
    add('Expeditions','Bring home gifts',49,trips14)
    add('Exhibitions','Cup & weekly festival',146,show14)
    add('Garden',lane93.status(),0,garden)
@@ -26192,7 +26204,7 @@ const tips87=(()=>{
    'feather','Switch activities to earn more hearts. Five rewarded activities earn a feather.'],
   Play:['Play','Try something new','ball',
    'coach','Teach a trick in Training, then show it off in Exhibitions.',
-   'Goals','Finish one daily adventure per flock. Practice any story for free without rewards.'],
+   'Goals','Finish one daily adventure per flock. One optional extra trip costs 15 Gold Feathers.'],
   Home:['Home','Grow your home','house',
    'map','Tap Rooms to visit, unlock a room or move birds.',
    'furniture','Decorate lets you place your furniture and toys.'],
@@ -27187,24 +27199,22 @@ function waiting(){
 function whenNext(r){
  const d=state()
  el(r,'div','Today’s trip is complete. Your flock can go again '+new Date(d.next).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+'.','wait95')
- btn(r,'Practice adventures',()=>adventures(true),'Try any path without rewards',true);keepsakeLink98(r)
+ keepsakeLink98(r)
   if(d.extra99!==d.next&&Object.keys(d.paths).length<24)btn(r,'One extra trip · 15 feathers',()=>lux99.buy('Extra adventure',15,'One more rewarded trip today. Each ending gives its collectible once.',()=>waiting()&&d.extra99!==d.next,()=>{d.extra99=d.next;d.next=0},()=>adventures()),'Once per day · Use before midnight')
  btn(r,'Kricket’s Journal',archive)
  setTimeout(()=>{if(r.isConnected&&pop.open)adventures()},Math.max(100,Math.min(2147483647,d.next-Date.now()+100)))
 }
-function adventures(practice=false){ practice=practice===true
+function adventures(){
  if(!here())return chooseShopBird90('Adventures','Who will explore?',adventures)
- const r=page(adventures,[practice],practice?'Practice adventures':'Bird adventures',birdNow().name+' · '+personalities[birdNow().nature][0])
- if(!practice&&waiting())return whenNext(r)
- el(r,'small',practice?'Try any path. No rewards or daily turn used.':state().extra99>Date.now()?'Extra trip · Choose a missing ending.':'One daily adventure per flock. Each new ending earns a collectible.')
+ const r=page(adventures,[],'Bird adventures',birdNow().name+' · '+personalities[birdNow().nature][0])
+ if(waiting())return whenNext(r)
+ el(r,'small',state().extra99>Date.now()?'Extra trip · Choose a missing ending.':'One free adventure per flock each day. Finish a story to use today’s trip.')
  tales.forEach(([title,place],i)=>{
   const n=tally98(i)
-  const card=btn(r,title,()=>story(i,-1,-1,s.active,practice),place+(n?' · '+n+'/4 collected':''))
+  const card=btn(r,title,()=>story(i,-1,-1,s.active),place+(n?' · '+n+'/4 collected':''))
   card.classList.add('route96')
   const art=scene(card,i,0,-1,-1,true);card.prepend(art)
  })
- if(!practice)btn(r,'Practice adventures',()=>adventures(true),'Try any path without rewards')
- else btn(r,'Daily adventure',()=>adventures())
  keepsakeLink98(r)
 }
 
@@ -27593,10 +27603,10 @@ function grant(k){
  else if(id)bag14(id)
  state().wins[k]=prize97(k)
 }
-function story(i,a=-1,b=-1,j=s.active,practice=false,fresh=false){
- if(j!==s.active||!here()||!practice&&b<0&&waiting())return adventures()
+function story(i,a=-1,b=-1,j=s.active,fresh=false){
+ if(j!==s.active||!here()||b<0&&waiting())return adventures()
  const bird=birdNow(),t=tales[i],phase=a<0?0:b<0?1:2,trait=personalities[bird.nature][0]
- const r=page(story,[i,a,b,j,practice],t[0],(practice?'Practice · ':'')+t[1]+' · '+bird.name)
+ const r=page(story,[i,a,b,j],t[0],t[1]+' · '+bird.name)
  scene(r,i,phase,a,b)
  if(phase<2){
   el(r,'p',phase?t[6+a][2]:t[4])
@@ -27607,24 +27617,16 @@ function story(i,a=-1,b=-1,j=s.active,practice=false,fresh=false){
    const found=phase?kept98(''+i+a+n):false
    const hint=phase?(found?'Collected · Uses today’s turn':'New collectible'):tally98(i,n)+'/2 collected'
 
-   btn(r,choice,()=>phase&&!practice?finish(i,a,n,j):story(i,phase?a:n,phase?n:-1,j,practice),practice?'':hint)
+   btn(r,choice,()=>phase?finish(i,a,n,j):story(i,n,-1,j),hint)
   }
   if(!phase)el(r,'small','Best with '+t[2].replace(', ',' or ')+' · '+t[3].map(n=>skills14[n]).join(' or '))
  }else{
   el(r,'p',t[11][2*a+b])
-  if(practice){
-   el(r,'small','Practice only · Possible rewards')
-   el(r,'strong',paths(i,a,b).map(prize97).join(' + '))
-   btn(r,'Try another path',()=>story(i,-1,-1,j,true))
-   btn(r,'Practice another story',()=>adventures(true))
-  }else{
    showFind98(r,i*4+2*a+b,fresh)
    const log=state().paths[''+i+a+b]
    if(log.startsWith('Earned'))el(r,'strong',log)
    el(r,'small','Next adventure at midnight.')
-   btn(r,'Practice another story',()=>adventures(true))
    keepsakeLink98(r)
-  }
   btn(r,'Back to Play',()=>section16('Play'),'',true)
  }
 }
@@ -27638,7 +27640,7 @@ function finish(i,a,b,j){
   d.paths[key]=items.length?'Earned · '+items.map(prize97).join(' + '):'Rewards already collected'
   if(canAdopt98()&&!validReward98(d.offer98))d.offer98=makeReward98()
  }))return
- refreshBar();story(i,a,b,j,false,fresh)
+ refreshBar();story(i,a,b,j,fresh)
 }
 
 
